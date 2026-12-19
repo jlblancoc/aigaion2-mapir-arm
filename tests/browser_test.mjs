@@ -30,23 +30,27 @@ async function startChrome() {
   const chrome = spawn(process.env.CHROME || 'google-chrome', ['--headless=new', '--remote-debugging-port=0',
     `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'],
     { stdio: ['ignore', 'ignore', 'pipe'] });
-  const port = await new Promise((resolve, reject) => {
+  const browserUrl = await new Promise((resolve, reject) => {
     let err = '';
     chrome.stderr.on('data', (d) => {
       err += d;
-      const m = err.match(/DevTools listening on ws:\/\/[^:]+:(\d+)\//);
+      const m = err.match(/DevTools listening on (ws:\S+)/);
       if (m) {
         resolve(m[1]);
       }
     });
     chrome.on('exit', () => reject(new Error('Chrome exited: ' + err)));
   });
-  const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const pages = await (await fetch(`http://${new URL(browserUrl).host}/json/list`)).json();
   const page = pages.find((p) => p.type === 'page');
   const stop = async () => {
+    // Ask Chrome to quit, so that its helper processes stop writing to the profile too
     const exited = new Promise((resolve) => chrome.once('exit', resolve));
-    chrome.kill();
+    const ws = new WebSocket(browserUrl);
+    ws.onopen = () => ws.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+    const timer = setTimeout(() => chrome.kill(), 5000);
     await exited;
+    clearTimeout(timer);
     try {
       // Chrome's helper processes may still write to the profile for a moment
       rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
