@@ -19,11 +19,6 @@
 ?>
   </p>
   <span class='header2'>Version history</span> 
-  <?php 
-  $userlogin=getUserLogin();
-  if ($userlogin->hasRights('database_manage')) 
-    echo '['.anchor('site/maintenance/checkupdates','Check for updates').']';
-  ?>
   <br/>
   <table class='tablewithborder'>
     <tr>

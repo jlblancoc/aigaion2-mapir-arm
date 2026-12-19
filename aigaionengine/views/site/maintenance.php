@@ -22,7 +22,6 @@ we assume that this view is not loaded if you don't have the appropriate databas
 	<li><?php echo anchor('site/maintenance/passwords',__('Check passwords')); ?></li>
 	<li><?php echo anchor('site/maintenance/cleannames',__('Check searchable names, keywords and titles')); ?></li>
 	<li><?php echo anchor('site/maintenance/publicationmarks',__('Check publication marks')); ?></li>
-	<li><?php echo anchor('site/maintenance/checkupdates',__('Check for updates')); ?></li>
 </ul>
 <p class='header'><?php echo __('Backup and restore');?></p>
 <?php echo __('Making regular backups of the database is recommended. Collecting a complete bibliography takes a lot of time and a single server crash fades all these efforts away. Storing the backupfiles on another server or medium is recommended.');?>

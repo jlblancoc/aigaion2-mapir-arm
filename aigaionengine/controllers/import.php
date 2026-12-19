@@ -52,6 +52,12 @@ class Import extends Controller {
    */
   function submit()
   {
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+      appendErrorMessage(__('Import').': '.__('insufficient rights').'.<br/>');
+      redirect('');
+    }
     $this->load->library('parser_import');
     $this->load->library('import_lib');
 
@@ -221,6 +227,12 @@ class Import extends Controller {
    */
   function commit()
   {
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+      appendErrorMessage(__('Import').': '.__('insufficient rights').'.<br/>');
+      redirect('');
+    }
     $this->load->library('import_lib');
 
     $import_count = $this->input->post('import_count');

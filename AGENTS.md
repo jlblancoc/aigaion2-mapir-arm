@@ -182,4 +182,6 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   `aigaionengine/config/database.php` are mode 640 there: after any change of
   ownership or permissions, the web server must still be able to read them.
   Restart PHP-FPM before re-testing, as opcache keeps serving files it can no
-  longer read.
+  longer read. The web server must deny direct access to `aigaionengine/`
+  and `codeigniter/` (the server's Apache configuration does, and so does
+  `dev/apache-aigaion.conf`).

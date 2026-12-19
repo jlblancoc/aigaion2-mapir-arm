@@ -833,23 +833,6 @@ class UserLogin {
                 return 2;
             }
             
-            #once every day (i.e. depending on when last up-to-date-check was performed), for
-            #database_manage users, an up-to-date-check is performed
-            #do this AFTER possible updating of the database ;-)
-            if (!$this->bIsAnonymous && $this->hasRights('database_manage') && ($this->theUser->lastupdatecheck+48*60*60 < time())) {
-                $CI->load->helper('checkupdates');
-	            $checkresult = __("Checking for updates...");
-	            $updateinfo = checkUpdates();
-	            if ($updateinfo == '') {
-    		        $checkresult .= '<b>'.__('OK').'</b><br/>';
-        			$checkresult .= __('This installation of Aigaion is up-to-date');
-	            } else {
-        			$checkresult .= '<span class="errortext">'.utf8_strtoupper(__('Alert')).'</span><br/>';
-        			$checkresult .= $updateinfo;
-    	        }
-    	        appendMessage($checkresult);
-                $CI->db->update('users',array('lastupdatecheck'=>time()),array('user_id'=>$this->iUserId));
-            }
             $this->sNotice = ''; //clean up irrelevant notices; login was successfull
             return 0;
         } 

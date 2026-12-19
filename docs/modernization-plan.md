@@ -175,13 +175,16 @@ Do this before adding new interactive endpoints.
   that change data from GET links to POST.
 - [ ] Modern password hashing, upgraded transparently at the next login.
   Rework the "remember me" cookie, and set secure flags on all cookies.
-- [ ] Rights checks on every AJAX/helper endpoint that creates or changes
-  data.
+- [x] DONE (tested): rights checks on every endpoint that creates or
+  changes data. Audited all controllers and the `*_db` libraries they call:
+  the author picker's quickcreate and `authors/setPrimary` had none, and the
+  import submit and commit steps now check too, not only the form.
 - [ ] Throttle repeated failed logins.
-- [ ] Deny direct web access to `aigaionengine/` and `codeigniter/`, after
-  checking that no asset is served from there. Remove dead code that is
-  reachable today (library docs and tests, `embeddingtest`, the update
-  checker that calls a defunct server).
+- [x] DONE: deny direct web access to `aigaionengine/` and `codeigniter/`
+  (in the server's Apache configuration, and in the dev stack's). Removed
+  dead code reachable today: library docs and tests, the `test` and
+  `embeddingtest` controllers, and the update checker that called a defunct
+  server on admin logins.
 - [ ] An `e()` escaping helper for views, applied to every view that a later
   phase touches. Do not mass-edit views.
 

@@ -316,24 +316,7 @@ class Site extends Controller {
 	                break;
 	        case 'publicationmarks':
 	            $checkresult .= checkPublicationMarks();
-	            if ($maintenance != 'all') 
-	                break;
-	        case 'checkupdates':
-	            $this->load->helper('checkupdates');
-                $checkresult .= "<tr><td colspan=2><p class='header1'>".__("Aigaion updates")."</p></td></tr>\n";
-	            $checkresult .= "<tr><td>".__("Checking for updates")."...</td>";
-//	            $updateinfo = '';
-	            $updateinfo = checkUpdates();
-	            if ($updateinfo == '') {
-    		        $checkresult .= '<td><b>'.__('OK').'</b></td></tr>';
-        			$checkresult .= '<tr><td colspan=2><div class="message">'.__('This installation of Aigaion is up-to-date.').'.</div></td></tr>';
-	            } else {
-        			$checkresult .= '<td><span class="errortext">'.utf8_strtoupper('Alert').'</span></td>';
-        			$checkresult .= '</tr>';
-        			$checkresult .= '<tr><td colspan=2>'.$updateinfo.'</td></tr>';
-    	        }
-	            //if ($maintenance != 'all') 
-	            break;
+	            break;  // The last check of 'all'
 	        //AND NOW THOSE THAT SHOULD NOT BE INCLUDED IN 'ALL'
 	        case 'deletenonpublishingauthors':
 	            $checkresult .= deleteNonPublishingAuthors();

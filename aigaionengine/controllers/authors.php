@@ -547,6 +547,12 @@ class Authors extends Controller {
         appendErrorMessage(__('Set author as primary').': '.__('non-existing id passed').'.<br/>');
         redirect('');
     }
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+        appendErrorMessage(__('Set author as primary').': '.__('insufficient rights').'.<br/>');
+        redirect('authors/show/'.$author_id);
+    }
     $author->setPrimary();
     redirect('authors/show/'.$author_id);
   }
@@ -657,7 +663,8 @@ class Authors extends Controller {
     require_once(APPPATH."include/utf8/trim.php");
     $this->load->helper('encode');
     $name = $this->input->post('authorname');
-    if (utf8_trim($name)=='') 
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit') || utf8_trim($name)=='')
     {
         echo '';
         return;

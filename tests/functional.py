@@ -11,6 +11,7 @@ import os
 import re
 import subprocess
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -43,6 +44,13 @@ class Client:
         self.request('login')
         if login:
             self.request('login/dologin', [('loginName', login), ('loginPass', password)])
+
+    def status(self, path):
+        try:
+            self.request(path)
+            return 200
+        except urllib.error.HTTPError as e:
+            return e.code
 
     def request(self, path, fields=None):
         data = urllib.parse.urlencode([tuple(f) for f in fields]).encode() if fields is not None else None
@@ -236,6 +244,27 @@ def test_merge_authors(admin):
           'cleanauthor names the kept author')
 
 
+def test_guest_rights(admin):
+    print('Rights of the anonymous guest')
+    guest = Client()
+    guest.request('topics')  # logs in as the guest account, as visitors are
+    authors = value('SELECT COUNT(*) FROM author')
+    check(guest.request('authors/quickcreate', [('authorname', 'Guest, Created')]).strip() == ''
+          and value('SELECT COUNT(*) FROM author') == authors, 'the guest cannot create authors with the picker')
+    sql('UPDATE author SET synonym_of = 2 WHERE author_id = 10')  # make "Ortega-Vidal" an alias of "Ortega Vidal"
+    guest.request('authors/setPrimary/10')
+    check(value('SELECT synonym_of FROM author WHERE author_id = 10') == '2', 'the guest cannot change the primary alias')
+    admin.request('authors/setPrimary/10')
+    check(value('SELECT synonym_of FROM author WHERE author_id = 10') == '0', 'an editor can')
+    sql('UPDATE author SET synonym_of = 0 WHERE author_id IN (2, 10)')
+    publications = value('SELECT COUNT(*) FROM publication')
+    guest.request('import/submit', [('formname', 'import'), ('submit_type', 'submit'), ('format', 'BibTeX'),
+                                    ('noreview', 'noreview'),
+                                    ('import_data', '@article{guestimport, author = {Guest, G.}, title = {G}, year = {2025}}')])
+    check(value('SELECT COUNT(*) FROM publication') == publications, 'the guest cannot import')
+    check(guest.status('test') == 404 and guest.status('embeddingtest/embed/1') == 404, 'the old test pages are gone')
+
+
 def test_pagination():
     print('Paging a publication list')
     sql("UPDATE users SET liststyle = 5 WHERE login = 'admin'")
@@ -260,6 +289,7 @@ def main():
     test_import_with_review(admin)
     test_rename_keyword(admin)
     test_merge_authors(admin)
+    test_guest_rights(admin)
     test_pagination()
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0
