@@ -344,7 +344,7 @@ include_once('aigaionengine/helpers/my_userfields.php');
 				<td width='45%' valign='top'>
 					<table width='100%'>
 						<tr><td align='center'><div id='addnewauthorbutton'>[<a href="#" onclick="AddNewAuthor(); return false;"><?php echo __('Create as new name');?></a>]</div></td></tr>
-						<tr><td><?php echo __('Search');?>: <input title=<?php echo "'".__('Type in name to quick search. Note: use unaccented letters!')."'";?> type='text' onkeyup='AuthorSearch();' name='authorinputtext' id='authorinputtext' size='31'></td></tr>
+						<tr><td><?php echo __('Search');?>: <input title=<?php echo "'".__('Type any part of the name: surnames, first names or initials, with or without accents')."'";?> type='text' onkeyup='AuthorSearch();' name='authorinputtext' id='authorinputtext' size='31'></td></tr>
 						<tr><td><select style='width:22em;' size='12' name='authorinputselect' id='authorinputselect'></select></td></tr>
 						<tr><td align='right'></td></tr>
 					</table>

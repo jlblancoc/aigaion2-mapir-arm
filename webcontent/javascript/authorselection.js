@@ -4,9 +4,38 @@
   echo "var AUTHORPRIMARY = new Array();\n"; //link to primary author id, or 0
   echo "var AUTHORS = new Array();\n";
   echo "var CLEANAUTHORS = new Array();\n"; //separate authors and clean authors list. One is for searching, the other for showing
+  echo "var AUTHORFIRST = {}, AUTHORLAST = {}, AUTHORPUBS = {}, AUTHORINFO = {}, AUTHORCOAUTHORS = {};\n";
   // Names are written with json_encode, so no author name can break out of the string or the script
   $js_flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
   $CI = &get_instance();
+  $CI->load->helper('author_match');
+
+  // Publications, years and frequent coauthors of each author, to tell people with similar names apart
+  $pubs = array();
+  $years = array();
+  $pubAuthors = array();
+  $Q = $CI->db->query("SELECT l.author_id, l.pub_id, p.actualyear
+                         FROM ".AIGAION_DB_PREFIX."publicationauthorlink l, ".AIGAION_DB_PREFIX."publication p
+                        WHERE p.pub_id = l.pub_id");
+  foreach ($Q->result() as $R) {
+    $pubs[$R->author_id][$R->pub_id] = true;
+    $pubAuthors[$R->pub_id][$R->author_id] = true;
+    if (intval($R->actualyear) > 0) {
+      $years[$R->author_id][] = intval($R->actualyear);
+    }
+  }
+  $coauthors = array();
+  foreach ($pubAuthors as $list) {
+    foreach ($list as $a => $yes) {
+      foreach ($list as $b => $yes2) {
+        if ($a != $b) {
+          $coauthors[$a][$b] = isset($coauthors[$a][$b]) ? $coauthors[$a][$b] + 1 : 1;
+        }
+      }
+    }
+  }
+  $names = array();
+
   $CI->db->orderby('cleanname');
   $Q = $CI->db->get("author");
   foreach ($Q->result() as $R)  //for each primary author
@@ -51,9 +80,29 @@
     echo "CLEANAUTHORS [{$id}] = ".json_encode($cleanname, $js_flags).";\n";
     echo "AUTHORS [{$id}] = ".json_encode($name, $js_flags).";\n";
     echo "AUTHORPRIMARY [{$id}] = ".json_encode((string)$R->synonym_of, $js_flags).";\n";
+    // Folded words, as the duplicate check reads names (particles kept, so that they can be typed)
+    echo "AUTHORFIRST [{$id}] = ".json_encode(author_match_first_name_words($R->firstname), $js_flags).";";
+    echo "AUTHORLAST [{$id}] = ".json_encode(author_match_words($R->von.' '.$R->surname), $js_flags).";";
+    $n = isset($pubs[$id]) ? count($pubs[$id]) : 0;
+    $info = ($n == 1) ? __('1 pub') : sprintf(__('%d pubs'), $n);
+    if (isset($years[$id])) {
+      $info .= ', '.((min($years[$id]) == max($years[$id])) ? min($years[$id]) : min($years[$id]).'-'.max($years[$id]));
+    }
+    echo "AUTHORPUBS [{$id}] = {$n}; AUTHORINFO [{$id}] = ".json_encode($info, $js_flags).";\n";
+    $names[$id] = $author->getName('vlf');
     
     $count++;
    
+  }
+  foreach ($coauthors as $id => $counts) {
+    arsort($counts);
+    $top = array();
+    foreach (array_slice(array_keys($counts), 0, 3) as $other) {
+      if (isset($names[$other])) {
+        $top[] = $names[$other];
+      }
+    }
+    echo "AUTHORCOAUTHORS [".intval($id)."] = ".json_encode(__('Frequent coauthors').': '.implode('; ', $top), $js_flags).";\n";
   }
 ?>
 function Init ()
@@ -61,33 +110,72 @@ function Init ()
 	AuthorSearch ();
 }
 
+// The words of a text, folded as the server folds names (helpers/author_match_helper.php)
+function FoldWords (text)
+{
+	var special = {'\u00df': 'ss', '\u00e6': 'ae', '\u0153': 'oe', '\u00f8': 'o', '\u0142': 'l', '\u0111': 'd', '\u00f0': 'd', '\u00fe': 'th', '\u0131': 'i'};
+	text = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+	text = text.replace(/[\u00df\u00e6\u0153\u00f8\u0142\u0111\u00f0\u00fe\u0131]/g, function (c) { return special[c]; });
+	text = text.replace(/['\u2019]/g, '');
+	return text.split(/[^a-z]+/).filter(function (w) { return w != ''; });
+}
+
+// How well typed words fit a name: each one must start a word of the name, or be the full form of an
+// initial. Surnames weigh more than first names, and whole words more than their beginnings. 0: no fit.
+function MatchScore (typed, first, last)
+{
+	var total = 0;
+	for (var t = 0; t < typed.length; t++) {
+		var best = 0;
+		for (var i = 0; i < last.length; i++) {
+			if (last[i] == typed[t]) {
+				best = Math.max(best, 4);
+			} else if (last[i].indexOf(typed[t]) == 0) {
+				best = Math.max(best, 3);
+			}
+		}
+		for (var i = 0; i < first.length; i++) {
+			if (first[i] == typed[t]) {
+				best = Math.max(best, 2);
+			} else if (first[i].indexOf(typed[t]) == 0 || (first[i].length == 1 && typed[t].charAt(0) == first[i])) {
+				best = Math.max(best, 1);
+			}
+		}
+		if (best == 0) {
+			return 0;
+		}
+		total += best;
+	}
+	return total;
+}
+
+// Lists the authors that fit the search text, best first, then those with more publications
 function AuthorSearch ()
 {
-	searchtext = $('authorinputtext').value;
-	$('authorinputselect').length = 0;
-	for (a=0;a<AUTHORIDS.length; a++) {
-		cleanAuthorString = new String (CLEANAUTHORS [AUTHORIDS [a]]);
-		authorString = new String (AUTHORS [AUTHORIDS [a]]);
-		authorPrim = new String (AUTHORPRIMARY [AUTHORIDS [a]]);
-		if (cleanAuthorString.toLowerCase().indexOf(searchtext.toLowerCase ()) != -1)  
-		{
-			$('authorinputselect').options [$('authorinputselect').length] = new Option (authorString,a,false,false);
-			optionelement = Element.extend($('authorinputselect').options [$('authorinputselect').length-1]);
-			if (authorPrim=='0')
-			{
-			  optionelement.addClassName("primaryauthor");
-			} 
-			else
-		  {
-			  optionelement.addClassName("synonymauthor");
-		  }
+	var typed = FoldWords($('authorinputtext').value);
+	var select = $('authorinputselect');
+	select.length = 0;
+	var matches = [];
+	for (var a = 0; a < AUTHORIDS.length; a++) {
+		var id = AUTHORIDS [a];
+		var score = (typed.length == 0) ? 1 : MatchScore(typed, AUTHORFIRST [id] || [], AUTHORLAST [id] || []);
+		if (score > 0) {
+			matches.push({index: a, score: score, pubs: AUTHORPUBS [id] || 0});
 		}
 	}
-//	if ($('authorinputselect').length == 0) {
-//	    $('addnewauthorbutton').replace('<div id="addnewauthorbutton">[<a href="#" onclick="AddNewAuthor(); return false;">Create as new name</a>]</div>');
-//	} else {
-//	    $('addnewauthorbutton').replace('<div id="addnewauthorbutton"></div>');
-//	}
+	if (typed.length > 0) {
+		matches.sort(function (x, y) { return (y.score - x.score) || (y.pubs - x.pubs) || (x.index - y.index); });
+	}
+	for (var m = 0; m < matches.length; m++) {
+		var id = AUTHORIDS [matches[m].index];
+		var text = AUTHORS [id] + (AUTHORINFO [id] ? ' [' + AUTHORINFO [id] + ']' : '');
+		var option = Element.extend(new Option (text, matches[m].index, false, false));
+		option.addClassName((String(AUTHORPRIMARY [id]) == '0') ? 'primaryauthor' : 'synonymauthor');
+		if (AUTHORCOAUTHORS [id]) {
+			option.title = AUTHORCOAUTHORS [id];
+		}
+		select.options [select.length] = option;
+	}
 }
 
 function AddAuthor()	{  AddWriter ($('selectedauthors'));  }
@@ -196,6 +284,8 @@ function ShowNewAuthorFromAjaxCall(request)
         AUTHORS[newid] = name;
         CLEANAUTHORS[newid] = name;
         AUTHORPRIMARY[newid] = '0';
+        AUTHORFIRST[newid] = [];
+        AUTHORLAST[newid] = FoldWords(name);
     }
     var select = $('authorinputselect');
     select.options [select.length] = new Option (AUTHORS[newid], index, false, true);

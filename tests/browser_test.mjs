@@ -173,6 +173,19 @@ async function main() {
     const before = await page.eval(SELECTED);
     check(before.map((o) => o[0]).join() === '1,2,3', 'the form lists the current authors');
 
+    await page.type('authorinputtext', 'núñez');
+    let results = await page.eval(RESULTS);
+    check(results.length > 0 && results.every((r) => r.startsWith('Núñez')), 'the search ignores accents');
+    await page.type('authorinputtext', 'del campo');
+    check((await page.eval(RESULTS)).some((r) => r.startsWith('Núñez del Campo, Pilar')),
+      'it finds second surnames and particles');
+    await page.type('authorinputtext', 'javier herrera');
+    results = await page.eval(RESULTS);
+    check(results.length === 2 && /^Herrera, Javier \[\d+ pubs, \d{4}-\d{4}\]$/.test(results[0])
+      && results[1].startsWith('Herrera, J. ['), 'a full first name also finds its initial, best match first');
+    check((await page.eval(`document.getElementById('authorinputselect').options[0].title`)).startsWith('Frequent coauthors: '),
+      'each match tells its frequent coauthors');
+
     await page.type('authorinputtext', 'Zed, Newton');
     check((await page.eval(RESULTS)).length === 0, 'an unknown name has no matches');
     await page.eval(CLICK_CREATE);

@@ -249,10 +249,13 @@ redirect. The surviving record uses the spelling the person prefers.
   - [ ] Low priority: make `getForAuthor()` and `getForAuthorAsOrderedMap()`
     include synonym publications, for the rare real name change.
 - [ ] Prevention when entering data:
-  - The author picker ranks matches by score as you type: accent-insensitive,
-    on any surname or initials.
-  - It shows "N publications, YEAR range, frequent coauthors" to tell people
-    apart.
+  - [x] DONE (tested): the author picker ranks matches as you type,
+    accent-insensitive, on any word of the name: surnames before first
+    names, whole words before beginnings, and a full first name also finds
+    its initial ("javier herrera" lists "Herrera, J."). Ties go to the
+    author with more publications.
+  - [x] DONE (tested): each match shows its publications and years, and its
+    frequent coauthors on hover.
   - Creating a new author while a good match exists requires a confirmation.
 - [ ] Import review preselects the best-scoring existing author, not "add
   new", and shows the evidence.
