@@ -21,3 +21,20 @@ jobs:
       - uses: actions/checkout@v5
       - name: Unit tests
         run: docker run --rm -v "$PWD":/app -w /app php:8.4-cli php tests/run_unit.php
+
+  golden:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        mysql: ["8.0", "8.4"]
+    env:
+      AIGAION_MYSQL_VERSION: ${{ matrix.mysql }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Start the dev stack with MySQL ${{ matrix.mysql }}
+        run: docker compose -f dev/compose.yaml up -d --build --wait
+      - name: Golden tests
+        run: sh tests/golden.sh
+      - name: Web server log
+        if: failure()
+        run: docker compose -f dev/compose.yaml logs web

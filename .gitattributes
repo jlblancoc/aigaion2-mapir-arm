@@ -1,0 +1,2 @@
+# Stored pages are compared byte for byte, some with CRLF from the views
+tests/golden/expected/** -text

@@ -92,17 +92,21 @@ replace the front end piece by piece:
 
 ## Phase 0: safety net and bug fixes (M)
 
-- [ ] Local dev stack with Docker Compose (`dev/`): PHP 8.4 with the same
-  extensions as production, and `mysql:8.0`. Documented in AGENTS.md.
-  - [x] DONE: web container (read-only checkout, generated `index.php`,
-    Apache layout as in production).
-  - [ ] Database: the production schema (structure only) plus synthetic seed
-    data that includes the author-name patterns above.
-- [ ] Golden tests for the export URLs: render every export mode and view
-  against the seed database and diff with stored HTML. Cover at least the
-  forms seen in the server logs (see "Decisions"): `byauthor` and `bytopic`
-  with both `mapir_*` views and both orderings, `byauthor_tabbed`, the
-  BibTeX link of a publication, and every share link the app generates.
+- [x] DONE: local dev stack with Docker Compose (`dev/`): PHP 8.4 with the
+  same extensions as production, and MySQL 8.0 or 8.4. Documented in
+  AGENTS.md.
+  - Web container: read-only checkout, generated `index.php`, Apache layout
+    as in production.
+  - Database: the Aigaion installer schema upgraded by the app itself to
+    V2.23, plus synthetic seed data (imported through the app) that
+    includes the author-name patterns above, userfields and rankings.
+  - [ ] Compare with the production structure once a structure-only dump is
+    available, in case local changes added columns or tables.
+- [x] DONE: golden tests for the export URLs (`tests/golden.sh`, in CI on
+  MySQL 8.0 and 8.4): the forms seen in the server logs, `byauthor` and
+  `bytopic` with both `mapir_*` views and both orderings, type and year
+  filters, `byauthor_tabbed`, `byid`, the BibTeX export, the standalone
+  script, and the author and topic pages with their share links.
 - [x] DONE: unit tests in plain PHP (`tests/run_unit.php`) for userfields
   and rankings, name parsing and the standalone export scripts. A GitHub
   Actions workflow lints on PHP 8.4 and 8.5 and runs them. Author matching

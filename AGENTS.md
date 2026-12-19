@@ -149,8 +149,17 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   --wait` serves the app at `http://localhost:8088/aigaion2/` with MySQL 8.0.
   The repository is mounted read-only and the container generates its own
   `index.php` from `index.php.templ`, so your local `index.php` is never
-  touched. The database is created from `dev/db/*.sql`. Never test against
-  the production database.
+  touched. Never test against the production database.
+  - The database is created from `dev/db/`: `01-base.sql` is a fresh install
+    at schema V2.23 (logins `admin`/`admin` and an anonymous `guest`, as in
+    production), and `02-seed.sql` holds synthetic publications. To change
+    the seed, edit `dev/seed/` and run `dev/make-seed.sh` (its header says
+    how).
+  - `AIGAION_MYSQL_VERSION=8.4` runs the stack on MySQL 8.4 instead of 8.0.
+  - `tests/golden.sh` compares the export views and a few pages with
+    `tests/golden/expected/`. After an intended change of output, run
+    `tests/golden.sh --update` and review the diff of the stored pages. CI
+    runs it on MySQL 8.0 and 8.4.
 - About 300 PHP/JS files use CRLF line endings. Keep each file's endings when
   editing: tools that rewrite whole files can silently convert them, which
   turns a one-line change into a whole-file diff.
@@ -160,4 +169,8 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 - Deployment: the server holds a plain git checkout of `master` from GitHub,
   owned by the deploy account, with its own untracked `index.php` and
   `attachments/` owned by the web server user. Deploying means pushing to
-  GitHub and running `git pull --ff-only` there.
+  GitHub and running `git pull --ff-only` there. `index.php` and
+  `aigaionengine/config/database.php` are mode 640 there: after any change of
+  ownership or permissions, the web server must still be able to read them.
+  Restart PHP-FPM before re-testing, as opcache keeps serving files it can no
+  longer read.

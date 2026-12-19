@@ -1,0 +1,24 @@
+# Pages checked by tests/golden.sh: <name> <path relative to the site root>.
+# The export URLs cover the forms seen in the production logs and the share
+# links generated in views/publications/list.php. Ids refer to dev/db/02-seed.sql.
+
+byauthor-image-type     index.php/export/byauthor/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none
+byauthor-image-year     index.php/export/byauthor/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/year/none
+byauthor-text-type      index.php/export/byauthor/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/type/none
+byauthor-text-year      index.php/export/byauthor/3/0/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/year/none
+byauthor-only-articles  index.php/export/byauthor/1/1/aigaion_pubs_for_joomlawrapper_images.css/Article/mapir_formatted_list/type/none
+byauthor-recent-50y     index.php/export/byauthor/11/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/50
+byauthor-tabbed         index.php/export/byauthor_tabbed/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50
+byauthor-tabbed-text    index.php/export/byauthor_tabbed/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/50
+bytopic-image-type      index.php/export/bytopic/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none
+bytopic-image-year      index.php/export/bytopic/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/year/none
+bytopic-text-type       index.php/export/bytopic/4/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/type/none
+bytopic-root-image      index.php/export/bytopic/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none
+byid-image              index.php/export/byid/1/1/aigaion_pubs_for_joomlawrapper_images.css/mapir_formatted_image_list
+byid-text-nolinks       index.php/export/byid/14/0/aigaion_pubs_for_joomlawrapper_images.css/mapir_formatted_list
+publication-bibtex      index.php/export/publication/1/bibtex
+unknown-view            index.php/export/byauthor/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/no_such_view/type/none
+script-byauthor         mapir_pub_export.php?mode=byauthor&idparm=1&css=aigaion_pubs_for_joomlawrapper_images.css&formattype=mapir_formatted_image_list&orderby=year
+script-byid-iframe      mapir_pub_export.php?mode=byid&idparm=1&css=aigaion_pubs_for_joomlawrapper_images.css&formattype=mapir_formatted_image_list&iframe=600
+author-page             index.php/authors/show/1
+topic-page              index.php/topics/single/2
