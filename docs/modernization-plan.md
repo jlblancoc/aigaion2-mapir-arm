@@ -97,7 +97,10 @@ replace the front end piece by piece:
   plus synthetic seed data that includes the author-name patterns above.
   Document it in AGENTS.md.
 - [ ] Golden tests for the export URLs: render every export mode and view
-  against the seed database and diff with stored HTML.
+  against the seed database and diff with stored HTML. Cover at least the
+  forms seen in the server logs (see "Decisions"): `byauthor` and `bytopic`
+  with both `mapir_*` views and both orderings, `byauthor_tabbed`, the
+  BibTeX link of a publication, and every share link the app generates.
 - [ ] Unit tests (plain PHP or PHPUnit) for name parsing, author matching and
   userfields. A GitHub Actions job that lints on PHP 8.4 and 8.5 and runs the
   tests.
@@ -222,6 +225,11 @@ redirect. The surviving record uses the spelling the person prefers.
     with GD. Many PDFs are remote links, so download them with a size limit
     and a timeout. A user image or `img_url` always wins.
   - A maintenance action fills in missing thumbnails for existing entries.
+  - External `img_url` images rot: in December 2026, 38 of 191 distinct
+    thumbnail URLs were broken (404/403), most of them on www2.ual.es. Keep a
+    local copy of each external image when it is saved, and let the
+    maintenance action report dead links and fall back to a generated
+    thumbnail.
 - [ ] Form layout:
   - One page with sections: basics, authors, venue, links and files,
     ranking, topics and keywords.
@@ -276,6 +284,10 @@ URLs and CSS class names stay as they are.
   author or topic changes.
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render
   their own lists.
+- [ ] About 26,000 of the 41,000 export requests in two weeks were BibTeX
+  links and "choose export format" pages, mostly with no referrer, which
+  looks like crawlers. Mark those links `rel="nofollow"` and those pages
+  `noindex`.
 
 ## Phase 6: platform and maintenance (ongoing)
 
@@ -302,10 +314,14 @@ URLs and CSS class names stay as they are.
    better results (see Phase 4).
 5. **Minimum PHP version:** 8.4.
 6. **Thumbnails** are generated from the PDF when the user gave none.
-7. **Embedded URLs in use:** pending a summary of the web server logs
-   (export URLs and referring sites, no IP addresses). Only 14 days of logs
-   are kept, so the golden tests should also cover every share link the app
-   generates.
+7. **Embedded URLs in use** (server logs, 14 days to 2026-12-19, about
+   41,000 export requests):
+   - `byauthor` with 8 segments (9,400 hits), `byauthor_tabbed` (4,700) and
+     `bytopic` (260).
+   - All of them use `aigaion_pubs_for_joomlawrapper_images.css` with
+     `mapir_formatted_list` or `mapir_formatted_image_list`.
+   - `mapir_pub_export.php` had 5 hits, and `byid` none.
+   - The embedding pages are on ingmec.ual.es, www2.ual.es and arm.ual.es.
 
 ## Order
 
