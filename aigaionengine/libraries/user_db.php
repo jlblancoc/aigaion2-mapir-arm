@@ -96,7 +96,7 @@ class User_db {
         if ($CI->input->post('password')=='') {
             $user->password       = '';
         } else {
-            $user->password       = md5($CI->input->post('password'));
+            $user->password       = aigaion_password_hash($CI->input->post('password'));
         }
         $user->type        = $CI->input->post('type');
         $user->password_invalidated    = $CI->input->post('password_invalidated');
@@ -452,7 +452,7 @@ class User_db {
         $user->password = $pwd;
         $user->password_invalidated = 'FALSE';
         //store password, enable user 
-        $CI->db->update('users',array('password'=>md5($pwd),'password_invalidated'=>'FALSE'),array('user_id'=>$user->user_id));
+        $CI->db->update('users',array('password'=>aigaion_password_hash($pwd),'password_invalidated'=>'FALSE'),array('user_id'=>$user->user_id));
         appendMessage(__('Password updated and user account enabled'));
     }
 

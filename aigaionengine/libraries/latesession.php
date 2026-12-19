@@ -43,6 +43,10 @@ class LateSession {
         //this is done to keep the sessions of two instances of this
         //system separated.
         if (session_name()!=AIGAION_SITEID)session_name(AIGAION_SITEID);
+        // The session cookie is not readable by scripts, not sent along cross-site requests,
+        // and only sent over HTTPS when the site uses it
+        session_set_cookie_params(array('httponly' => true, 'samesite' => 'Lax',
+                                        'secure' => strncasecmp(AIGAION_ROOT_URL, 'https://', 8) == 0));
         session_start();
         $this->bSessionStarted = True;
     }

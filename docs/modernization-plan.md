@@ -172,9 +172,14 @@ replace the front end piece by piece:
 Do this before adding new interactive endpoints.
 
 - [ ] CSRF protection for every state-changing request, and move the actions
-  that change data from GET links to POST.
-- [ ] Modern password hashing, upgraded transparently at the next login.
-  Rework the "remember me" cookie, and set secure flags on all cookies.
+  that change data from GET links to POST. The SameSite=Lax session cookie
+  already keeps other sites' forms from posting with a session.
+- [x] DONE (tested): modern password hashing (`password_hash()`), upgraded
+  transparently at each user's next login. The "remember me" cookie is now
+  a signed token that holds neither the name nor the password hash; older
+  cookies are dropped, so remembered users log in once more. Cookies are
+  HttpOnly, SameSite=Lax and Secure over HTTPS, restricted to the site's
+  path, and the session id changes at login.
 - [x] DONE (tested): rights checks on every endpoint that creates or
   changes data. Audited all controllers and the `*_db` libraries they call:
   the author picker's quickcreate and `authors/setPrimary` had none, and the

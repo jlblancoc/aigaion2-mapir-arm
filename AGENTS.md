@@ -88,6 +88,10 @@ Userfields (`aigaionengine/helpers/my_userfields.php`):
 - Userfields are deliberately not exported to BibTeX
   (`helpers/export_helper.php`).
 
+Logins: passwords and the "remember me" cookie go through
+`helpers/password_helper.php` (autoloaded). Never compare or store password
+hashes directly.
+
 If you change the export URL segments, also update `mapir_pub_export.php`,
 `HowTo_Use_It.md`, the share links in `views/publications/list.php` and this
 file.

@@ -259,8 +259,8 @@ class UserLogin {
         if ($this->isAnonymous()) return false;
         if ($this->theUser->type == 'normal')
         {
-            $Q = $CI->db->get_where('users',array('login'=>$this->theUser->login,'password'=>md5($pwd)));
-            if ($Q->num_rows()<=0) {
+            $Q = $CI->db->get_where('users',array('login'=>$this->theUser->login));
+            if ($Q->num_rows()<=0 || !aigaion_password_verify($pwd, $Q->row()->password)) {
                 return false; //wrong pwd
             }
             return true;
@@ -355,14 +355,17 @@ class UserLogin {
             //if none found, try to determine uname/pwd from COOKIE
             if ($this->bJustLoggedOut) { //not if we just logged out, because cookie needs to be completely destroyed
                 $this->bJustLoggedOut = False; 
-            } else if (isset($_COOKIE["loginname"])) {
-                //user logs in via cookie
-                $loginName = $_COOKIE["loginname"];
-                $loginPwd = $_COOKIE["password"];
-                $remember=True;
-                $pwdInMd5 = true;
-                $loginInfoAvailable = true;
-            } 
+            } else {
+                if (isset($_COOKIE["password"])) {
+                    // Drop the cookies of older versions, which held the password hash
+                    setcookie("loginname", '', 1, '/');
+                    setcookie("password", '', 1, '/');
+                }
+                if (isset($_COOKIE[aigaion_remember_cookie_name()])
+                    && $this->loginFromCookie($_COOKIE[aigaion_remember_cookie_name()]) == 0) {
+                    return;
+                }
+            }
         }
             
         //if no login info is available, delegates password checking and internal password checking make no sense and can be skipped;
@@ -525,7 +528,7 @@ class UserLogin {
                                                'lastreviewedtopic'  => 1,
                                                'abbreviation'       => '',
                                                'login'              => $loginName,
-                                               'password'           => md5($pass),
+                                               'password'           => aigaion_password_hash($pass),
                                                'password_invalidated'           => 'TRUE',
                                                'type'               => 'external',
                                                'theme'              => 'default',
@@ -554,12 +557,12 @@ class UserLogin {
             //subscribe new user to top topic
             $CI->db->insert('usertopiclink', array('user_id' => $new_id, 'topic_id' => 1)); 
             //after adding the new user, log in as that new user
-            if ($this->_login($loginName,md5($pass),False, True, False)==0) { //never remember external login; that's a task for the external module
+            if ($this->_login($loginName,$pass,False, False, False)==0) { //never remember external login; that's a task for the external module
                 //$this->sNotice = 'logged from httpauth';
                 appendMessage(sprintf(__('Created missing user %s  as member of groups %s'),$loginName,implode(',',$loginGroups)));
                 return 0; // success
             } else {
-                echo "Serious error: a new user was created and could not be logged in. ".md5($pass)." ";die();
+                echo "Serious error: a new user was created and could not be logged in.";die();
             }
         } else {
             return 1;
@@ -612,7 +615,7 @@ class UserLogin {
                                                            'lastreviewedtopic'  => 1,
                                                            'abbreviation'       => '',
                                                            'login'              => $loginName,
-                                                           'password'           => md5($pass),
+                                                           'password'           => aigaion_password_hash($pass),
                                                            'password_invalidated'           => 'TRUE',
                                                            'type'               => 'external',
                                                            'theme'              => 'default',
@@ -689,6 +692,24 @@ class UserLogin {
      *  returns one of following:
      *      0 - success
      *      1 - unknown user or wrong password     */
+    /** Attempts to login from a "remember me" cookie. Returns 0 on success, 1 otherwise (and drops the cookie). */
+    function loginFromCookie($value) {
+        $CI = &get_instance();
+        $user_id = aigaion_remember_user_id($value);
+        if ($user_id !== null) {
+            $Q = $CI->db->get_where('users', array('user_id' => $user_id));
+            if ($Q->num_rows() > 0) {
+                $R = $Q->row();
+                if (aigaion_remember_valid($value, $R->password, aigaion_cookie_key(), time())
+                    && $this->_login($R->login, $R->password, True, True, False) == 0) {
+                    return 0;
+                }
+            }
+        }
+        aigaion_setcookie(aigaion_remember_cookie_name(), '', 1);
+        return 1;
+    }
+
     function internalLogin($loginName,$loginPwd,$remember, $pwdInMd5) {
         //check whether that login is internal or not...
         return $this->_login($loginName,$loginPwd,$remember, $pwdInMd5,True);
@@ -726,11 +747,10 @@ class UserLogin {
      *  returns one of following:
      *      0 - success
      *      1 - unknown user or wrong password 
-     $internal is true iff this account is an attempt to log in as a 'normal' internal account. These accounts can not login if it has password_invalidated set, because it was anon or external*/
-    function _login($userName, $pwdHash, $remember, $pwdInMd5 = False, $internal = False) {
+     $internal is true iff this account is an attempt to log in as a 'normal' internal account. These accounts can not login if it has password_invalidated set, because it was anon or external
+     $pwdIsStored is true when $password is the value stored for the account (for callers that already checked the user), not the password itself */
+    function _login($userName, $password, $remember, $pwdIsStored = False, $internal = False) {
         $CI = &get_instance();
-        //md5 pwd if it was not already done
-        if (!$pwdInMd5) $pwdHash = md5($pwdHash);
         //check username / password in user-table
         $Q = $CI->db->get_where('users',array('login'=>$userName));
         if ($Q->num_rows()<=0) {
@@ -742,7 +762,12 @@ class UserLogin {
         if (isset($R->password_invalidated)) {//necessary because older versions of database do not have this column
             $failForPwdInvalidated  = $internal && ($R->password_invalidated=='TRUE'); 
         }
-        if (($pwdHash != $R->password) || ($failForPwdInvalidated )) {
+        if ($pwdIsStored) {
+            $passwordOK = hash_equals((string) $R->password, (string) $password);
+        } else {
+            $passwordOK = aigaion_password_verify($password, $R->password);
+        }
+        if (!$passwordOK || $failForPwdInvalidated) {
             //($internal && ($R->password_invalidated=='TRUE')) but password OK?
             //Then someone tried to login through the internal login mechanism using an account 
             //that is anon or external or internal_disabled.
@@ -763,10 +788,16 @@ class UserLogin {
             clearMessage();
             //successful login: perform login, store cookies, etc
             //check if people changed the default account!
-            if ($userName == "admin") {
-                if ($pwdHash == md5("admin")) {
-                    appendErrorMessage(__("Your admin account password still has the default value, please change it on the 'profile' page.")."<br/>");
-                }
+            if ($userName == "admin" && !$pwdIsStored && $password === "admin") {
+                appendErrorMessage(__("Your admin account password still has the default value, please change it on the 'profile' page.")."<br/>");
+            }
+            // The password is known now: replace an old or outdated hash of it
+            if (!$pwdIsStored && aigaion_password_needs_rehash($R->password)) {
+                $R->password = aigaion_password_hash($password);
+                $CI->db->update('users', array('password' => $R->password), array('user_id' => $R->user_id));
+            }
+            if (session_status() == PHP_SESSION_ACTIVE) {
+                session_regenerate_id(true);  // A new session id for the logged in user
             }
 
             //login OK
@@ -791,8 +822,9 @@ class UserLogin {
             //store cookies after login was checked
             if ($remember)
             {
-                setcookie("loginname", $R->login   ,(3*24*60*60)+time(), '/');
-                setcookie("password",  $R->password,(3*24*60*60)+time(), '/');
+                $expires = (3*24*60*60)+time();
+                aigaion_setcookie(aigaion_remember_cookie_name(),
+                                  aigaion_remember_value($R->user_id, $expires, $R->password, aigaion_cookie_key()), $expires);
             }
 
             #init rights and preferences
@@ -854,6 +886,7 @@ class UserLogin {
         //Delete cookie values
         setcookie("loginname",FALSE,0,'/');
         setcookie("password",FALSE,0,'/');
+        aigaion_setcookie(aigaion_remember_cookie_name(), '', 1);
         $CI = &get_instance();
         $CI->latesession->set('USERLOGIN', $this);
     }

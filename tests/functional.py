@@ -5,6 +5,7 @@ admin user, the way a browser would submit them, and check the database.
 They change the database: run them after tests/golden.sh, and recreate the
 stack afterwards (see AGENTS.md). Usage: python3 tests/functional.py
 """
+import copy
 import html.parser
 import http.cookiejar
 import os
@@ -40,7 +41,8 @@ def value(query):
 
 class Client:
     def __init__(self, login=None, password=None):
-        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
         self.request('login')
         if login:
             self.request('login/dologin', [('loginName', login), ('loginPass', password)])
@@ -265,6 +267,53 @@ def test_guest_rights(admin):
     check(guest.status('test') == 404 and guest.status('embeddingtest/embed/1') == 404, 'the old test pages are gone')
 
 
+def logged_in_as(client):
+    """The login name shown in the menu, or None for the anonymous guest."""
+    m = re.search(r'LOGGED IN:</li>\s*<li class="mainmenu">([^<]*)</li>', client.request('topics'))
+    return m.group(1) if m else None
+
+
+def with_cookie(template, name, value, path=None):
+    """A new client that holds only a copy of `template` renamed to `name`."""
+    client = Client.__new__(Client)
+    client.jar = http.cookiejar.CookieJar()
+    client.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(client.jar))
+    cookie = copy.copy(template)
+    cookie.name, cookie.value = name, value
+    if path:
+        cookie.path = path
+    client.jar.set_cookie(cookie)
+    return client
+
+
+def test_logins():
+    print('Passwords and remembered logins')
+    check(value("SELECT password FROM users WHERE login = 'admin'").startswith('$2y$'),
+          'the old MD5 hash of a password is replaced at login')
+    check(logged_in_as(Client('admin', 'admin')) == 'admin', 'the password works after that')
+    check(logged_in_as(Client('admin', 'wrong')) is None, 'a wrong password is refused')
+
+    client = Client()
+    client.request('login/dologin', [('loginName', 'admin'), ('loginPass', 'admin'), ('remember', 'remember')])
+    cookies = {c.name: c for c in client.jar}
+    remember = next((c for n, c in cookies.items() if n.endswith('_remember')), None)
+    check(remember is not None and remember.has_nonstandard_attr('HttpOnly') and remember.path == '/aigaion2/'
+          and remember.get_nonstandard_attr('SameSite') == 'Lax', 'remember me sets a cookie for this site, hidden from scripts')
+    check(all(c.has_nonstandard_attr('HttpOnly') and c.get_nonstandard_attr('SameSite') == 'Lax'
+              for n, c in cookies.items() if not n.endswith('_remember')), 'so is the session cookie')
+    check('admin' not in remember.value and '$2y$' not in remember.value, 'the cookie holds no name or password hash')
+    check(logged_in_as(with_cookie(remember, remember.name, remember.value)) == 'admin',
+          'a new browser session with the cookie is logged in')
+    forged = remember.value[:-1] + ('1' if remember.value.endswith('0') else '0')
+    check(logged_in_as(with_cookie(remember, remember.name, forged)) is None, 'a forged cookie is not')
+    old_style = with_cookie(remember, 'loginname', 'admin', '/')
+    old_style.jar.set_cookie(copy.copy(next(iter(with_cookie(remember, 'password',
+                                                             value("SELECT MD5('admin')"), '/').jar))))
+    check(logged_in_as(old_style) is None, 'nor are the cookies of older versions, which held the password hash')
+    client.request('login/dologout')
+    check(not any(c.name.endswith('_remember') for c in client.jar), 'logging out removes the cookie')
+
+
 def test_pagination():
     print('Paging a publication list')
     sql("UPDATE users SET liststyle = 5 WHERE login = 'admin'")
@@ -290,6 +339,7 @@ def main():
     test_rename_keyword(admin)
     test_merge_authors(admin)
     test_guest_rights(admin)
+    test_logins()
     test_pagination()
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0

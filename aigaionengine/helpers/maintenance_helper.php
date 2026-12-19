@@ -33,11 +33,11 @@ function checkPasswords() {
   foreach ($CI->user_db->getAllUsers() as $user) {
     if (($user->type!='external') && ($user->password_invalidated!= 'TRUE')) {
       #check empty passwords
-      if ($user->password==md5('')) {
+      if (aigaion_password_verify('', $user->password)) {
         $checkResult .= sprintf(__('User %s has an empty password!'),$user->login).'<br>';
       }
       #check name=pwd
-      if ($user->password==md5($user->login)) {
+      if (aigaion_password_verify($user->login, $user->password)) {
         $checkResult .= sprintf(__('User %s has the user name for password!'),$user->login).'<br>';
       }
     }
