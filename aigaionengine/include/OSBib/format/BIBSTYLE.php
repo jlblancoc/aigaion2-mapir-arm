@@ -353,7 +353,7 @@ class BIBSTYLE
 // get names from database for creator, editor, translator etc.
 	function grabNames($nameType)
 	{
-		$nameIds = split(",", $this->row[$nameType]);
+		$nameIds = explode(",", $this->row[$nameType]);
 		foreach($nameIds as $nameId)
 			$conditions[] = $this->db->formatField("id") . "=" . $this->db->tidyInput($nameId);
 		$recordset = $this->db->select(array("WKX_creator"), array("surname", "firstname", 

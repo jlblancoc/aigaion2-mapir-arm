@@ -45,8 +45,8 @@ function drawListTable ($list, $lambda) {
     return $o . '</tr></table>';
 }
 
-$chrtoutf8 = create_function('$c','return utf8_from_unicode(array($c));');
-$null = create_function('$c','return $c;');
+$chrtoutf8 = function($c) { return utf8_from_unicode(array($c)); };
+$null = function($c) { return $c; };
 
 $UTF8_UPPER_TO_LOWER = array(
     0x0041=>0x0061, 0x03A6=>0x03C6, 0x0162=>0x0163, 0x00C5=>0x00E5, 0x0042=>0x0062,

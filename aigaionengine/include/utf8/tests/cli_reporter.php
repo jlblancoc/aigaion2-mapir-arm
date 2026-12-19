@@ -18,7 +18,7 @@ if (version_compare(phpversion(), '4.3.0', '<') ||
     define('STDOUT', fopen('php://stdout', 'w'));
     define('STDERR', fopen('php://stderr', 'w'));
     register_shutdown_function(
-        create_function('', 'fclose(STDOUT); fclose(STDERR); return true;'));
+        function() { fclose(STDOUT); fclose(STDERR); return true; });
 }
 
 /**

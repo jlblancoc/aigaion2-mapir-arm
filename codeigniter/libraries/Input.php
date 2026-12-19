@@ -529,7 +529,7 @@ class CI_Input {
 		*/
 		if (is_array($str))
 		{
-			while (list($key) = each($str))
+			foreach (array_keys($str) as $key)
 			{
 				$str[$key] = $this->xss_clean($str[$key]);
 			}
@@ -1009,13 +1009,13 @@ class CI_Input {
 		if (function_exists('html_entity_decode') && (strtolower($charset) != 'utf-8' OR version_compare(phpversion(), '5.0.0', '>=')))
 		{
 			$str = html_entity_decode($str, ENT_COMPAT, $charset);
-			$str = preg_replace('~&#x(0*[0-9a-f]{2,5})~ei', 'chr(hexdec("\\1"))', $str);
-			return preg_replace('~&#([0-9]{2,4})~e', 'chr(\\1)', $str);
+			$str = preg_replace_callback('~&#x(0*[0-9a-f]{2,5})~i', function($m) { return chr(hexdec($m[1])); }, $str);
+			return preg_replace_callback('~&#([0-9]{2,4})~', function($m) { return chr($m[1]); }, $str);
 		}
 
 		// Numeric Entities
-		$str = preg_replace('~&#x(0*[0-9a-f]{2,5});{0,1}~ei', 'chr(hexdec("\\1"))', $str);
-		$str = preg_replace('~&#([0-9]{2,4});{0,1}~e', 'chr(\\1)', $str);
+		$str = preg_replace_callback('~&#x(0*[0-9a-f]{2,5});{0,1}~i', function($m) { return chr(hexdec($m[1])); }, $str);
+		$str = preg_replace_callback('~&#([0-9]{2,4});{0,1}~', function($m) { return chr($m[1]); }, $str);
 
 		// Literal Entities - Slightly slow so we do another check
 		if (stristr($str, '&') === FALSE)

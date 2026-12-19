@@ -495,7 +495,7 @@ class CI_Xmlrpcs extends CI_Xmlrpc
 		elseif ( ! $methName = $call->me['struct']['methodName'])
 			return $this->multicall_error('nomethod');
 		
-		list($scalar_type,$scalar_value)=each($methName->me);
+		list($scalar_type,$scalar_value)=array(key($methName->me), current($methName->me));
 		$scalar_type = $scalar_type == $this->xmlrpcI4 ? $this->xmlrpcInt : $scalar_type;
 			
 		if ($methName->kindOf() != 'scalar' OR $scalar_type != 'string')
@@ -507,7 +507,7 @@ class CI_Xmlrpcs extends CI_Xmlrpc
 		elseif ($params->kindOf() != 'array')
 			return $this->multicall_error('notarray');
 			
-		list($a,$b)=each($params->me);
+		list($a,$b)=array(key($params->me), current($params->me));
 		$numParams = count($b);
 
 		$msg = new XML_RPC_Message($scalar_value);
