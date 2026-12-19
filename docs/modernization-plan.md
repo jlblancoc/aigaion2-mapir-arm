@@ -184,7 +184,10 @@ Do this before adding new interactive endpoints.
   changes data. Audited all controllers and the `*_db` libraries they call:
   the author picker's quickcreate and `authors/setPrimary` had none, and the
   import submit and commit steps now check too, not only the form.
-- [ ] Throttle repeated failed logins.
+- [x] DONE (tested): throttle repeated failed logins: after 5 failures for
+  one login name from one address, further attempts are refused for 15
+  minutes. The counts live in a `loginattempts` table that the code creates
+  when first needed.
 - [x] DONE: deny direct web access to `aigaionengine/` and `codeigniter/`
   (in the server's Apache configuration, and in the dev stack's). Removed
   dead code reachable today: library docs and tests, the `test` and
@@ -219,6 +222,8 @@ redirect. The surviving record uses the spelling the person prefers.
     to the most complete name), or "not the same person" (stored, so the
     pair is not proposed again).
 - [ ] Merges keep old ids working: an `author_redirect(old_id, new_id)` table
+  (created when first needed, like `loginattempts`: a schema version change
+  would log out the embedded lists' guest until an admin logs in)
   that `author_db->getByID()` and the export controller resolve, so embedded
   `byauthor/<id>` URLs never break. A merge also recomputes `cleanauthor`
   and handles editor links.

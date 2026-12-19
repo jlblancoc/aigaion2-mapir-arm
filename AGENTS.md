@@ -118,6 +118,12 @@ When touching legacy code, do not reintroduce:
 - Calls to `mysql_*`: the DB driver is `mysqli`, and the few leftover calls
   are emulated by `helpers/mysql_compat_helper.php` (autoloaded).
 
+Schema changes: raising the schema version (`helpers/schema_helper.php`)
+logs out every user, including the anonymous guest that the embedded lists
+use, until a user with `database_manage` logs in and the upgrade runs. Prefer
+additive changes that the code applies itself when first needed (`CREATE
+TABLE IF NOT EXISTS`, as `userlogin->loginAttemptsTable()` does).
+
 MySQL 8 is stricter than the 5.x it was written for: with `SELECT DISTINCT`,
 every `ORDER BY` column must be selected, and regular expressions are ICU
 (word boundary `\b`, not `[[:<:]]`, see `libraries/search_lib.php`).

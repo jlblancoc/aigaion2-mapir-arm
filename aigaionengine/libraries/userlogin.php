@@ -27,6 +27,9 @@ Access is through the getUserLogin() function in the login helper
 */
 
 //echo 'userlogin loaded';
+define('LOGIN_MAX_FAILURES', 5);
+define('LOGIN_LOCK_SECONDS', 15 * 60);
+
 class UserLogin {
     
     //note : all 'var' should actually be 'private', but PHP 4 doesn't support that :(
@@ -351,6 +354,10 @@ class UserLogin {
                 $this->sNotice=__('No password submitted');
                 $loginInfoAvailable = false;
             }
+            if ($loginInfoAvailable && ($wait = $this->loginWaitSeconds($loginName)) > 0) {
+                $this->sNotice = sprintf(__('Too many failed logins. Please try again in %d minutes.'), ceil($wait / 60));
+                return;  // Like a wrong password: back to the login form, not to the guest account
+            }
         } else {
             //if none found, try to determine uname/pwd from COOKIE
             if ($this->bJustLoggedOut) { //not if we just logged out, because cookie needs to be completely destroyed
@@ -375,6 +382,7 @@ class UserLogin {
                 // if password checking delegate in use: try to login from password checking delegate
                 $result = $this->loginFromPasswordDelegate($loginName,$loginPwd,$remember, $pwdInMd5);
                 if ($this->bIsLoggedIn) {
+                    $this->recordLogin($loginName, true);
                     return;
                 }
                 if ($result == 1) {
@@ -390,6 +398,7 @@ class UserLogin {
                 //Else if login vars available and internal login enabled: login internally from available vars
                 $result = $this->internalLogin($loginName,$loginPwd,$remember, $pwdInMd5);
                 if ($this->bIsLoggedIn) {
+                    $this->recordLogin($loginName, true);
                     return;
                 }
                 if ($result == 1) {
@@ -399,6 +408,7 @@ class UserLogin {
             }
             if ($result == 1) { 
                 //apparently user tried to login, and failed both on password checking delegate and internal password checking.
+                $this->recordLogin($loginName, false);
                 //fail and return, don't try anon login
                 $this->sNotice = __("Unknown user or wrong password")." (code b4.15)";
                 return;
@@ -692,6 +702,53 @@ class UserLogin {
      *  returns one of following:
      *      0 - success
      *      1 - unknown user or wrong password     */
+    /** Failed logins are counted per login name and client address: after LOGIN_MAX_FAILURES within
+        LOGIN_LOCK_SECONDS, more attempts are refused until that time has passed since the last one.
+        The table is created when first needed, so that adding it needs no schema version change. */
+    function loginAttemptKey($loginName) {
+        $address = isset($_SERVER['REMOTE_ADDR']) ? $_SERVER['REMOTE_ADDR'] : '';
+        return hash('sha256', utf8_strtolower(trim($loginName)).'|'.$address);
+    }
+
+    function loginAttemptsTable() {
+        $CI = &get_instance();
+        $CI->db->query("CREATE TABLE IF NOT EXISTS ".AIGAION_DB_PREFIX."loginattempts (
+                          attempt_key char(64) NOT NULL,
+                          failures int unsigned NOT NULL DEFAULT 0,
+                          last_failure int unsigned NOT NULL DEFAULT 0,
+                          PRIMARY KEY (attempt_key)
+                        ) ENGINE=InnoDB");
+        return AIGAION_DB_PREFIX."loginattempts";
+    }
+
+    /** Seconds until this login name may be tried again from this address; 0 if it may now. */
+    function loginWaitSeconds($loginName) {
+        $CI = &get_instance();
+        $Q = $CI->db->query("SELECT failures, last_failure FROM ".$this->loginAttemptsTable()
+                            ." WHERE attempt_key = ".$CI->db->escape($this->loginAttemptKey($loginName)));
+        if ($Q->num_rows() == 0) {
+            return 0;
+        }
+        $R = $Q->row();
+        $wait = $R->last_failure + LOGIN_LOCK_SECONDS - time();
+        return ($R->failures >= LOGIN_MAX_FAILURES && $wait > 0) ? $wait : 0;
+    }
+
+    function recordLogin($loginName, $success) {
+        $CI = &get_instance();
+        $table = $this->loginAttemptsTable();
+        $key = $CI->db->escape($this->loginAttemptKey($loginName));
+        if ($success) {
+            $CI->db->query("DELETE FROM ".$table." WHERE attempt_key = ".$key);
+            return;
+        }
+        $now = time();
+        // A failure after a quiet period starts counting again
+        $CI->db->query("INSERT INTO ".$table." (attempt_key, failures, last_failure) VALUES (".$key.", 1, ".$now.")
+                        ON DUPLICATE KEY UPDATE failures = IF(last_failure < ".($now - LOGIN_LOCK_SECONDS).", 1, failures + 1),
+                                                last_failure = ".$now);
+    }
+
     /** Attempts to login from a "remember me" cookie. Returns 0 on success, 1 otherwise (and drops the cookie). */
     function loginFromCookie($value) {
         $CI = &get_instance();

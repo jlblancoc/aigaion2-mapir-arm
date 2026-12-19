@@ -314,6 +314,24 @@ def test_logins():
     check(not any(c.name.endswith('_remember') for c in client.jar), 'logging out removes the cookie')
 
 
+def test_login_throttle():
+    print('Repeated failed logins')
+    for _ in range(4):
+        Client('admin', 'wrong')
+    check(logged_in_as(Client('admin', 'admin')) == 'admin', 'four failures do not block the account')
+    for _ in range(4):
+        Client('admin', 'wrong')
+    check(logged_in_as(Client('admin', 'admin')) == 'admin', 'a successful login starts the count again')
+    for _ in range(5):
+        Client('admin', 'wrong')
+    client = Client()
+    page = client.request('login/dologin', [('loginName', 'admin'), ('loginPass', 'admin')])
+    check(logged_in_as(client) is None and 'Too many failed logins' in page,
+          'after five failures even the right password is refused for a while, with a message')
+    sql('DELETE FROM loginattempts')
+    check(logged_in_as(Client('admin', 'admin')) == 'admin', 'the login works again once that time has passed')
+
+
 def test_pagination():
     print('Paging a publication list')
     sql("UPDATE users SET liststyle = 5 WHERE login = 'admin'")
@@ -340,6 +358,7 @@ def main():
     test_merge_authors(admin)
     test_guest_rights(admin)
     test_logins()
+    test_login_throttle()
     test_pagination()
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0
