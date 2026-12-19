@@ -171,9 +171,14 @@ replace the front end piece by piece:
 
 Do this before adding new interactive endpoints.
 
-- [ ] CSRF protection for every state-changing request, and move the actions
-  that change data from GET links to POST. The SameSite=Lax session cookie
-  already keeps other sites' forms from posting with a session.
+- [x] DONE (tested): CSRF protection. `filters/origin.php` refuses form
+  posts whose Origin, Sec-Fetch-Site or Referer header shows another site,
+  and the same for the GET links that change data (deletions, subscribe,
+  bookmarks, access levels, primary alias). The SameSite=Lax session cookie
+  adds a second layer. The filter's route matcher now also checks the
+  controller in "controller/a,b" lists and ignores the case of method names.
+  - [ ] Move the GET links that change data to POST forms, as the UI is
+    reworked (Phase 4).
 - [x] DONE (tested): modern password hashing (`password_hash()`), upgraded
   transparently at each user's next login. The "remember me" cookie is now
   a signed token that holds neither the name nor the password hash; older
@@ -193,8 +198,9 @@ Do this before adding new interactive endpoints.
   dead code reachable today: library docs and tests, the `test` and
   `embeddingtest` controllers, and the update checker that called a defunct
   server on admin logins.
-- [ ] An `e()` escaping helper for views, applied to every view that a later
-  phase touches. Do not mass-edit views.
+- [x] DONE: `e()` and `e_js()` escaping helpers for views
+  (`helpers/escape_helper.php`, autoloaded). Apply them to every view that a
+  later phase touches. Do not mass-edit views.
 
 ## Phase 2: authors and duplicates (L)
 

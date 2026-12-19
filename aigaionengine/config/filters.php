@@ -14,6 +14,23 @@
 |
 */
 
+/** ORIGIN FILTER
+ * Refuses form posts sent from other sites (filters/origin.php). It runs first,
+ * so that a refused post is not stored for reposting by the login filter.
+ * The external login integration is left out, as other sites call it on purpose. */
+$filter['origin'][] = array(
+	'exclude', array('logintegration/*')
+);
+/** The links (GET requests) that change data are checked the same way; moving them to forms is still to do. */
+$filter['origin'][] = array(
+	'include', array('accesslevels/toggle,set', 'attachments/delete,setmain,unsetmain', 'authors/delete,setPrimary',
+	                 'bookmarklist/addpublication,addtopic,removepublication,removetopic,deleteall,clear',
+	                 'groups/delete,subscribe,unsubscribe', 'keywords/delete', 'notes/delete',
+	                 'publications/delete,subscribe,unsubscribe,unread', 'rightsprofiles/delete', 'site/configureold',
+	                 'topics/delete', 'users/delete,subscribe,unsubscribe'),
+	array('get' => true)
+);
+
 /** LOGIN FILTERS
  * The login filter has three variations, each with its own action, and its 
  * own include/exclude parameters.

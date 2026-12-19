@@ -107,19 +107,16 @@ class Pipe
 			}
 		} else {
 			$parts = explode('/', $path);
+			if ( strtolower($parts[0]) != strtolower($this->controller_name) ) {
+				return false;
+			}
 			if ( $parts[1] == '*' ) {
-				if ( $parts[0] == $this->controller_name ) {
-					return true;
-				}
-			} else if ( strpos($parts[1], ',') !== false ) {
-				$subparts = explode( ',', $parts[1] );
-				if ( array_search($this->method_name, $subparts) !== false ) {
-					return true;
-				}
-			} else {
-				if ( $parts[0] == $this->controller_name && $parts[1] == $this->method_name ) {
-					return true;
-				}
+				return true;
+			}
+			// "controller/method" or "controller/method1,method2"; PHP method names ignore case, and so does this
+			$methods = array_map('strtolower', explode(',', $parts[1]));
+			if ( in_array(strtolower($this->method_name), $methods) ) {
+				return true;
 			}
 		}
 		return false;

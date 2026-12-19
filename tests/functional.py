@@ -54,9 +54,9 @@ class Client:
         except urllib.error.HTTPError as e:
             return e.code
 
-    def request(self, path, fields=None):
+    def request(self, path, fields=None, headers=None):
         data = urllib.parse.urlencode([tuple(f) for f in fields]).encode() if fields is not None else None
-        with self.opener.open(ROOT + path, data) as response:
+        with self.opener.open(urllib.request.Request(ROOT + path, data, headers or {}), timeout=60) as response:
             body = response.read().decode('utf-8', 'replace')
         if 'A PHP Error was encountered' in body:
             check(False, 'no PHP error in ' + path)
@@ -332,6 +332,41 @@ def test_login_throttle():
     check(logged_in_as(Client('admin', 'admin')) == 'admin', 'the login works again once that time has passed')
 
 
+def test_cross_site_posts(admin):
+    print('Form posts from other sites')
+    form = publication_form(admin, 2)
+    form.set('title', 'Changed from another site')
+    title = 'SELECT title FROM publication WHERE pub_id = 2'
+    before = value(title)
+    for headers in ({'Origin': 'https://evil.example.com'}, {'Sec-Fetch-Site': 'cross-site'},
+                    {'Referer': 'https://evil.example.com/page.html'}):
+        try:
+            admin.request('publications/commit', form.fields, headers)
+            status = 200
+        except urllib.error.HTTPError as e:
+            status = e.code
+        check(status == 403 and value(title) == before, 'a post with %s from another site is refused' % list(headers)[0])
+    try:
+        Client().request('login/dologin', [('loginName', 'admin'), ('loginPass', 'admin')],
+                         {'Origin': 'https://evil.example.com'})
+        status = 200
+    except urllib.error.HTTPError as e:
+        status = e.code
+    check(status == 403, 'so is a login form posted from another site')
+    admin.request('publications/commit', form.fields, {'Origin': ROOT.split('/aigaion2/')[0]})
+    check(value(title) == 'Changed from another site', 'a post from the site itself goes through')
+
+    count = value('SELECT COUNT(*) FROM publication')
+    for path in ('publications/delete/15/commit', 'publications/DELETE/15/commit'):
+        try:
+            admin.request(path, headers={'Sec-Fetch-Site': 'cross-site'})
+        except urllib.error.HTTPError:
+            pass
+    check(value('SELECT COUNT(*) FROM publication') == count, 'a delete link followed from another site is refused')
+    admin.request('publications/delete/15/commit', headers={'Sec-Fetch-Site': 'same-origin'})
+    check(value('SELECT COUNT(*) FROM publication') == str(int(count) - 1), 'the same link within the site works')
+
+
 def test_pagination():
     print('Paging a publication list')
     sql("UPDATE users SET liststyle = 5 WHERE login = 'admin'")
@@ -359,6 +394,7 @@ def main():
     test_guest_rights(admin)
     test_logins()
     test_login_throttle()
+    test_cross_site_posts(admin)
     test_pagination()
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0

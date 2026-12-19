@@ -92,6 +92,12 @@ Logins: passwords and the "remember me" cookie go through
 `helpers/password_helper.php` (autoloaded). Never compare or store password
 hashes directly.
 
+Requests from other sites: `filters/origin.php` refuses posts from other
+sites, and GET requests from them to the routes that change data, listed in
+`config/filters.php`. Add new GET actions that change data to that list (or,
+better, make them forms). In views, escape with `e()` / `e_js()`
+(`helpers/escape_helper.php`).
+
 If you change the export URL segments, also update `mapir_pub_export.php`,
 `HowTo_Use_It.md`, the share links in `views/publications/list.php` and this
 file.
