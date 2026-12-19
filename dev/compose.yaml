@@ -1,0 +1,42 @@
+# Local test stack: `docker compose -f dev/compose.yaml up -d --build --wait`
+# The site is then at http://localhost:8088/aigaion2/ (AIGAION_DEV_PORT changes the port).
+name: aigaion-dev
+
+services:
+  db:
+    image: mysql:8.0
+    command: ["--sql-mode=${AIGAION_SQL_MODE:-ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION}"]
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: aigaion
+      MYSQL_USER: aigaion
+      MYSQL_PASSWORD: aigaion
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      # Only answers once the init scripts ran and the real server listens on TCP
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 2s
+      retries: 90
+
+  web:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      AIGAION_ROOT_URL: http://localhost:${AIGAION_DEV_PORT:-8088}/aigaion2/
+      AIGAION_DB_HOST: db
+      AIGAION_DB_USER: aigaion
+      AIGAION_DB_PWD: aigaion
+      AIGAION_DB_NAME: aigaion
+    volumes:
+      - ..:/src:ro
+    ports:
+      - "127.0.0.1:${AIGAION_DEV_PORT:-8088}:80"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://localhost/aigaion2/index.php/version') === false ? 1 : 0);"]
+      interval: 2s
+      retries: 30

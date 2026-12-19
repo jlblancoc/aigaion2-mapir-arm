@@ -136,15 +136,28 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   there as they land, and keep the plan's constraints (stable export URLs and
   ids, additive schema changes, no build step on the server).
 
-- There are no automated tests or build step. Check syntax with
-  `php -l <file>`; if PHP is not installed locally, use a container, e.g.
-  `docker run --rm -v "$PWD":/app -w /app php:8.4-cli php -l <file>`.
-- For behavior changes in the export views, compare the HTML of the export
-  URLs before and after on a test database. Never test against the production
-  database.
+- Tests (CI runs them on every push, `.github/workflows/tests.yml`):
+  - `tests/lint.sh`: `php -l` on every PHP file. Any output fails,
+    deprecations included. CI runs it on PHP 8.4 and 8.5.
+  - `php tests/run_unit.php`: unit tests in `tests/unit/*_test.php`, with
+    `check_same()` / `check_contains()` from `tests/bootstrap.php`. Warnings
+    and notices fail a test; deprecations are ignored, as the app's own error
+    handler does (`_exception_handler` in `codeigniter/codeigniter/Common.php`).
+  - Without a local PHP: `docker run --rm -v "$PWD":/app -w /app php:8.4-cli
+    sh tests/lint.sh` (or `php tests/run_unit.php`).
+- Local stack (`dev/`): `docker compose -f dev/compose.yaml up -d --build
+  --wait` serves the app at `http://localhost:8088/aigaion2/` with MySQL 8.0.
+  The repository is mounted read-only and the container generates its own
+  `index.php` from `index.php.templ`, so your local `index.php` is never
+  touched. The database is created from `dev/db/*.sql`. Never test against
+  the production database.
+- About 300 PHP/JS files use CRLF line endings. Keep each file's endings when
+  editing: tools that rewrite whole files can silently convert them, which
+  turns a one-line change into a whole-file diff.
 - Code style is legacy and mixed (tabs/spaces, Spanish/English comments). Match
   the surrounding code, write new comments in English, and avoid mass
   reformatting, which hides real changes in diffs.
-- Deployment: the server holds a plain git checkout of `master` from GitHub
-  (owned by the web server user) with its own untracked `index.php`;
-  deploying means pushing to GitHub and pulling there.
+- Deployment: the server holds a plain git checkout of `master` from GitHub,
+  owned by the deploy account, with its own untracked `index.php` and
+  `attachments/` owned by the web server user. Deploying means pushing to
+  GitHub and running `git pull --ff-only` there.
