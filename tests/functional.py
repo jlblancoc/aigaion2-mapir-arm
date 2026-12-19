@@ -54,6 +54,11 @@ class Client:
         except urllib.error.HTTPError as e:
             return e.code
 
+    def url(self, path):
+        """The address that `path` ends at, after any redirects."""
+        with self.opener.open(ROOT + path, timeout=60) as response:
+            return response.geturl()[len(ROOT):]
+
     def request(self, path, fields=None, headers=None):
         data = urllib.parse.urlencode([tuple(f) for f in fields]).encode() if fields is not None else None
         with self.opener.open(urllib.request.Request(ROOT + path, data, headers or {}), timeout=60) as response:
@@ -280,6 +285,50 @@ def test_guest_rights(admin):
     check(guest.status('test') == 404 and guest.status('embeddingtest/embed/1') == 404, 'the old test pages are gone')
 
 
+def test_duplicates(admin):
+    print('Possible duplicates page')
+    guest = Client()
+    guest.request('topics')
+    check('authors/distinct' not in guest.request('authors/duplicates'), 'the guest cannot see it')
+    check('authors/duplicates' in admin.request('topics'), 'editors have a menu link')
+    page = admin.request('authors/duplicates')
+    check(all('authors/merge/%s/duplicates' % p in page for p in ('2/10', '2/6', '1/4', '1/7', '1/13')),
+          'it lists the duplicates of the seed, keeping the most complete name by default')
+
+    admin.request('authors/distinct', [('author_a', '13'), ('author_b', '1')])
+    check('authors/merge/1/13/' not in admin.request('authors/duplicates')
+          and re.findall(r'authors/merge/1/(\d+)', admin.request('authors/show/1')) == ['4', '7'],
+          '"not the same person" stops proposing a pair')
+
+    # Merges keep author 2, which the browser test uses
+    export = 'export/byauthor/%d/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/type/none'
+    entries = lambda page: re.findall(r'<li class=.aigaion_publine.*?</li>', page, re.S)
+    form = Form(admin.request('authors/merge/10/6/duplicates'), 'authors/mergecommit')
+    before = entries(guest.request(export % 10))
+    page = admin.request('authors/mergecommit', form.fields)
+    check("Possible duplicate authors</div>" in page, 'merging from the page returns to it')
+    check(value('SELECT COUNT(*) FROM author WHERE author_id = 6') == '0'
+          and value('SELECT new_id FROM authorredirect WHERE old_id = 6') == '10', 'a merge records the old id')
+    check(admin.url('authors/show/6') == 'authors/show/10/year/0', 'the page of a merged author redirects')
+    merged = entries(guest.request(export % 6))
+    check(merged == entries(guest.request(export % 10)) and len(merged) == len(before) + 1,
+          'so does its embedded list, with the merged publications')
+
+    admin.request('authors/distinct', [('author_a', '10'), ('author_b', '17')])
+    admin.request('authors/mergecommit', Form(admin.request('authors/merge/2/10'), 'authors/mergecommit').fields)
+    check(sql('SELECT old_id, new_id FROM authorredirect WHERE old_id IN (6, 10) ORDER BY old_id') == [['6', '2'], ['10', '2']]
+          and admin.url('authors/show/6') == 'authors/show/2/year/0', 'merging the target again moves its old ids too')
+    check(sql('SELECT author_a, author_b FROM authordistinct WHERE 2 IN (author_a, author_b) OR 10 IN (author_a, author_b)')
+          == [['2', '17']], 'and the people it was marked different from')
+
+    pubs = value('SELECT COUNT(*) FROM publicationauthorlink WHERE author_id = 1')
+    form = Form(admin.request('authors/merge/1/4'), 'authors/mergecommit')
+    form.set('simauthor_id', '1')
+    admin.request('authors/mergecommit', form.fields)
+    check(value('SELECT COUNT(*) FROM publicationauthorlink WHERE author_id = 1') == pubs != '0'
+          and 'authors/mergecommit' not in admin.request('authors/merge/1/1'), 'an author cannot be merged with itself')
+
+
 def logged_in_as(client):
     """The login name shown in the menu, or None for the anonymous guest."""
     m = re.search(r'LOGGED IN:</li>\s*<li class="mainmenu">([^<]*)</li>', client.request('topics'))
@@ -410,6 +459,7 @@ def main():
     test_login_throttle()
     test_cross_site_posts(admin)
     test_pagination()
+    test_duplicates(admin)
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0
 

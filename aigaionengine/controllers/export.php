@@ -285,7 +285,7 @@ class Export extends Controller {
 	    
 		if ($filtertype == 'none'){ $filtertype = ''; }
 			
-	    $author = $this->author_db->getByID($author_id);
+	    $author = $this->author_db->getCurrentByID($author_id);
 	    if ($author==null) {
 	        appendErrorMessage('Export requested for non existing author<br/>');
 	        redirect ('');
@@ -422,7 +422,7 @@ class Export extends Controller {
 	    
 		if ($filtertype == 'none'){ $filtertype = ''; }
 			
-	    $author = $this->author_db->getByID($author_id);
+	    $author = $this->author_db->getCurrentByID($author_id);
 	    if ($author==null) {
 	        appendErrorMessage('Export requested for non existing author<br/>');
 	        redirect ('');
@@ -494,7 +494,7 @@ class Export extends Controller {
     function author() {
 	    $author_id = $this->uri->segment(3,-1);
 	    $type = $this->uri->segment(4,'');
-	    $author = $this->author_db->getByID($author_id);
+	    $author = $this->author_db->getCurrentByID($author_id);
 	    if ($author==null) {
 	        appendErrorMessage('Export requested for non existing author<br/>');
 	        redirect ('');

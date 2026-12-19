@@ -26,6 +26,34 @@ class Author_db {
     else 
       return false;
   }
+
+  /** The author with this id or, if it was merged into another one, the author it was merged into.
+      For pages that show an author, so that old links keep working; changes use getByID(). */
+  function getCurrentByID($author_id)
+  {
+    $author = $this->getByID($author_id);
+    if ($author == null && ctype_digit((string) $author_id)) {
+      $CI = &get_instance();
+      $Q = $CI->db->query("SELECT new_id FROM ".$this->redirectTable()." WHERE old_id = ".intval($author_id));
+      if ($Q->num_rows() == 1) {
+        $author = $this->getByID($Q->row()->new_id);
+      }
+    }
+    return $author;
+  }
+
+  /** The table that maps the ids of merged authors to the author each one was merged into. It is
+      created when first needed: a schema version change would log out every user until an upgrade. */
+  function redirectTable() {
+    $CI = &get_instance();
+    $CI->db->query("CREATE TABLE IF NOT EXISTS ".AIGAION_DB_PREFIX."authorredirect (
+                      old_id int unsigned NOT NULL,
+                      new_id int unsigned NOT NULL,
+                      PRIMARY KEY (old_id),
+                      KEY new_id (new_id)
+                    ) ENGINE=InnoDB");
+    return AIGAION_DB_PREFIX."authorredirect";
+  }
   
   function getByExactName($firstname = "", $von = "", $surname = "", $jr = '')
   {
@@ -638,7 +666,11 @@ TODO:
     //do not return synonyms of this author
     $CI->db->where('synonym_of !=', $author->author_id);
     $Q = $CI->db->get('author');
+    $distinct = $this->distinctFrom($author->author_id);
     foreach ($this->similarityScores($author, $Q->result()) as $author_id => $score) {
+      if (isset($distinct[$author_id])) {
+        continue;
+      }
       $similar = $this->getByID($author_id);
       if ($similar != null) {
         $result[] = $similar;
@@ -662,6 +694,158 @@ TODO:
     arsort($scores, SORT_NUMERIC);
     return $scores;
   }
+
+  /** The table of pairs of authors marked as different people, so that they are not proposed as
+      duplicates again. Created when first needed, as redirectTable(). */
+  function distinctTable() {
+    $CI = &get_instance();
+    $CI->db->query("CREATE TABLE IF NOT EXISTS ".AIGAION_DB_PREFIX."authordistinct (
+                      author_a int unsigned NOT NULL,
+                      author_b int unsigned NOT NULL,
+                      PRIMARY KEY (author_a, author_b)
+                    ) ENGINE=InnoDB");
+    return AIGAION_DB_PREFIX."authordistinct";
+  }
+
+  /** Marks two authors as different people. */
+  function markDistinct($author_a, $author_b) {
+    $CI = &get_instance();
+    $a = min(intval($author_a), intval($author_b));
+    $b = max(intval($author_a), intval($author_b));
+    if ($a > 0 && $a != $b) {
+      $CI->db->query("INSERT IGNORE INTO ".$this->distinctTable()." (author_a, author_b) VALUES (".$a.", ".$b.")");
+    }
+  }
+
+  /** The ids of the authors marked as different people from this one, as keys. */
+  function distinctFrom($author_id) {
+    $CI = &get_instance();
+    $result = array();
+    $id = intval($author_id);
+    $Q = $CI->db->query("SELECT author_a, author_b FROM ".$this->distinctTable()." WHERE author_a = ".$id." OR author_b = ".$id);
+    foreach ($Q->result() as $R) {
+      $result[$R->author_a == $id ? $R->author_b : $R->author_a] = true;
+    }
+    return $result;
+  }
+
+  /** Main authors that are likely the same person, for the duplicates page, as groups of authors linked by
+      pairs, most likely first. Each group has 'authors' (author_id => array of 'author', 'pubs', 'years')
+      and 'pairs' (arrays of 'a' and 'b', the ids with 'a' the more complete name, 'score', 'shared_pubs'
+      and 'shared_coauthors', a list of names). Pairs marked as different people are left out. */
+  function getPossibleDuplicates() {
+    $CI = &get_instance();
+    $CI->load->helper('author_match');
+    $authors = array();
+    $names = array();
+    $Q = $CI->db->query("SELECT * FROM ".AIGAION_DB_PREFIX."author");
+    foreach ($Q->result() as $R) {
+      $authors[$R->author_id] = $this->getFromRow($R);
+      if ($R->synonym_of == 0) {
+        $names[$R->author_id] = author_match_prepare($R);
+      }
+    }
+    $distinct = array();
+    foreach ($CI->db->query("SELECT author_a, author_b FROM ".$this->distinctTable())->result() as $R) {
+      $distinct[min($R->author_a, $R->author_b).'-'.max($R->author_a, $R->author_b)] = true;
+    }
+    $pairs = array();
+    $ids = array_keys($names);
+    $n = count($ids);
+    for ($i = 0; $i < $n; $i++) {
+      for ($j = $i + 1; $j < $n; $j++) {
+        $score = author_match_prepared_score($names[$ids[$i]], $names[$ids[$j]]);
+        if ($score >= AUTHOR_MATCH_SIMILAR && !isset($distinct[min($ids[$i], $ids[$j]).'-'.max($ids[$i], $ids[$j])])) {
+          $pairs[] = array('a' => $ids[$i], 'b' => $ids[$j], 'score' => $score);
+        }
+      }
+    }
+    if (!$pairs) {
+      return array();
+    }
+
+    // Evidence: publications and years of each author, and the authors they share publications with
+    $pubs = array();
+    $years = array();
+    $pubAuthors = array();
+    $Q = $CI->db->query("SELECT l.author_id, l.pub_id, p.actualyear
+                           FROM ".AIGAION_DB_PREFIX."publicationauthorlink l, ".AIGAION_DB_PREFIX."publication p
+                          WHERE p.pub_id = l.pub_id");
+    foreach ($Q->result() as $R) {
+      $pubs[$R->author_id][$R->pub_id] = true;
+      $pubAuthors[$R->pub_id][$R->author_id] = true;
+      if (intval($R->actualyear) > 0) {
+        $years[$R->author_id][] = intval($R->actualyear);
+      }
+    }
+    $coauthors = function ($author_id) use (&$pubs, &$pubAuthors) {
+      $result = array();
+      foreach (isset($pubs[$author_id]) ? array_keys($pubs[$author_id]) : array() as $pub_id) {
+        $result += $pubAuthors[$pub_id];
+      }
+      unset($result[$author_id]);
+      return $result;
+    };
+    // The more complete name first: more full first names and surnames, then accents, then more publications
+    $completeness = function ($author_id) use (&$authors, &$names, &$pubs) {
+      $full = count(array_filter($names[$author_id][0], function ($w) { return strlen($w) > 1; }));
+      $R = $authors[$author_id];
+      $accents = preg_match('/[^\x00-\x7f]/', $R->firstname.$R->von.$R->surname) ? 1 : 0;
+      return array($full + count($names[$author_id][1]), $accents, isset($pubs[$author_id]) ? count($pubs[$author_id]) : 0);
+    };
+
+    // Groups of authors linked by pairs
+    $parent = array();
+    $find = function ($x) use (&$parent) {
+      while (isset($parent[$x]) && $parent[$x] != $x) {
+        $x = $parent[$x];
+      }
+      return $x;
+    };
+    foreach ($pairs as $pair) {
+      $parent[$find($pair['a'])] = $find($pair['b']);
+    }
+    $groups = array();
+    foreach ($pairs as $pair) {
+      if ($completeness($pair['b']) > $completeness($pair['a'])) {
+        $pair = array('a' => $pair['b'], 'b' => $pair['a'], 'score' => $pair['score']);
+      }
+      $pair['shared_pubs'] = count(array_intersect_key(isset($pubs[$pair['a']]) ? $pubs[$pair['a']] : array(),
+                                                       isset($pubs[$pair['b']]) ? $pubs[$pair['b']] : array()));
+      $shared = array_intersect_key($coauthors($pair['a']), $coauthors($pair['b']));
+      unset($shared[$pair['a']], $shared[$pair['b']]);
+      $pair['shared_coauthors'] = array();
+      foreach (array_keys($shared) as $author_id) {
+        $pair['shared_coauthors'][] = $authors[$author_id]->getName('vlf');
+      }
+      sort($pair['shared_coauthors']);
+      $root = $find($pair['a']);
+      if (!isset($groups[$root])) {
+        $groups[$root] = array('score' => 0, 'authors' => array(), 'pairs' => array());
+      }
+      $groups[$root]['score'] = max($groups[$root]['score'], $pair['score']);
+      $groups[$root]['pairs'][] = $pair;
+      foreach (array($pair['a'], $pair['b']) as $author_id) {
+        if (!isset($groups[$root]['authors'][$author_id])) {
+          $groups[$root]['authors'][$author_id] = array(
+            'author' => $authors[$author_id],
+            'pubs' => isset($pubs[$author_id]) ? count($pubs[$author_id]) : 0,
+            'years' => isset($years[$author_id]) ? array(min($years[$author_id]), max($years[$author_id])) : null);
+        }
+      }
+    }
+    foreach ($groups as $root => $group) {
+      usort($groups[$root]['pairs'], function ($x, $y) { return $y['score'] - $x['score']; });
+    }
+    $groups = array_values($groups);
+    usort($groups, function ($x, $y) {
+      if ($x['score'] != $y['score']) {
+        return $y['score'] - $x['score'];
+      }
+      return strcmp($x['authors'][$x['pairs'][0]['a']]['author']->cleanname, $y['authors'][$y['pairs'][0]['a']]['author']->cleanname);
+    });
+    return $groups;
+  }
   //this function steals the publications and kills the similar author.
   //note that we should NOT steal the publications of any SYNONYMS of the source, but the synonyms should be retargeted to the target
   function merge($author, $simauthor_id) {
@@ -669,6 +853,11 @@ TODO:
     //0) get author and simauthor, to verify synonym information! 
     //a synonym can ONLY be merged with its primary as TARGET.
     $simauthor = $CI->author_db->getByID($simauthor_id);
+    if ($simauthor == null || $simauthor->author_id == $author->author_id)
+    {
+      appendErrorMessage(__("Cannot merge authors").": ".__('missing parameters').".<br/>");
+      return;
+    }
     if ($author->synonym_of != '0')
     {
       appendErrorMessage(__("You cannot merge authors with a synonym author as target").'.<br/>');
@@ -706,6 +895,15 @@ TODO:
     } else {
         $CI->db->delete('author',array('author_id'=>$simauthor_id));
         $CI->customfields_db->deleteForAuthor($simauthor_id);
+        // Links to the merged author, and to the authors merged into it before, lead to the target now
+        $table = $this->redirectTable();
+        $CI->db->query("UPDATE ".$table." SET new_id = ".intval($author->author_id)." WHERE new_id = ".intval($simauthor_id));
+        $CI->db->query("REPLACE INTO ".$table." (old_id, new_id) VALUES (".intval($simauthor_id).", ".intval($author->author_id).")");
+        // Authors marked as different people from the merged author are different from the target too
+        foreach ($this->distinctFrom($simauthor_id) as $other_id => $yes) {
+          $this->markDistinct($author->author_id, $other_id);
+        }
+        $CI->db->query("DELETE FROM ".$this->distinctTable()." WHERE author_a = ".intval($simauthor_id)." OR author_b = ".intval($simauthor_id));
     }
     //4) reassign all synonyms of old author  to new author
     $CI->db->update('author',array('synonym_of'=>$author->author_id),array('synonym_of'=>$simauthor_id));

@@ -27,11 +27,16 @@ class Authors extends Controller {
     $page   = $this->uri->segment(5,0);
     
     //load author
-    $author = $this->author_db->getByID($author_id);
+    $author = $this->author_db->getCurrentByID($author_id);
     if ($author == null)
     {
       appendErrorMessage(__('View Author').": ".__('non-existing id passed').".<br/>");
       redirect('');
+    }
+    if ($author->author_id != $author_id)
+    {
+      // A merged author: show the address of the author it was merged into
+      redirect('authors/show/'.$author->author_id.'/'.$order.'/'.$page, 'location', 301);
     }
     
     $this->load->helper('publication');
@@ -120,7 +125,7 @@ class Authors extends Controller {
     $page   = $this->uri->segment(5,0);
     
     //load author
-    $author = $this->author_db->getByID($author_id);
+    $author = $this->author_db->getCurrentByID($author_id);
     if ($author == null)
     {
       appendErrorMessage(__('View Author').": ".__('non-existing id passed').".<br/>");
@@ -160,7 +165,7 @@ class Authors extends Controller {
     }    
     $include_synonyms = false;
     if ($author->hasSynonyms()) $include_synonyms = true;
-    $publicationContent['publications'] = $this->publication_db->getForAuthor($author_id,$order,-1,$include_synonyms);
+    $publicationContent['publications'] = $this->publication_db->getForAuthor($author->author_id,$order,-1,$include_synonyms);
     $publicationContent['order'] = $order;
     $publicationContent['noBookmarkList'] = True;
 
@@ -207,7 +212,7 @@ class Authors extends Controller {
 		    }
 
 		    //load author
-		    $author = $this->author_db->getByID($author_id);
+		    $author = $this->author_db->getCurrentByID($author_id);
 		    if ($author == null)
 		    {
 		      appendErrorMessage(__('View Author').": ".__('non-existing id passed').".<br/>");
@@ -242,7 +247,7 @@ class Authors extends Controller {
 
         $include_synonyms = false;
         if ($author->hasSynonyms()) $include_synonyms = true;
-		    $publicationContent['publications'] = $this->publication_db->getForAuthor($author_id,$order,-1,$include_synonyms);
+		    $publicationContent['publications'] = $this->publication_db->getForAuthor($author->author_id,$order,-1,$include_synonyms);
 		    $publicationContent['order'] = $order;
 
 				$output = __("No publications found.");
@@ -328,7 +333,7 @@ class Authors extends Controller {
     $simauthor_id = $this->uri->segment(4);
     $author = $this->author_db->getByID($author_id);
     $simauthor = $this->author_db->getByID($simauthor_id);
-    if ($author==null || $simauthor==null) {
+    if ($author==null || $simauthor==null || $author->author_id == $simauthor->author_id) {
         appendErrorMessage(__("Cannot merge authors").": ".__('missing parameters').".<br/>");
         redirect('');
     }
@@ -357,6 +362,7 @@ class Authors extends Controller {
     $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
     $content['author']      = $author;
     $content['simauthor']      = $simauthor;
+    $content['return']      = ($this->uri->segment(5) == 'duplicates') ? 'duplicates' : '';
     
     //get output
     $output  = $this->load->view('header',        $header,  true);
@@ -373,7 +379,7 @@ class Authors extends Controller {
     $author = $this->author_db->getFromPost();
     $simauthor_id = $this->input->post('simauthor_id');
     $simauthor = $this->author_db->getByID($simauthor_id);
-    if ($author==null || $simauthor==null) {
+    if ($author==null || $simauthor==null || $author->author_id == $simauthor->author_id) {
         appendErrorMessage(__("Cannot merge authors").": ".__('missing parameters').".<br/>");
         redirect('');
     }
@@ -388,8 +394,52 @@ class Authors extends Controller {
     //so... actually, we should now test whether the user has edit access on all involved publications!!!
     $author->update(); //this updates the new name info into the author
     $author->merge($simauthor_id);
+    if ($this->input->post('return') == 'duplicates') {
+      redirect('authors/duplicates');
+    }
     redirect ('authors/show/'.$author->author_id);
   }  
+
+  /** authors/duplicates: authors that are likely the same person, with the evidence, to merge them
+      or mark them as different people. */
+  function duplicates()
+  {
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+      appendErrorMessage(__('Possible duplicate authors').": ".__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $header ['title']       = __("Authors").": ".__('Possible duplicates');
+    $content['groups']      = $this->author_db->getPossibleDuplicates();
+    $this->db->select('author_id, synonym_of');
+    $this->db->where('synonym_of !=', 0);
+    $content['synonyms']    = $this->db->get('author')->result();
+    $output  = $this->load->view('header',             $header,  true);
+    $output .= $this->load->view('authors/duplicates', $content, true);
+    $output .= $this->load->view('footer',             '',       true);
+    $this->output->set_output($output);
+  }
+
+  /** authors/distinct (post author_a, author_b): marks two authors as different people, so that they are
+      not proposed as duplicates again. */
+  function distinct()
+  {
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+      appendErrorMessage(__('Possible duplicate authors').": ".__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $author_a = $this->author_db->getByID($this->input->post('author_a'));
+    $author_b = $this->author_db->getByID($this->input->post('author_b'));
+    if ($author_a == null || $author_b == null) {
+      appendErrorMessage(__('Possible duplicate authors').": ".__('non-existing id passed').".<br/>");
+    } else {
+      $this->author_db->markDistinct($author_a->author_id, $author_b->author_id);
+    }
+    redirect('authors/duplicates');
+  }
   
 	/** 
 	authors/delete

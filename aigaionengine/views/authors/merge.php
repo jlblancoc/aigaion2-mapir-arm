@@ -21,6 +21,9 @@ $formAttributes = array('ID' => 'author_'.$author->author_id.'_edit');
     echo form_hidden('author_id',   $author->author_id)."\n";
     echo form_hidden('simauthor_id',   $simauthor->author_id)."\n";
     echo form_hidden('formname','author');
+    if (!empty($return)) {
+      echo form_hidden('return', $return);
+    }
 ?>
   <table>
     <tr><td>
@@ -89,7 +92,7 @@ $formAttributes = array('ID' => 'author_'.$author->author_id.'_edit');
 <?php
 
   echo form_close()."\n";
-echo form_open('authors/show/'.$author->author_id);
+echo form_open(empty($return) ? 'authors/show/'.$author->author_id : 'authors/duplicates');
 echo form_submit('cancel',__('Cancel'));
 echo form_close();
 

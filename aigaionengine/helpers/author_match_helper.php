@@ -81,12 +81,22 @@ function author_match_is_prefix($short, $long)
     array with firstname, von and surname. */
 function author_match_score($a, $b)
 {
-    $a = (array) $a;
-    $b = (array) $b;
-    $af = author_match_first_name_words(isset($a['firstname']) ? $a['firstname'] : '');
-    $bf = author_match_first_name_words(isset($b['firstname']) ? $b['firstname'] : '');
-    $al = author_match_surname_words(isset($a['von']) ? $a['von'] : '', isset($a['surname']) ? $a['surname'] : '');
-    $bl = author_match_surname_words(isset($b['von']) ? $b['von'] : '', isset($b['surname']) ? $b['surname'] : '');
+    return author_match_prepared_score(author_match_prepare($a), author_match_prepare($b));
+}
+
+/** The folded words of a name, to score it against many others with author_match_prepared_score(). */
+function author_match_prepare($name)
+{
+    $name = (array) $name;
+    return array(author_match_first_name_words(isset($name['firstname']) ? $name['firstname'] : ''),
+                 author_match_surname_words(isset($name['von']) ? $name['von'] : '',
+                                            isset($name['surname']) ? $name['surname'] : ''));
+}
+
+function author_match_prepared_score($a, $b)
+{
+    list($af, $al) = $a;
+    list($bf, $bl) = $b;
     if (!$al || !$bl) {
         return 0;
     }

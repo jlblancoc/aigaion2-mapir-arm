@@ -94,7 +94,7 @@ class Readapi extends Controller {
         $author_id = $this->uri->segment(4,'');
         if ($author_id == '') exit(__('no id'));
         //load author
-        $author = $this->author_db->getByID($author_id);
+        $author = $this->author_db->getCurrentByID($author_id);
         if ($author == null)
         {
          $firstname = "";
@@ -199,7 +199,7 @@ class Readapi extends Controller {
         $author_id = $this->uri->segment(5,'');
         if ($author_id == '') $this->_embed(__('no id'),$target);
         //load author
-        $author = $this->author_db->getByID($author_id);
+        $author = $this->author_db->getCurrentByID($author_id);
         if ($author == null)
         {
          $firstname = "";
@@ -216,7 +216,7 @@ class Readapi extends Controller {
         }
         $this->load->helper('publication');
         $data['author']            = $author;
-        $data['publications'] = $this->publication_db->getForAuthor($author_id,'year');
+        $data['publications'] = $this->publication_db->getForAuthor($author->author_id,'year');
         $view = $this->load->view('readapi/author', $data, true);
         if ($data['publications'] != null) {
           $view .= $this->load->view('readapi/publist', $data, true);

@@ -147,10 +147,13 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   mcrypt) were only ported as far as needed to stop fatal errors; they are
   untested.
 - Possible duplicate authors are found with `author_match_score()`
-  (`helpers/author_match_helper.php`), used by the import review and the
-  author page. Change its unit tests along with it.
+  (`helpers/author_match_helper.php`), used by the import review, the
+  author page and `authors/duplicates`. Change its unit tests along with it.
+- Merging authors deletes the merged id and records it in `authorredirect`.
+  Pages that show an author load it with `author_db->getCurrentByID()`, so
+  old links keep working; code that changes data uses `getByID()`.
 - Author synonyms (`synonym_of`) are stored, but no publication list includes
-  a synonym's publications yet, and merging authors deletes the merged id.
+  a synonym's publications yet.
 
 ## Working on it
 

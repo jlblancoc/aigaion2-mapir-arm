@@ -85,6 +85,7 @@
         } 
       ?>
       <li class='mainmenu'><?php echo anchor('import', __('Import')); ?></li>
+      <li class='mainmenu'><?php echo anchor('authors/duplicates', __('Duplicate Authors')); ?></li>
       </ul></li>
       <?php
     }

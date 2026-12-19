@@ -226,22 +226,28 @@ redirect. The surviving record uses the spelling the person prefers.
 - [ ] Name splitting for "First Last" input: try every split point against
   existing authors and prefer a match. When nothing matches, show the split
   in editable surname/first-name fields during review.
-- [ ] Admin page "Possible duplicate authors":
-  - Groups ranked by score. As evidence, show publication counts, year
-    ranges, shared coauthors and topics.
-  - Actions: merge (choosing which record and spelling survive, defaulting
-    to the most complete name), or "not the same person" (stored, so the
-    pair is not proposed again).
-- [ ] Merges keep old ids working: an `author_redirect(old_id, new_id)` table
-  (created when first needed, like `loginattempts`: a schema version change
-  would log out the embedded lists' guest until an admin logs in)
-  that `author_db->getByID()` and the export controller resolve, so embedded
-  `byauthor/<id>` URLs never break. A merge also recomputes `cleanauthor`
-  and handles editor links.
-- [ ] Existing synonyms (aliases) are listed on the duplicates page so they
-  can be merged too. Low priority: make `getForAuthor()` and
-  `getForAuthorAsOrderedMap()` include synonym publications, for the rare
-  real name change.
+- [x] DONE (tested): page "Possible duplicate authors" (`authors/duplicates`,
+  menu "Duplicate Authors", for users with `publication_edit`).
+  - Groups of authors linked by likely pairs, most likely first. Evidence:
+    publication counts, year ranges, coauthors in common, and a warning when
+    both are authors of the same publication. Topics are not shown.
+  - Actions: merge either way (the default keeps the most complete name; the
+    merge form picks the spelling of each field), or "not the same person",
+    stored in `authordistinct` and also respected on the author page.
+  - Scoring all pairs of the 528 real authors takes 0.08 s, so nothing is
+    cached.
+- [x] DONE (tested): merges keep old ids working. `authorredirect(old_id,
+  new_id)` is created when first needed (a schema version change would log
+  out the embedded lists' guest until an admin logs in). Merging a target
+  again moves its old ids along. `author_db->getCurrentByID()` resolves
+  them for the author page (301 to the new address), the export views,
+  `authors/embed` and the read API. Changes keep using `getByID()`, so a
+  delete or merge never acts on another author. Merging an author with
+  itself, which deleted it, is refused.
+- [ ] Existing synonyms (aliases):
+  - [x] DONE: listed on the duplicates page with a merge link.
+  - [ ] Low priority: make `getForAuthor()` and `getForAuthorAsOrderedMap()`
+    include synonym publications, for the rare real name change.
 - [ ] Prevention when entering data:
   - The author picker ranks matches by score as you type: accent-insensitive,
     on any surname or initials.
