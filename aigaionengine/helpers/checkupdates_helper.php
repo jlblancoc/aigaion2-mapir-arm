@@ -58,7 +58,6 @@
             #note: we use quite ugly parsing here - assuming that version/details outputs exactly what we expect and assuming that description contains NO XML
             $p = xml_parser_create();
             xml_parse_into_struct($p, $remotechangehistory, $vals, $index);
-            xml_parser_free($p);
             $i = 1;
             $history = array();
             $alltypes = '';

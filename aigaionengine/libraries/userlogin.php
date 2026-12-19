@@ -491,7 +491,7 @@ class UserLogin {
             //no such user found. Make user on the fly. Don't use the user_db class for this, as 
             // we would run into problems with the checkrights performed in user_db->add(...)
             $chars = "abcdefghijkmnopqrstuvwxyz023456789";
-            srand((double)microtime()*1000000);
+            srand((float)microtime()*1000000);
             $i = 0;
             $pass = '' ;
             while ($i <= 7) {
@@ -593,7 +593,7 @@ class UserLogin {
                         //no such user found. Make user on the fly. Don't use the user_db class for this, as 
                         // we would run into problems with the checkrights performed in user_db->add(...)
                         $chars = "abcdefghijkmnopqrstuvwxyz023456789";
-                        srand((double)microtime()*1000000);
+                        srand((float)microtime()*1000000);
                         $i = 0;
                         $pass = '' ;
                         while ($i <= 7) {

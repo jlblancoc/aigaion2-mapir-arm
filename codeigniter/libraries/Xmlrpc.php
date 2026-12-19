@@ -744,10 +744,8 @@ class XML_RPC_Message extends CI_Xmlrpc
 					xml_get_current_line_number($parser));
 			//error_log($errstr);
 			$r = new XML_RPC_Response(0, $this->xmlrpcerr['invalid_return'], $this->xmlrpcstr['invalid_return']);
-			xml_parser_free($parser);
 			return $r;
 		}
-		xml_parser_free($parser);
 		
 		// ---------------------------------------
 		//  Got Ourselves Some Badness, It Seems
@@ -1011,7 +1009,7 @@ class XML_RPC_Message extends CI_Xmlrpc
 					}
 					else
 					{
-						$this->xh[$the_parser]['value'] = (double)$this->xh[$the_parser]['ac'];
+						$this->xh[$the_parser]['value'] = (float)$this->xh[$the_parser]['ac'];
 					}
 				}
 				else

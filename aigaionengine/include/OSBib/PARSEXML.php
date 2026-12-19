@@ -91,7 +91,6 @@ class PARSEXML
 		xml_set_character_data_handler($this->parser, "characterData");
 // parse the data
 		xml_parse($this->parser, $xmlString);
-		xml_parser_free($this->parser);
 // recover the root node from the node stack
 		$rnode = array_pop($this->nodeStack);
 // return the root node _ELEMENTS array
