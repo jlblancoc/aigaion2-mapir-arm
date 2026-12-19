@@ -46,8 +46,13 @@ async function startChrome() {
   const stop = async () => {
     const exited = new Promise((resolve) => chrome.once('exit', resolve));
     chrome.kill();
-    await exited;  // Chrome keeps writing its profile until it exits
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    await exited;
+    try {
+      // Chrome's helper processes may still write to the profile for a moment
+      rmSync(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+    } catch (e) {
+      console.log(`  (could not remove ${profile}: ${e.code})`);
+    }
   };
   return { url: page.webSocketDebuggerUrl, stop };
 }

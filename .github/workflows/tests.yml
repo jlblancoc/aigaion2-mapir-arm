@@ -25,6 +25,7 @@ jobs:
   stack:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         mysql: ["8.0", "8.4"]
     env:
