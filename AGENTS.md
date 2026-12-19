@@ -104,7 +104,8 @@ file.
 
 ## PHP and MySQL compatibility
 
-Production runs PHP 8.4 (dedicated PHP-FPM pool) and MySQL 8.0. PHP 8.4 is
+Production runs PHP 8.4 (dedicated PHP-FPM pool, moving to 8.5 soon) and
+MySQL 8.4. PHP 8.4 is
 the minimum, so new code may use its features; keep the code free of PHP 8.5
 deprecations. The PHP 8 port was validated with differential tests (original code on PHP 7.4 vs
 patched code on PHP 8.4, same database), so behavior should not change.
@@ -171,7 +172,8 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   - Without a local PHP: `docker run --rm -v "$PWD":/app -w /app php:8.4-cli
     sh tests/lint.sh` (or `php tests/run_unit.php`).
 - Local stack (`dev/`): `docker compose -f dev/compose.yaml up -d --build
-  --wait` serves the app at `http://localhost:8088/aigaion2/` with MySQL 8.0.
+  --wait` serves the app at `http://localhost:8088/aigaion2/` with PHP 8.4
+  and MySQL 8.4.
   The repository is mounted read-only and the container generates its own
   `index.php` from `index.php.templ`, so your local `index.php` is never
   touched. Never test against the production database.
@@ -180,7 +182,8 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
     production), and `02-seed.sql` holds synthetic publications. To change
     the seed, edit `dev/seed/` and run `dev/make-seed.sh` (its header says
     how).
-  - `AIGAION_MYSQL_VERSION=8.4` runs the stack on MySQL 8.4 instead of 8.0.
+  - `AIGAION_PHP_VERSION=8.5` or `AIGAION_MYSQL_VERSION=8.0` run it on other
+    versions (add `--build` when changing PHP).
   - `tests/golden.sh` compares the export views and a few pages with
     `tests/golden/expected/`. After an intended change of output, run
     `tests/golden.sh --update` and review the diff of the stored pages.
@@ -190,7 +193,7 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
     (`up -d --wait --force-recreate`).
   - `node tests/browser_test.mjs` drives the author picker in headless
     Chrome (Node 22 or later, no packages). It also changes the data.
-  - CI runs these three on MySQL 8.0 and 8.4.
+  - CI runs these three on PHP 8.4 and 8.5, and the unit tests on both.
 - About 300 PHP/JS files use CRLF line endings. Keep each file's endings when
   editing: tools that rewrite whole files can silently convert them, which
   turns a one-line change into a whole-file diff.

@@ -3,7 +3,7 @@ Aigaion2 publication PHP site - mods for MAPIR / ARM groups
 
 ## Requirements
 
-PHP 8.4 or later with the `mysqli` extension (`gd`, `mbstring` and `xml` are recommended) and MySQL 5.7 or later (tested with MySQL 8.0).
+PHP 8.4 or later with the `mysqli` extension (`gd`, `mbstring` and `xml` are recommended) and MySQL 5.7 or later (tested with MySQL 8.0 and 8.4, and PHP 8.4 and 8.5).
 
 ## Partes importantes
 

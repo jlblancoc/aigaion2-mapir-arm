@@ -363,6 +363,16 @@ URLs and CSS class names stay as they are.
   and the duplicated index templates.
 - [x] DONE: the documented minimum is PHP 8.4 (README). New code may use
   PHP 8.4 features.
+- [x] DONE (tested): ready for PHP 8.5. CI runs every test on PHP 8.4 and
+  8.5 (with MySQL 8.4, as production since the move to Ubuntu 26.04).
+  Logging the deprecations the app's error handler hides, while running
+  every test, shows the same 864 places on 8.4 and 8.5, so 8.5 adds none.
+- [ ] Before PHP 9, which turns those deprecations into errors:
+  - 861 are dynamic properties, from the framework's design (controllers,
+    `CI_Loader`, the OSBib classes). Add `#[\AllowDynamicProperties]` to
+    their base classes.
+  - 3 pass null to string functions (`htmlspecialchars`, and `str_replace`
+    in `codeigniter/libraries/Output.php`).
 - [ ] Backups: a documented database dump plus a copy of the attachments,
   with the restore tested in the dev stack.
 - [ ] A deployment checklist in AGENTS.md: pull, run the schema upgrade,

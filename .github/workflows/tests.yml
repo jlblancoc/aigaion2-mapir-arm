@@ -17,22 +17,25 @@ jobs:
 
   unit:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        php: ["8.4", "8.5"]
     steps:
       - uses: actions/checkout@v5
-      - name: Unit tests
-        run: docker run --rm -v "$PWD":/app -w /app php:8.4-cli php tests/run_unit.php
+      - name: Unit tests on PHP ${{ matrix.php }}
+        run: docker run --rm -v "$PWD":/app -w /app php:${{ matrix.php }}-cli php tests/run_unit.php
 
   stack:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        mysql: ["8.0", "8.4"]
+        php: ["8.4", "8.5"]
     env:
-      AIGAION_MYSQL_VERSION: ${{ matrix.mysql }}
+      AIGAION_PHP_VERSION: ${{ matrix.php }}
     steps:
       - uses: actions/checkout@v5
-      - name: Start the dev stack with MySQL ${{ matrix.mysql }}
+      - name: Start the dev stack with PHP ${{ matrix.php }}
         run: docker compose -f dev/compose.yaml up -d --build --wait
       - name: Golden tests
         run: sh tests/golden.sh

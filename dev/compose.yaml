@@ -1,10 +1,11 @@
 # Local test stack: `docker compose -f dev/compose.yaml up -d --build --wait`
 # The site is then at http://localhost:8088/aigaion2/ (AIGAION_DEV_PORT changes the port).
+# AIGAION_PHP_VERSION and AIGAION_MYSQL_VERSION choose other versions than production's.
 name: aigaion-dev
 
 services:
   db:
-    image: mysql:${AIGAION_MYSQL_VERSION:-8.0}
+    image: mysql:${AIGAION_MYSQL_VERSION:-8.4}
     command: ["--sql-mode=${AIGAION_SQL_MODE:-ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION}"]
     environment:
       MYSQL_ROOT_PASSWORD: root
@@ -22,7 +23,11 @@ services:
       retries: 90
 
   web:
-    build: .
+    build:
+      context: .
+      args:
+        PHP_VERSION: ${AIGAION_PHP_VERSION:-8.4}
+    image: aigaion-dev-web:php${AIGAION_PHP_VERSION:-8.4}
     depends_on:
       db:
         condition: service_healthy

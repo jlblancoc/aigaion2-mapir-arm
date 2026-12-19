@@ -1,6 +1,7 @@
 # Test and development image. It mirrors the production PHP version and the
 # extensions the application can use.
-FROM php:8.4-apache
+ARG PHP_VERSION=8.4
+FROM php:${PHP_VERSION}-apache
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends \
