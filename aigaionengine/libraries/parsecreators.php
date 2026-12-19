@@ -153,7 +153,8 @@ class Parsecreators
 			                    'initials'  => utf8_trim($initials), 
 			                    'surname'   => utf8_trim($surname), 
 			                    'jr'        => utf8_trim($jr), 
-			                    'von'       => utf8_trim($von));
+			                    'von'       => utf8_trim($von),
+			                    'comma'     => ($size > 1));  // written "Last, First": the parts are certain
 		}
 		if(isset($creators))
 			return $creators;
@@ -211,12 +212,14 @@ class Parsecreators
 	// Explodes a string but not when the delimiter occurs within a pair of braces
 	function explodeString($delimiter, $val)
 	{
+		// Byte lengths, as the string is scanned byte by byte: delimiters and braces are ASCII, and in
+		// UTF-8 no byte of another character can be taken for them
 		$bracelevel = $i = $j = 0;
-		$len = utf8_strlen($val);
-		if (utf8_strlen($delimiter) > 1)
+		$len = strlen($val);
+		if (strlen($delimiter) > 1)
 		{
 			$long = true;
-			$dlen = utf8_strlen($delimiter);
+			$dlen = strlen($delimiter);
 		}
 		else
 			$long = false;

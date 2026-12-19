@@ -26,8 +26,13 @@ check_same(array(array('P.', '', 'Fernández del Olmo', '')), parse_names('Fern�
 check_same(array(array('A.', '', 'García', ''), array('B.', '', 'López-Martínez', '')),
     parse_names('A. García and B. López-Martínez'), 'two authors joined by "and"');
 
-// Current behavior, and the main source of duplicated authors: in "First Last"
-// form only the last word is taken as the surname. Author matching is meant to
-// change this; update this expectation when it does.
+check_same(4, count(parse_names('Gómez Pérez, José María and Núñez Ibáñez, Íñigo and Sánchez Martín, María José and Peña, A.')),
+    'UTF-8 accents do not hide the last "and" of a long list');
+
+// In "First Last" form the parser takes only the last word as the surname, as
+// BibTeX does. author_db->getOrSetByParsedName() then looks for a better split.
 check_same(array(array('José Luis Blanco', '', 'Claraco', '')), parse_names('José Luis Blanco Claraco'),
     '"First Last" form takes only the last word as the surname');
+$parser = new Parsecreators();
+check_same(array(false, true, true), array_map(function ($c) { return $c['comma']; }, $parser->parse('Ana Ruiz and Ruiz, Ana and Smith, Jr., John')),
+    'the result tells which names were written with a comma');
