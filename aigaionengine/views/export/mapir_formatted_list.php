@@ -78,15 +78,8 @@ $enddivyear="</div>\n";
 $beginpubli='<div class="aigaion_publication">'."\n"; //  &#9642;  ";  // Black square (it's easier than CSS's ul/li with the mess of years, etc.)
 $endpubli="</div>\n";
 
-$typenames=array( 	'Article' => 'Journals',
-					'Book' => 'Books',
-					'Inbook' => 'Book Chapters',
-					'Inproceedings' => 'Conferences',
-					'Misc' => 'Patents',
-					'Phdthesis' => 'PhD Theses',
-					'Manual' => 'Manuals',
-					'Mastersthesis' => 'Master Theses',
-					'Techreport' => 'Technical Reports' );
+$this->load->helper('export');
+$typenames = mapir_export_typenames();  // Section title of each publication type, in display order
 
 header("Content-Type: text/html; charset=UTF-8"); 
 
@@ -131,26 +124,6 @@ foreach($typenames as $pubtypforcmp=>$pubtype)
 		if (0!=strlen($str))
 			echo "$p $str, ";
 	}
-	function isupper($i) 
-	{ 
-		$i2 = strtoupper($i);
-		return (ord($i2)>=ord('A') && ord($i2)<=ord('Z') && $i2 === $i);
-	}
-	function myPrintFormattedFullName($nam) {
-		// nam is: "Last Names, First Names"
-		// Output is: "F.N. Last Names"
-		$comPos=strpos($nam,',');
-		if (!$comPos) { echo $nam; return; }  // No comma...
-		$firstNames= trim(substr($nam,$comPos+1));
-		$lastNames=substr($nam,0,$comPos);
-		$initials='';
-		$arr = preg_split('//', $firstNames, -1, PREG_SPLIT_NO_EMPTY);
-		foreach($arr as $c) 
-		{
-			if (isupper($c)) $initials.=$c.'.';
-		}		
-		echo $initials.' '.$lastNames;
-	}
 
 
 // At this point, $myPubsIndex has a list of all the pubs. for each of the types:
@@ -184,7 +157,7 @@ foreach($typenames as $pubtypforcmp=>$pubtype)
 		// 1) AUTHOR NAMES
 		foreach ($nonxrefs[$pub_id]->authors as $author)
 		{
-			myPrintFormattedFullName($author->cleanname);
+			echo mapir_export_short_name($author);
 			echo ", ";
 		}
 
@@ -222,7 +195,7 @@ foreach($typenames as $pubtypforcmp=>$pubtype)
 		}
 		else if (isset($nonxrefs[$pub_id]->pages) && 0!=strlen($nonxrefs[$pub_id]->pages))
 		{
-			echo 'pp. '.strval($nonxrefs[$pub_id]->pages).', ';
+			echo 'pp. '.str_replace('--', '-', strval($nonxrefs[$pub_id]->pages)).', ';
 		}
 
 	

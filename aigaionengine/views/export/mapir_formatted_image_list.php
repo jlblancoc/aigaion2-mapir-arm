@@ -49,15 +49,8 @@ if (!isset($hide_bullets)) {
 }
 $thisYear = date("Y");
 $maxyeartopublish = (intval($thisYear) - intval($maxyearsfromnow));
-$typenames = array(	'Article' => 'Journals',
-					'Book' => 'Books',
-					'Inbook' => 'Book Chapters',
-					'Inproceedings' => 'Conferences',
-					'Misc' => 'Patents',
-					'Phdthesis' => 'PhD Theses',
-					'Manual' => 'Manuals',
-					'Mastersthesis' => 'Master Theses',
-					'Techreport' => 'Technical Reports' );
+$this->load->helper('export');
+$typenames = mapir_export_typenames();  // Section title of each publication type, in display order
 // Start composing the page
 $ext = "html";
 $mime = "text/html";
@@ -119,29 +112,6 @@ function myPrintWithPrefix($p, $str)
 {
 	if (0!=strlen($str))
 		echo "$p $str, ";
-}
-
-function isupper($i)
-{
-	$i2 = strtoupper($i);
-	return (ord($i2)>=ord('A') && ord($i2)<=ord('Z') && $i2 === $i);
-}
-
-function myPrintFormattedFullName($nam)
-{
-	// nam is: "Last Names, First Names"
-	// Output is: "F.N. Last Names"
-	$comPos=strpos($nam,',');
-	if (!$comPos) { echo $nam; return; }  // No comma...
-	$firstNames= trim(substr($nam,$comPos+1));
-	$lastNames=substr($nam,0,$comPos);
-	$initials='';
-	$arr = preg_split('//', $firstNames, -1, PREG_SPLIT_NO_EMPTY);
-	foreach($arr as $c)
-	{
-		if (isupper($c)) $initials.=$c.'.';
-	}
-	echo $initials.' '.$lastNames;
 }
 
 function myPrintNewElement(&$nonxrefs,$pub_id,&$pathaigaion,&$withlinks,&$pubtype, $hide_bullets)
@@ -207,7 +177,7 @@ function myPrintNewElement(&$nonxrefs,$pub_id,&$pathaigaion,&$withlinks,&$pubtyp
 	echo "<p class='authors'>";
 	foreach ($nonxrefs[$pub_id]->authors as $author)
 	{
-		myPrintFormattedFullName($author->cleanname);
+		echo mapir_export_short_name($author);
 		echo ", ";
 	}
 	echo "</p>";
@@ -261,7 +231,7 @@ function myPrintNewElement(&$nonxrefs,$pub_id,&$pathaigaion,&$withlinks,&$pubtyp
 	}
 	else if (isset($nonxrefs[$pub_id]->pages) && 0!=strlen($nonxrefs[$pub_id]->pages))
 	{
-		echo 'pp. '.strval($nonxrefs[$pub_id]->pages).', ';
+		echo 'pp. '.str_replace('--', '-', strval($nonxrefs[$pub_id]->pages)).', ';
 	}
 
 	// Year:

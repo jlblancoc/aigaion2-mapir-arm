@@ -312,10 +312,13 @@ URLs and CSS class names stay as they are.
   author or topic changes.
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render
   their own lists.
-- [ ] Decide which publication types the embedded lists show. They only
-  know nine types (Misc is shown as "Patents"), so `incollection` (a
-  chapter in an edited book), `proceedings`, `booklet` and `unpublished`
-  entries never appear in them. Count them in production first.
+- [x] DONE: every publication type gets its own section in the embedded
+  lists. Only nine types had one, so `incollection` (a chapter in an edited
+  book), `proceedings`, `booklet` and `unpublished` entries never appeared.
+  The existing titles stay, including "Patents" for Misc.
+- [x] DONE: author names in the embedded lists keep their accents and put
+  "Jr." after the surname; they were built from the accent-free search key.
+  Page ranges print as "45-60" instead of BibTeX's "45--60".
 - [ ] About 26,000 of the 41,000 export requests in two weeks were BibTeX
   links and "choose export format" pages, mostly with no referrer, which
   looks like crawlers. Mark those links `rel="nofollow"` and those pages

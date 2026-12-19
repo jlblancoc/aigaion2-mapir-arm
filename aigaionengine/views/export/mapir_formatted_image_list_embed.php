@@ -41,17 +41,8 @@ if (!isset($xrefs)) {
 $thisYear = date("Y");
 $maxyeartopublish = (intval($thisYear) - intval($maxyearsfromnow));
 
-$typenames = array(
-    'Article' => 'Journals',
-    'Book' => 'Books',
-    'Inbook' => 'Book Chapters',
-    'Inproceedings' => 'Conferences',
-    'Misc' => 'Patents',
-    'Phdthesis' => 'PhD Theses',
-    'Manual' => 'Manuals',
-    'Mastersthesis' => 'Master Theses',
-    'Techreport' => 'Technical Reports'
-);
+$this->load->helper('export');
+$typenames = mapir_export_typenames();  // Section title of each publication type, in display order
 
 // Load helpers
 $this->load->helper('export');
@@ -75,28 +66,6 @@ if (!function_exists('embed_myPrintWithPrefix')) {
     function embed_myPrintWithPrefix($p, $str) {
         if (0 != strlen($str))
             echo "$p $str, ";
-    }
-}
-
-if (!function_exists('embed_isupper')) {
-    function embed_isupper($i) {
-        $i2 = strtoupper($i);
-        return (ord($i2) >= ord('A') && ord($i2) <= ord('Z') && $i2 === $i);
-    }
-}
-
-if (!function_exists('embed_myPrintFormattedFullName')) {
-    function embed_myPrintFormattedFullName($nam) {
-        $comPos = strpos($nam, ',');
-        if (!$comPos) { echo $nam; return; }
-        $firstNames = trim(substr($nam, $comPos + 1));
-        $lastNames = substr($nam, 0, $comPos);
-        $initials = '';
-        $arr = preg_split('//', $firstNames, -1, PREG_SPLIT_NO_EMPTY);
-        foreach ($arr as $c) {
-            if (embed_isupper($c)) $initials .= $c . '.';
-        }
-        echo $initials . ' ' . $lastNames;
     }
 }
 
@@ -152,7 +121,7 @@ if (!function_exists('embed_myPrintNewElement')) {
         // 1) AUTHOR NAMES
         echo "<p class='authors'>";
         foreach ($nonxrefs[$pub_id]->authors as $author) {
-            embed_myPrintFormattedFullName($author->cleanname);
+            echo mapir_export_short_name($author);
             echo ", ";
         }
         echo "</p>";
@@ -197,7 +166,7 @@ if (!function_exists('embed_myPrintNewElement')) {
         if (isset($nonxrefs[$pub_id]->firstpage) && 0 != strlen($nonxrefs[$pub_id]->firstpage)) {
             echo 'pp. ' . strval($nonxrefs[$pub_id]->firstpage) . '-' . strval($nonxrefs[$pub_id]->lastpage) . ', ';
         } else if (isset($nonxrefs[$pub_id]->pages) && 0 != strlen($nonxrefs[$pub_id]->pages)) {
-            echo 'pp. ' . strval($nonxrefs[$pub_id]->pages) . ', ';
+            echo 'pp. ' . str_replace('--', '-', strval($nonxrefs[$pub_id]->pages)) . ', ';
         }
 
         echo strval($nonxrefs[$pub_id]->year);

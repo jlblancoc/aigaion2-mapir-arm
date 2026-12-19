@@ -490,4 +490,45 @@ require_once(APPPATH."include/utf8/trim.php");
     	}
     	return __("No format possible").".<br>";
     }
+
+/** Section titles of the embedded publication lists (views/export/mapir_*), by publication
+    type, in display order. Every publication type has one, so none is left out of the lists. */
+function mapir_export_typenames()
+{
+    return array('Article'       => 'Journals',
+                 'Book'          => 'Books',
+                 'Inbook'        => 'Book Chapters',
+                 'Incollection'  => 'Chapters in Edited Books',
+                 'Inproceedings' => 'Conferences',
+                 'Proceedings'   => 'Edited Proceedings',
+                 'Misc'          => 'Patents',
+                 'Phdthesis'     => 'PhD Theses',
+                 'Manual'        => 'Manuals',
+                 'Mastersthesis' => 'Master Theses',
+                 'Techreport'    => 'Technical Reports',
+                 'Booklet'       => 'Booklets',
+                 'Unpublished'   => 'Unpublished Works');
+}
+
+/** Short form of an author's name in the embedded publication lists: the initials of the
+    first names, then the rest of the name, as in "A.M. Ruiz Moreno" or "J. Smith Jr.".
+    Returned HTML-escaped. */
+function mapir_export_short_name($author)
+{
+    $initials = '';
+    if (preg_match_all('/\p{Lu}/u', (string) $author->firstname, $m)) {
+        $initials = implode('.', $m[0]).'.';
+    }
+    $parts = array();
+    foreach (array($author->von, $author->surname, $author->jr) as $part) {
+        if (trim((string) $part) !== '') {
+            $parts[] = trim($part);
+        }
+    }
+    $name = trim($initials.' '.implode(' ', $parts));
+    if (strpos($name, '$') === false) {
+        $name = str_replace(array('{', '}'), '', $name);  // BibTeX braces, unless the name holds math
+    }
+    return htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
+}
 ?>
