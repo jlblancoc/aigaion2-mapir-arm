@@ -202,7 +202,7 @@ class Prototype extends JavaScript {
 		return '<input type="button" onclick="'.$this->remote_function($options).'" name="'.$name.'" value ="'.$value.'" />';
 	}
 
-	function update_element_function($element_id,$options=null,$block)
+	function update_element_function($element_id,$options,$block)
 	{
 		$content=(isset($options['content']))?$options['content']:'';
 		$content=$this->escape($content);
