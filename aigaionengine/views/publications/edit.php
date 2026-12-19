@@ -293,7 +293,7 @@ include_once('aigaionengine/helpers/my_userfields.php');
                                 {
                                   foreach ($publication->authors as $author)
                                   {
-                            		echo "<option value=".$author->author_id.">".$author->getName('vlf')."</option>\n";
+                            		echo "<option value=".intval($author->author_id).">".htmlspecialchars($author->getName('vlf'), ENT_QUOTES, 'UTF-8')."</option>\n";
                             	  }
                             	}
 ?>
@@ -321,7 +321,7 @@ include_once('aigaionengine/helpers/my_userfields.php');
                                 {
                                   foreach ($publication->editors as $editor)
                                   {
-                            		echo "<option value=".$editor->author_id.">".$editor->getName('vlf')."</option>\n";
+                            		echo "<option value=".intval($editor->author_id).">".htmlspecialchars($editor->getName('vlf'), ENT_QUOTES, 'UTF-8')."</option>\n";
                             	  }
                             	}
 ?>

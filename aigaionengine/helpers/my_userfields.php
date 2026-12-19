@@ -42,11 +42,15 @@ function pub_get_ranking(&$userfields_map)
         // We can compute journal ranking:
         $rank_pos = $userfields_map['rank_pos_in_category'];
         $rank_count = $userfields_map['rank_num_in_category'];
+        $pos = intval($rank_pos);
+        $count = intval($rank_count);
+        if ($pos < 1 || $count < 1 || $pos > $count) {
+            return array();  // Incomplete or inconsistent ranking data
+        }
 
-        $ranking_ratio = floatval($rank_pos)/floatval($rank_count);
-
-        $quartil = ceil($ranking_ratio/0.25);
-        $tercil  = ceil($ranking_ratio/0.333333);
+        // Position p of n is in quartile ceil(4p/n) and tercile ceil(3p/n), computed exactly with integers
+        $quartil = intdiv(4 * $pos + $count - 1, $count);
+        $tercil  = intdiv(3 * $pos + $count - 1, $count);
 
         $rank_cat = isset($userfields_map['rank_cat_name']) ? ' in '.$userfields_map['rank_cat_name'] : '';
         $ranking_name = isset($userfields_map['rank_indexname']) ? ' ('.$userfields_map['rank_indexname'].')' : ' (JCR)';

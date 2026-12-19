@@ -624,7 +624,11 @@ class Authors extends Controller {
     }
     else
     {
-      $author_search  = $this->uri->segment(3);
+      $author_search  = $this->input->post('author_search_live');
+      if ($author_search === false)
+      {
+        $author_search  = $this->uri->segment(3);  // older pages put the text in the URL
+      }
       //$authorList     = $this->author_db->getAuthorsLike($author_search);
       $authorList     = $this->author_db->getVisibleAuthorsLike($author_search);
       echo $this->load->view('authors/list_items', array('authorlist' => $authorList), true);
@@ -664,9 +668,10 @@ class Authors extends Controller {
       if ($existingauthor==null) {
         $newauthor = $this->author_db->setByName($authors_array[0]['firstname'], $authors_array[0]['von'], $authors_array[0]['surname'], $authors_array[0]['jr']);
         $result = $this->author_db->add($newauthor);
-        echo $result->author_id;
+        echo ($result == null) ? '' : $result->author_id;
       } else {
-        echo '';
+        // Same name already known: hand back that author instead of failing
+        echo $existingauthor->author_id;
       }
     } else {
       echo '';

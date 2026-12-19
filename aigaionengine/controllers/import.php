@@ -92,23 +92,21 @@ class Import extends Controller {
     {
       //first try from data -- the content is more important than the file extension
       $type = $this->import_lib->determineImportType($import_data);
-      if ($type == "unknown") 
+      if (($type == "unknown") && $fromFile)
       {
-        if ($fromFile) 
-        {
-          $type = $this->import_lib->determineImportTypeFromFilename($_FILES['import_file']['name']);
-          if ($type == "unknown") 
-          {
-            appendErrorMessage(__("Import").": ".__("can't automatically figure out import data format; please specify correct format.")."<br/>");
-            $this->viewform($import_data);
-            return;
-          }
-        }
+        $type = $this->import_lib->determineImportTypeFromFilename($_FILES['import_file']['name']);
+      }
+      if ($type == "unknown")
+      {
+        appendErrorMessage(__("Import").": ".__("can't automatically figure out import data format; please specify correct format.")."<br/>");
+        $this->viewform($import_data);
+        return;
       }
       appendMessage(sprintf(__("Import").": ".__("Data automatically identified as format \"%s\"."),$type)."<br/>");
     }
     
     //depending on the type, use the right parser to get the publications from the data
+    $publications = array();
     switch ($type) {
       case 'BibTeX':
         $this->load->library('parseentries');
@@ -156,16 +154,26 @@ class Import extends Controller {
     if ($noreview) 
     {
       //do whatever is also done in commit. To this end, split commit in "getting the data" and "doing he commit"
+      $count = 0;
       foreach ($publications as $pub_to_import)
       {
         $pub_to_import = $this->publication_db->add($pub_to_import);
-        if ($markasread)$pub_to_import->read('');
+        if ($pub_to_import == null)
+        {
+          continue;  // add() already reported the reason
+        }
+        if ($markasread)
+        {
+          $pub_to_import->read('');
+        }
         $last_id = $pub_to_import->pub_id;
-        if (!ini_get('safe_mode'))set_time_limit(2); // give an additional 2 seconds for every entry to be displayed
+        $count++;
+        set_time_limit(2); // give an additional 2 seconds for every entry to be displayed
       }
-      $count = count($publications);
       appendMessage(sprintf(__('Succesfully imported %s publications.'),$count)."<br/>");
-      if ($count == 1) {
+      if ($count == 0) {
+        redirect('import');
+      } else if ($count == 1) {
         redirect('publications/show/'.$last_id);
       } else {
         redirect('publications/showlist/recent');

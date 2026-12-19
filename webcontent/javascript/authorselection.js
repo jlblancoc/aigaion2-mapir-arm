@@ -4,6 +4,8 @@
   echo "var AUTHORPRIMARY = new Array();\n"; //link to primary author id, or 0
   echo "var AUTHORS = new Array();\n";
   echo "var CLEANAUTHORS = new Array();\n"; //separate authors and clean authors list. One is for searching, the other for showing
+  // Names are written with json_encode, so no author name can break out of the string or the script
+  $js_flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
   $CI = &get_instance();
   $CI->db->orderby('cleanname');
   $Q = $CI->db->get("author");
@@ -12,42 +14,43 @@
     
     $author = $CI->author_db->getFromRow($R);
     
-    $cleanname = addslashes ($author->cleanname."||".$author->getName('fvl'));
-    $name = addslashes ($author->getName('vlf'));
+    $cleanname = $author->cleanname."||".$author->getName('fvl');
+    $name = $author->getName('vlf');
     
     if ($author->synonym_of=='0')
     {
       if ($author->hasSynonyms() && $author->institute!='')
       {
-        $name .= ' ('.addslashes ($author->institute).')';
+        $name .= ' ('.$author->institute.')';
       }
     }
     else
     { //has primary?
       $prim = $CI->author_db->getByID($author->synonym_of);
-      if (addslashes ($prim->getName('vlf'))==$name)
+      if ($prim->getName('vlf')==$name)
       { //same name?
         if ($prim->institute!=$author->institute)
         { //diff institute? add institute
-          $name .= ' ('.addslashes ($author->institute).')';
+          $name .= ' ('.$author->institute.')';
         }
         else if ($prim->email!=$author->email)
         { //diff email? add email
-          $name .= ' ('.addslashes ($author->email).')';
+          $name .= ' ('.$author->email.')';
         }
     //   same email? add nothing
       }
       else
       { //diff name?
         //add primary name in parenth
-        $name.=' ('.addslashes ($prim->getName('vlf')).')';
+        $name.=' ('.$prim->getName('vlf').')';
       }
     } //so: for a synonym, we ALWAYS see why it is a synonym
     
-    echo "AUTHORIDS [{$count}] = ".$R->author_id.";";
-    echo "CLEANAUTHORS [".$R->author_id."] = '{$cleanname}';\n";
-    echo "AUTHORS [".$R->author_id."] = '{$name}';\n";
-    echo "AUTHORPRIMARY [".$R->author_id."] = '".$R->synonym_of."';\n";
+    $id = intval($R->author_id);
+    echo "AUTHORIDS [{$count}] = {$id};";
+    echo "CLEANAUTHORS [{$id}] = ".json_encode($cleanname, $js_flags).";\n";
+    echo "AUTHORS [{$id}] = ".json_encode($name, $js_flags).";\n";
+    echo "AUTHORPRIMARY [{$id}] = ".json_encode((string)$R->synonym_of, $js_flags).";\n";
     
     $count++;
    
@@ -169,23 +172,28 @@ function AddNewAuthor()
     return;
    }
    req = '<?php echo site_url('authors/quickcreate/'); ?>';
-   new Ajax.Request(req,{method:'post',postBody:'authorname='+newname,onSuccess:function(request){ShowNewAuthorFromAjaxCall(request)},onFailure:function(request){alert('Error returned while trying to create author: '+request.responseText)}, evalScripts:true});
+   new Ajax.Request(req,{method:'post',postBody:'authorname='+encodeURIComponent(newname),onSuccess:function(request){ShowNewAuthorFromAjaxCall(request)},onFailure:function(request){alert('Error returned while trying to create author: '+request.responseText)}, evalScripts:true});
 }
 
 function ShowNewAuthorFromAjaxCall(request) 
 {
-    newid = request.responseText.strip();
-    if (newid=='') {
-        alert ('Could not add author '+$('authorinputtext').value);
-    } else {
-    	AUTHORIDS.unshift(newid);
-	    AUTHORS[newid] = $('authorinputtext').value;
-        $('authorinputselect').options [$('authorinputselect').length] = new Option ($('authorinputtext').value,0,false,false);
+    var name = $('authorinputtext').value.strip();
+    var newid = parseInt(request.responseText, 10);
+    if (isNaN(newid)) {
+        alert ('Could not add author '+name);
+        return;
     }
-}
-
-function ShowNewAuthor (ID, CleanName)
-{
-	AUTHORIDS.unshift(ID);
-	AUTHORS[ID] = CleanName;
+    // The options of the search list hold indices into AUTHORIDS, so a new
+    // author is appended: inserting it at the front would shift every index.
+    // The server returns the id of an existing author with exactly that name.
+    var index = AUTHORIDS.indexOf(newid);
+    if (index == -1) {
+        index = AUTHORIDS.length;
+        AUTHORIDS.push(newid);
+        AUTHORS[newid] = name;
+        CLEANAUTHORS[newid] = name;
+        AUTHORPRIMARY[newid] = '0';
+    }
+    var select = $('authorinputselect');
+    select.options [select.length] = new Option (AUTHORS[newid], index, false, true);
 }

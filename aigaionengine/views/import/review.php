@@ -265,7 +265,7 @@ for ($i = 0; $i < $importCount; $i++)
         <td colspan = 2><div class='errormessage'><?php echo $reviews[$i]['keywords'] ?></div></td>
       </tr>
       <tr>
-        <td valign='top'><?php __('Keywords')?>:</td>
+        <td valign='top'><?php echo __('Keywords')?>:</td>
         <td valign='top'>
           <?php
           echo form_input(array('name' => 'keywords_'.$i, 'id' => 'keywords_'.$i, 'size' => '45', 'alt' => 'keywords', 'autocomplete' => 'off'), $keywords);

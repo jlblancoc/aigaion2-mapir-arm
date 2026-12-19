@@ -409,6 +409,11 @@ class Publications extends Controller {
     {
       $pub_id = $publication;
       $publication = $this->publication_db->getByID($pub_id);
+      if ($publication == null)
+      {
+        appendErrorMessage(__("Edit publication").": ".__("non-existing id passed").".<br/>");
+        redirect('');
+      }
       $publication->getKeywords();
       $publication->getCustomFields();
       
@@ -677,6 +682,7 @@ class Publications extends Controller {
         $publication = $this->publication_db->getByID($pub_id);
         if ($publication == null) {
             echo "<div class='errormessage'>".__("Subscribe topic").": ".__("non-existing id passed").".</div>";
+            return;
         }
 
         $config = array('publicationId'=>$pub_id);
@@ -684,6 +690,7 @@ class Publications extends Controller {
         
         if ($topic == null) {
             echo "<div class='errormessage'>".__("Subscribe topic").": ".__("non-existing id passed").".</div>";
+            return;
         }
         //do subscribe
         $topic->subscribePublication();
@@ -719,12 +726,14 @@ class Publications extends Controller {
         $publication = $this->publication_db->getByID($pub_id);
         if ($publication == null) {
             echo "<div class='errormessage'>".__("Unsubscribe topic").": ".__("non-existing id passed").".</div>";
+            return;
         }
         $config = array('publicationId'=>$pub_id);
         $topic = $this->topic_db->getByID($topic_id,$config);
         
         if ($topic == null) {
             echo "<div class='errormessage'>".__("Unsubscribe topic").": ".__("non-existing id passed").".</div>";
+            return;
         }
         //do subscribe
         $topic->unsubscribePublication();

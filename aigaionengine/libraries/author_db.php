@@ -632,7 +632,7 @@ TODO:
           }
           if ($author->email!='')
           {
-            $authorname .= ', '.addslashes ($author->institute);
+            $authorname .= ', '.addslashes ($author->email);
           }
 
           $result_message .= __("Found similar authors for")." <b>&quot;".$authorname."&quot;</b>:<br/>\n";
@@ -647,7 +647,7 @@ TODO:
             }
             if ($otherauthor->email!='')
             {
-              $otherauthorname .= ', '.addslashes ($otherauthor->institute);
+              $otherauthorname .= ', '.addslashes ($otherauthor->email);
             }
             $result_message .= "<li>".$otherauthorname."</li>\n";
             $similar_authors[] = $otherauthor->author_id;
@@ -955,7 +955,9 @@ TODO:
     }
     if ($author->synonym_of!='0')
     {
+      // A synonym cannot have synonyms: attach to its primary author instead
       $this->addSynonymForAuthor($CI->author_db->getByID($author->synonym_of),$syn_author);
+      return;
     }
     $syn_author->synonym_of = $author->author_id;
     $syn_author->update();

@@ -92,52 +92,67 @@ replace the front end piece by piece:
 
 ## Phase 0: safety net and bug fixes (M)
 
-- [ ] Local dev stack with Docker Compose: `php:8.4-apache` (mysqli, gd,
-  mbstring) and `mysql:8.0`. Use the schema from the Aigaion 2.2 installer
-  plus synthetic seed data that includes the author-name patterns above.
-  Document it in AGENTS.md.
+- [ ] Local dev stack with Docker Compose (`dev/`): PHP 8.4 with the same
+  extensions as production, and `mysql:8.0`. Documented in AGENTS.md.
+  - [x] DONE: web container (read-only checkout, generated `index.php`,
+    Apache layout as in production).
+  - [ ] Database: the production schema (structure only) plus synthetic seed
+    data that includes the author-name patterns above.
 - [ ] Golden tests for the export URLs: render every export mode and view
   against the seed database and diff with stored HTML. Cover at least the
   forms seen in the server logs (see "Decisions"): `byauthor` and `bytopic`
   with both `mapir_*` views and both orderings, `byauthor_tabbed`, the
   BibTeX link of a publication, and every share link the app generates.
-- [ ] Unit tests (plain PHP or PHPUnit) for name parsing, author matching and
-  userfields. A GitHub Actions job that lints on PHP 8.4 and 8.5 and runs the
-  tests.
+- [x] DONE: unit tests in plain PHP (`tests/run_unit.php`) for userfields
+  and rankings, name parsing and the standalone export scripts. A GitHub
+  Actions workflow lints on PHP 8.4 and 8.5 and runs them. Author matching
+  gets its tests in Phase 2.
 - [ ] Fix the bugs found by the survey, with a test where possible:
-  - The publication `status` dropdown is never saved (missing from
+  - [ ] The publication `status` dropdown is never saved (missing from
     `getFromPost()` and the add/update field lists).
-  - Publication custom fields are shown in the form but never saved.
-  - Pagination: `getForTopic()` and `getForAuthor()` ignore the page
+  - [ ] Publication custom fields are shown in the form but never saved.
+  - [ ] Pagination: `getForTopic()` and `getForAuthor()` ignore the page
     argument, and the skip loop in `views/publications/list.php` is commented
     out.
-  - Author picker (`webcontent/javascript/authorselection.js`):
-    - `AUTHORIDS.unshift()` after "create as new name" shifts the indices,
-      so picking another listed author adds the wrong person.
-    - The new author has no `CLEANAUTHORS` entry, so it vanishes from the
+  - [x] DONE: author picker (`webcontent/javascript/authorselection.js`):
+    - `AUTHORIDS.unshift()` after "create as new name" shifted the indices,
+      so picking another listed author added the wrong person.
+    - The new author had no `CLEANAUTHORS` entry, so it vanished from the
       next search.
-    - `quickcreate` returns an empty string when an exact match exists,
-      which shows "Could not add author" instead of selecting the match.
-  - `author_db->addSynonymForAuthor()` carries on after recursing to the
-    primary author (missing `return`).
+    - `quickcreate` returned an empty string when an exact match existed;
+      it now returns that author.
+    - Author names were written into JavaScript with `addslashes` and into
+      the option lists without escaping; now `json_encode` and
+      `htmlspecialchars`.
+  - [x] DONE: `author_db->addSynonymForAuthor()` carried on after recursing
+    to the primary author (missing `return`).
   - Import:
-    - Text in an unrecognized format leaves `$publications` undefined,
-      which is a TypeError on PHP 8.
-    - The no-review path uses the `null` returned by a failed `add()`.
-    - The `jr` name part is dropped when creating authors.
-    - The Keywords label is missing an `echo`.
-    - The similar-author message prints the institute where it means the
-      email.
-  - `publications/edit` with an unknown id is a fatal error. Topic
-    `subscribe`/`unsubscribe` keep going after reporting an error.
-  - The review step inserts new keywords before the user confirms.
-  - `views/header_clean.php` is missing an `echo`, so the login page has an
-    empty `<title>`.
-  - The author list's live filter puts raw text into the URL, so commas or
-    apostrophes give a 400 error.
-  - `author_db->merge()` does not recompute `publication.cleanauthor`, and
+    - [x] DONE: text in an unrecognized format left `$publications`
+      undefined, which is a TypeError on PHP 8.
+    - [x] DONE: the no-review path used the `null` returned by a failed
+      `add()`.
+    - [ ] The `jr` name part is dropped when creating authors.
+    - [x] DONE: the Keywords label was missing an `echo`.
+    - [x] DONE: the similar-author message printed the institute where it
+      meant the email.
+  - [x] DONE: `publications/edit` with an unknown id was a fatal error. Topic
+    `subscribe`/`unsubscribe` kept going after reporting an error.
+  - [ ] The review step inserts new keywords before the user confirms.
+  - [x] DONE: `views/header_clean.php` was missing an `echo`, so the login
+    page had an empty `<title>`.
+  - [x] DONE: the author list's live filter put raw text into the URL, so
+    commas or apostrophes gave a 400 error. The text is now posted.
+  - [ ] `author_db->merge()` does not recompute `publication.cleanauthor`, and
     only checks author links (not editor links) for duplicates.
-  - `views/keywords/list_items.php` starts with a UTF-8 BOM.
+  - [x] DONE: `views/keywords/list_items.php` started with a UTF-8 BOM.
+  - [x] DONE (found while writing tests): terciles were computed with an
+    approximate 1/3, so positions exactly at 1/3, 2/3 or last place got the
+    next tercile (even a "T4"), and a category size of 0 was a division by
+    zero. Now exact integer arithmetic.
+  - [x] DONE (found by the linter): removed the bundled UTF-8 library's test
+    suite and docs and an unused copy of `Ajax.php`, which did not parse on
+    PHP 8, and fixed four signatures with an optional parameter before a
+    required one.
 
 ## Phase 1: security baseline (M)
 
