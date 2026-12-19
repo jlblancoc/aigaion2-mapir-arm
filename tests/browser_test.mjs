@@ -43,9 +43,11 @@ async function startChrome() {
   });
   const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const page = pages.find((p) => p.type === 'page');
-  const stop = () => {
+  const stop = async () => {
+    const exited = new Promise((resolve) => chrome.once('exit', resolve));
     chrome.kill();
-    rmSync(profile, { recursive: true, force: true });
+    await exited;  // Chrome keeps writing its profile until it exits
+    rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   };
   return { url: page.webSocketDebuggerUrl, stop };
 }
@@ -187,7 +189,7 @@ async function main() {
       === `1,2,3,${newId},11`, 'saving stores the authors in that order');
   } finally {
     page.ws.close();
-    chrome.stop();
+    await chrome.stop();
   }
   console.log(`browser: ${failures.length} failures`);
   process.exitCode = failures.length ? 1 : 0;
