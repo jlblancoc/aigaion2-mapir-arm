@@ -50,7 +50,8 @@
 
 */
 
-appendErrorMessage('You just loaded the bibtexutf8 helper. This is not good; it should be replaced by a combination of the bibtex2utf8 library (for converting bibtex codes to utf) helper and the utf8_to_ascii library (for transliteration, generating clean ascii for cleanname and cleantitle rows) available in include/...)');
+// To do: replace this helper by the bibtex2utf8 library (converting BibTeX codes to UTF-8) and utf8_to_ascii
+// (for cleanname and cleantitle). Their conversions differ slightly, so the switch would change stored text.
 
 function utf8ToBibCharsFromArray($array)
 {

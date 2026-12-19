@@ -157,7 +157,8 @@ def test_edit_publication(admin):
     links = "SELECT author_id, `rank`, is_editor FROM publicationauthorlink WHERE pub_id = 1 ORDER BY is_editor = 'Y', `rank`"
     custom = 'SELECT value FROM customfields WHERE type_id = 1 AND object_id = 1'
     before = (sql(row), sql(links), sql(custom))
-    admin.request('publications/commit', publication_form(admin, 1).fields)
+    page = admin.request('publications/commit', publication_form(admin, 1).fields)
+    check('You just loaded' not in page, 'saving shows no developer note')
     check((sql(row), sql(links), sql(custom)) == before, 'saving the form unchanged keeps every column, author and custom field')
 
     form = publication_form(admin, 1)
