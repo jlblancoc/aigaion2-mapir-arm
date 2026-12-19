@@ -111,13 +111,17 @@ replace the front end piece by piece:
   and rankings, name parsing and the standalone export scripts. A GitHub
   Actions workflow lints on PHP 8.4 and 8.5 and runs them. Author matching
   gets its tests in Phase 2.
-- [ ] Fix the bugs found by the survey, with a test where possible:
-  - [ ] The publication `status` dropdown is never saved (missing from
-    `getFromPost()` and the add/update field lists).
-  - [ ] Publication custom fields are shown in the form but never saved.
-  - [ ] Pagination: `getForTopic()` and `getForAuthor()` ignore the page
-    argument, and the skip loop in `views/publications/list.php` is commented
-    out.
+- [x] DONE: functional tests (`tests/functional.py`, in CI) that submit the
+  edit, add, import-with-review, keyword rename and author merge forms and
+  check the database. They cover the bugs below marked "tested".
+- [x] DONE: fix the bugs found by the survey, with a test where possible:
+  - [x] DONE (tested): the publication `status` dropdown was never saved.
+  - [x] DONE (tested): publication custom fields were shown in the form but
+    never saved, nor deleted with the publication. Empty custom fields of
+    authors and topics were stored as empty rows.
+  - [x] DONE (tested): pagination. The lists showed page links but every
+    page held the whole list. The view now shows only the current page;
+    the quartile table above it still counts the whole list.
   - [x] DONE: author picker (`webcontent/javascript/authorselection.js`):
     - `AUTHORIDS.unshift()` after "create as new name" shifted the indices,
       so picking another listed author added the wrong person.
@@ -135,19 +139,22 @@ replace the front end piece by piece:
       undefined, which is a TypeError on PHP 8.
     - [x] DONE: the no-review path used the `null` returned by a failed
       `add()`.
-    - [ ] The `jr` name part is dropped when creating authors.
+    - [x] DONE (tested): the `jr` name part was dropped for new authors
+      created in the review step.
     - [x] DONE: the Keywords label was missing an `echo`.
     - [x] DONE: the similar-author message printed the institute where it
       meant the email.
   - [x] DONE: `publications/edit` with an unknown id was a fatal error. Topic
     `subscribe`/`unsubscribe` kept going after reporting an error.
-  - [ ] The review step inserts new keywords before the user confirms.
+  - [x] DONE (tested): reviewing stored new keywords before the user
+    confirmed. Renaming a keyword to a new name also left a copy of it.
   - [x] DONE: `views/header_clean.php` was missing an `echo`, so the login
     page had an empty `<title>`.
   - [x] DONE: the author list's live filter put raw text into the URL, so
     commas or apostrophes gave a 400 error. The text is now posted.
-  - [ ] `author_db->merge()` does not recompute `publication.cleanauthor`, and
-    only checks author links (not editor links) for duplicates.
+  - [x] DONE (tested): `author_db->merge()` left the merged name in
+    `publication.cleanauthor`, and handled author and editor links
+    together, so an author who was also an editor could lose that role.
   - [x] DONE: `views/keywords/list_items.php` started with a UTF-8 BOM.
   - [x] DONE (found while writing tests): terciles were computed with an
     approximate 1/3, so positions exactly at 1/3, 2/3 or last place got the
@@ -303,6 +310,10 @@ URLs and CSS class names stay as they are.
   author or topic changes.
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render
   their own lists.
+- [ ] Decide which publication types the embedded lists show. They only
+  know nine types (Misc is shown as "Patents"), so `incollection` (a
+  chapter in an edited book), `proceedings`, `booklet` and `unpublished`
+  entries never appear in them. Count them in production first.
 - [ ] About 26,000 of the 41,000 export requests in two weeks were BibTeX
   links and "choose export format" pages, mostly with no referrer, which
   looks like crawlers. Mark those links `rel="nofollow"` and those pages

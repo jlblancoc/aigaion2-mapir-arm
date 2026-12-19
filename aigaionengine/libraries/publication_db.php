@@ -215,6 +215,7 @@ class Publication_db {
     'crossref',
     'namekey',
     'userfields',
+    'status',
     'keywords',
      'pages'
     //'authors',
@@ -227,6 +228,13 @@ class Publication_db {
     foreach ($fields as $key)
     {
       $publication->$key = trim($CI->input->post($key.$suffix));
+    }
+    $CI->load->helper('publication');
+    if (!array_key_exists($publication->status, getPublicationStatusTypes())) {
+      $publication->status = '';
+    }
+    if (!$fromImport) {
+      $publication->customfields = $CI->customfields_db->getFromPost('publication');
     }
 
     //parse the keywords
@@ -299,7 +307,8 @@ class Publication_db {
                 //c) create new from original input data
                 $authors[] = $CI->author_db->setByName($CI->input->post('author'.$suffix.'_'.$j.'_inputfirst'), 
                                                        $CI->input->post('author'.$suffix.'_'.$j.'_inputvon'),
-                                                       $CI->input->post('author'.$suffix.'_'.$j.'_inputlast'));
+                                                       $CI->input->post('author'.$suffix.'_'.$j.'_inputlast'),
+                                                       $CI->input->post('author'.$suffix.'_'.$j.'_inputjr'));
             } else {
                 //use existing
                 $authors[] = $CI->author_db->getByID($authorAlternativeRadio);
@@ -321,7 +330,8 @@ class Publication_db {
                 //c) create new from original input data
                 $editors[] = $CI->author_db->setByName($CI->input->post('editor'.$suffix.'_'.$j.'_inputfirst'), 
                                                        $CI->input->post('editor'.$suffix.'_'.$j.'_inputvon'),
-                                                       $CI->input->post('editor'.$suffix.'_'.$j.'_inputlast'));
+                                                       $CI->input->post('editor'.$suffix.'_'.$j.'_inputlast'),
+                                                       $CI->input->post('editor'.$suffix.'_'.$j.'_inputjr'));
             } else {
                 //use existing
                 $editors[] = $CI->author_db->getByID($editorAlternativeRadio);
@@ -337,14 +347,14 @@ class Publication_db {
           $authors          = array();
           foreach ($authors_array as $author)
           {
-            $author_db      = $CI->author_db->getByExactName($author['firstname'], $author['von'], $author['surname']);
+            $author_db      = $CI->author_db->getByExactName($author['firstname'], $author['von'], $author['surname'], $author['jr']);
             if ($author_db != null)
             {
               $authors[]      = $author_db;
             }
             else
             {
-              $author_db     = $CI->author_db->setByName($author['firstname'], $author['von'], $author['surname']);
+              $author_db     = $CI->author_db->setByName($author['firstname'], $author['von'], $author['surname'], $author['jr']);
               $authors[]  = $author_db;
             }
           }
@@ -425,6 +435,7 @@ class Publication_db {
                     'cleanauthor',
                     'cleanjournal',
                     'actualyear',
+                    'status',
                     'mark', //always 0 by default; mark value will only be changed in a separate method so it doesn't need to get a value ehre or in the update method
                     'specialchars'
     );
@@ -493,6 +504,7 @@ class Publication_db {
     
     //update this publication's pub_id
     $publication->pub_id = $CI->db->insert_id();
+    $CI->customfields_db->addForID($publication->pub_id, $publication->getCustomFields());
     
     
     //check whether Keywords are already available, if not, add them to the database
@@ -626,7 +638,8 @@ class Publication_db {
                     'cleantitle',
                     'cleanjournal',
                     'actualyear',
-                    'specialchars'
+                    'specialchars',
+                    'status'
     ); //'mark' doesn't need to get updated as that is done through other methods.
   
     $specialfields = array(
@@ -753,6 +766,8 @@ class Publication_db {
     $CI->db->update('publication', array('cleanauthor'=>trim($publication->cleanauthor)));
 
 
+    $CI->customfields_db->updateForID($publication->pub_id, $publication->getCustomFields());
+
     //changed bibtex_id?
     if ($oldpublication->bibtex_id != $publication->bibtex_id) {
         //fix all crossreffing notes
@@ -850,6 +865,7 @@ class Publication_db {
         $CI->db->delete('publicationkeywordlink',array('pub_id'=>$publication->pub_id));
         $CI->db->delete('userbookmarklists',array('pub_id'=>$publication->pub_id));
         $CI->db->delete('userpublicationmark',array('pub_id'=>$publication->pub_id));
+        $CI->customfields_db->deleteForPublication($publication->pub_id);
         //add the information of the deleted rows to trashcan(time, data), in such a way that at least manual reconstruction will be possible
         return true;
     }

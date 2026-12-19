@@ -245,32 +245,7 @@ class Author_db {
     $relevantPubsQ = $CI->db->get_where('publicationauthorlink',array('author_id'=>$author->author_id));
     foreach ($relevantPubsQ->result() as $relevantPubR)
     {
-      //start building up clean author value
-      $pubcleanauthor = "";
-
-      $CI->db->orderby('rank');
-      $authorsQ = $CI->db->get_where('publicationauthorlink',array('pub_id'=>$relevantPubR->pub_id,'is_editor'=>'N'));
-    
-      //add authors
-      foreach ($authorsQ->result() as $authorsR) 
-      {
-        $nextAuthor = $this->getByID($authorsR->author_id);
-        $pubcleanauthor .= ' '.$nextAuthor->cleanname;
-      }
-
-      $CI->db->orderby('rank');
-      $editorsQ = $CI->db->get_where('publicationauthorlink',array('pub_id'=>$relevantPubR->pub_id,'is_editor'=>'Y'));
-    
-      //add editors
-      foreach ($editorsQ->result() as $editorsR) 
-      {
-        $nextEditor = $this->getByID($editorsR->author_id);
-        $pubcleanauthor .= ' '.$nextEditor->cleanname;
-      }
-
-      //update cleanauthor value
-      $CI->db->where('pub_id', $relevantPubR->pub_id);
-      $CI->db->update('publication', array('cleanauthor'=>trim($pubcleanauthor)));
+      $this->refreshCleanAuthor($relevantPubR->pub_id);
     }
     return $author;
   }
@@ -819,20 +794,17 @@ TODO:
     //2) reassign the publication, if appropriate rights 
     foreach ($pubs as $pub) {
         if ($CI->accesslevels_lib->canEditObject($pub)) { //reasign this publication, directly in database tables
-            $transfer = true;
-            //was the new author not already an author for this publications?
-            foreach($pub->authors as $a) {
-                if ($a->author_id == $author->author_id) {
-                    $transfer = false;
+            // As author and as editor separately: move the link, unless the target already has that role
+            foreach (array('N', 'Y') as $is_editor) {
+                $simlink = array('author_id' => $simauthor_id, 'pub_id' => $pub->pub_id, 'is_editor' => $is_editor);
+                $targetlink = array('author_id' => $author->author_id, 'pub_id' => $pub->pub_id, 'is_editor' => $is_editor);
+                if ($CI->db->get_where('publicationauthorlink', $targetlink)->num_rows() > 0) {
+                    $CI->db->delete('publicationauthorlink', $simlink);
+                } else {
+                    $CI->db->update('publicationauthorlink', array('author_id' => $author->author_id), $simlink);
                 }
             }
-            if (!$transfer) {
-                //remove link for similarauthor
-                $CI->db->delete('publicationauthorlink',array('author_id'=>$simauthor_id,'pub_id'=>$pub->pub_id));
-            } else {
-                //transfer link for similarauthor
-                $CI->db->update('publicationauthorlink',array('author_id'=>$author->author_id),array('author_id'=>$simauthor_id,'pub_id'=>$pub->pub_id));
-            }
+            $this->refreshCleanAuthor($pub->pub_id);
         }
     }
     //3) look if table contains any publication for old author (might have been inaccessible for you!)
@@ -842,9 +814,26 @@ TODO:
         appendErrorMessage(__('There are some publications that could not be reassigned due to access rights'));
     } else {
         $CI->db->delete('author',array('author_id'=>$simauthor_id));
+        $CI->customfields_db->deleteForAuthor($simauthor_id);
     }
     //4) reassign all synonyms of old author  to new author
     $CI->db->update('author',array('synonym_of'=>$author->author_id),array('synonym_of'=>$simauthor_id));
+  }
+
+  /** Rebuilds publication.cleanauthor (clean names of the authors, then of the editors, in rank order)
+      after its author links changed outside publication_db->add() / update(). */
+  function refreshCleanAuthor($pub_id) {
+    $CI = &get_instance();
+    $Q = $CI->db->query("SELECT ".AIGAION_DB_PREFIX."author.cleanname
+                           FROM ".AIGAION_DB_PREFIX."publicationauthorlink, ".AIGAION_DB_PREFIX."author
+                          WHERE ".AIGAION_DB_PREFIX."publicationauthorlink.pub_id = ".$CI->db->escape($pub_id)."
+                            AND ".AIGAION_DB_PREFIX."author.author_id = ".AIGAION_DB_PREFIX."publicationauthorlink.author_id
+                          ORDER BY ".AIGAION_DB_PREFIX."publicationauthorlink.is_editor = 'Y', ".AIGAION_DB_PREFIX."publicationauthorlink.rank");
+    $names = array();
+    foreach ($Q->result() as $R) {
+      $names[] = $R->cleanname;
+    }
+    $CI->db->update('publication', array('cleanauthor' => implode(' ', $names)), array('pub_id' => $pub_id));
   }
   
   function getKeywordsForAuthor($author_id) {

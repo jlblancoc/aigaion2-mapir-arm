@@ -371,11 +371,8 @@ class Keyword_db {
           }
           $result_message .= "</ul>\n";
         }
-        //when no similar keywords are found, we add the unknown keyword to the database
-        else
-        {
-          $this->add($keyword);
-        }
+        // A new keyword without similar ones is fine: it is stored when the
+        // publication or keyword is saved, not while reviewing
       }
     }
     if ($result_message != "")

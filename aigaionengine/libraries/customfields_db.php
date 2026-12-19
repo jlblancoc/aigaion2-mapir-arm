@@ -54,7 +54,11 @@ class Customfields_db {
     {
       foreach ($Q->result() as $R)
       {
-        $result[$R->type_id] = array('fieldname' => $R->name, 'value' => trim($CI->input->post('CUSTOM_FIELD_'.$R->type_id)));
+        $value = $CI->input->post('CUSTOM_FIELD_'.$R->type_id);
+        if ($value === FALSE) {
+          continue;  // Not in the submitted form: keep the stored value
+        }
+        $result[$R->type_id] = array('fieldname' => $R->name, 'value' => trim($value));
       }
     }
     return $result;  
@@ -64,7 +68,7 @@ class Customfields_db {
     $CI = &get_instance();
     
     foreach ($customfields as $type_id => $value) {
-      if ($value != "")
+      if ($value['value'] != "")
       {
         $data = array('type_id' => $type_id, 'object_id' => $object_id, 'value' => $value['value']);
       

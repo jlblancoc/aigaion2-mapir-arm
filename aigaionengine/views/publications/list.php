@@ -186,14 +186,15 @@ function my_print_pub_share_link($desc, $url)
   $b_even = true;
   $subheader = '';
   $subsubheader = '';
-  //$pubno = 0;
+  // With multi-page output, show only the current page; the counts above still cover the whole list
+  $pubno = 0;
+  $paged = isset($multipage) && ($multipage == True) && ($liststyle > 0);
   foreach ($publications as $publication)
   {
-    //$pubno++;
-    //if (isset($multipage) && ($multipage == True)) {
-    //    if (($currentpage*$liststyle > $pubno) || (($currentpage+1)*$liststyle < $pubno))
-    //        continue;
-    //}
+    $pubno++;
+    if ($paged && (($pubno <= intval($currentpage) * $liststyle) || ($pubno > (intval($currentpage) + 1) * $liststyle))) {
+        continue;
+    }
     if ($publication!=null) {
       $b_even = !$b_even;
     if ($b_even)
