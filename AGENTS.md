@@ -127,8 +127,14 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 - Upstream CodeIgniter libraries the app never loads (XML-RPC, Encrypt with
   mcrypt) were only ported as far as needed to stop fatal errors; they are
   untested.
+- Author synonyms (`synonym_of`) are stored, but no publication list includes
+  a synonym's publications yet, and merging authors deletes the merged id.
 
 ## Working on it
+
+- Ongoing work is tracked in `docs/modernization-plan.md`: mark tasks done
+  there as they land, and keep the plan's constraints (stable export URLs and
+  ids, additive schema changes, no build step on the server).
 
 - There are no automated tests or build step. Check syntax with
   `php -l <file>`; if PHP is not installed locally, use a container, e.g.

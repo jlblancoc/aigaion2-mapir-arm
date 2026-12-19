@@ -1,0 +1,305 @@
+# Modernization plan
+
+Status: draft, 2026-12-19. Mark each task `[x]` and add "DONE" when it lands.
+
+## Goals
+
+1. Make entering and maintaining publications fast and hard to get wrong:
+   prefill from a DOI or BibTeX, autocomplete from existing data, inline
+   checks instead of a post-and-review loop.
+2. Fix the duplicated authors (one vs two surnames, initials vs full first
+   names) and stop new duplicates from being created.
+3. A modern, responsive look, without rewriting the application.
+4. Pay off the security and maintenance debt of a 2008 code base.
+
+## Constraints
+
+- **Embedded export URLs are a public API.** External web pages iframe
+  `index.php/export/...` and `mapir_pub_export.php?...`. Their URL format, the
+  author/topic ids in them and the CSS class names of the generated HTML must
+  keep working. Author ids must survive merges.
+- **Database:** additive changes only, applied through Aigaion's own schema
+  upgrade mechanism (`helpers/schema_helper.php`, "Site maintenance").
+- BibTeX/RIS import and export keep their current behavior.
+- Deployment stays a `git pull` on the server: no build step there. Any
+  front-end library is vendored as a plain file.
+- Anonymous read access (guest login) stays, since the export iframes rely
+  on it.
+
+## Current state
+
+From a code survey (December 2026):
+
+- **Layout and scripts:** a fixed-width 2008 layout with no responsive rules
+  and small fonts. Prototype 1.5, script.aculo.us 1.7 and TinyMCE 3.
+- **Publication form:**
+  - Every field is a plain text box, with no autocomplete for journal,
+    booktitle or publisher. Changing the type posts and reloads the whole
+    form.
+  - Topics can only be assigned after saving, from a separate tree.
+- **Author picker:** loads the whole author table into JavaScript on every
+  page load. Matching is a plain substring search on unaccented names.
+- **Missing checks and lookups:** no DOI or online metadata lookup, and no
+  duplicate-title check on manual entry. Import offers a radio list per
+  author that defaults to "add new".
+- **Lists:** about five queries per publication, and pagination is broken
+  (every page shows everything).
+
+Duplicate authors, measured on the public author list (528 authors):
+
+| Cause | Likely-duplicate pairs |
+|---|---|
+| One vs two surnames ("X" vs "X Y" or "X-Y") | 49 |
+| First name as initials vs spelled out ("A." vs "Antonio") | 32 |
+| Hyphen vs space between the two surnames | 3 |
+| Name parsed backwards (initials stored as surname) | 3 |
+
+Together these form 42 groups covering 106 author records, about 20% of
+all authors. This is an upper bound: a few groups are different people who
+share a surname and initials.
+
+Root causes in the code:
+
+- **Name splitting.** `libraries/parsecreators.php` puts every word but the
+  last into the first name in "First Last" form, so "José Luis Blanco
+  Claraco" becomes surname "Claraco". In "Last, First" form, the same name
+  keeps both surnames.
+- **Identity matching.** An author matches only if all four name fields are
+  equal (`author_db->getByExactName()`). Anything else creates a new author.
+- **Similarity checks.** They use Levenshtein distance below 3-4 on the full
+  normalized name (`author_db->review()`, `getSimilarAuthors1/2()`), which
+  cannot connect any of the variants above.
+- **Synonyms (aliases) exist but have no visible effect.** `getForAuthor()`
+  ignores the "include synonyms" argument the author page passes, and the
+  export queries never look at synonyms.
+- **Merging breaks embedded pages.** It deletes the merged author, so any
+  embedded `byauthor/<old id>` URL stops working.
+
+## Approach
+
+**Evolve in place**: keep CodeIgniter 1.7 and the server-rendered views, and
+replace the front end piece by piece:
+
+- Plain ES modules plus one small CSS layer.
+- JSON endpoints only where a widget needs them (author/keyword pickers,
+  metadata lookup, search).
+
+**Not chosen:**
+
+- A rewrite on a current framework: months of work, and every behavior
+  would have to be validated again.
+- A single-page app: needs a build pipeline and a full API surface.
+
+## Phase 0: safety net and bug fixes (M)
+
+- [ ] Local dev stack with Docker Compose: `php:8.4-apache` (mysqli, gd,
+  mbstring) and `mysql:8.0`. Use the schema from the Aigaion 2.2 installer
+  plus synthetic seed data that includes the author-name patterns above.
+  Document it in AGENTS.md.
+- [ ] Golden tests for the export URLs: render every export mode and view
+  against the seed database and diff with stored HTML.
+- [ ] Unit tests (plain PHP or PHPUnit) for name parsing, author matching and
+  userfields. A GitHub Actions job that lints on PHP 8.4 and 8.5 and runs the
+  tests.
+- [ ] Fix the bugs found by the survey, with a test where possible:
+  - The publication `status` dropdown is never saved (missing from
+    `getFromPost()` and the add/update field lists).
+  - Publication custom fields are shown in the form but never saved.
+  - Pagination: `getForTopic()` and `getForAuthor()` ignore the page
+    argument, and the skip loop in `views/publications/list.php` is commented
+    out.
+  - Author picker (`webcontent/javascript/authorselection.js`):
+    - `AUTHORIDS.unshift()` after "create as new name" shifts the indices,
+      so picking another listed author adds the wrong person.
+    - The new author has no `CLEANAUTHORS` entry, so it vanishes from the
+      next search.
+    - `quickcreate` returns an empty string when an exact match exists,
+      which shows "Could not add author" instead of selecting the match.
+  - `author_db->addSynonymForAuthor()` carries on after recursing to the
+    primary author (missing `return`).
+  - Import:
+    - Text in an unrecognized format leaves `$publications` undefined,
+      which is a TypeError on PHP 8.
+    - The no-review path uses the `null` returned by a failed `add()`.
+    - The `jr` name part is dropped when creating authors.
+    - The Keywords label is missing an `echo`.
+    - The similar-author message prints the institute where it means the
+      email.
+  - `publications/edit` with an unknown id is a fatal error. Topic
+    `subscribe`/`unsubscribe` keep going after reporting an error.
+  - The review step inserts new keywords before the user confirms.
+  - `views/header_clean.php` is missing an `echo`, so the login page has an
+    empty `<title>`.
+  - The author list's live filter puts raw text into the URL, so commas or
+    apostrophes give a 400 error.
+  - `author_db->merge()` does not recompute `publication.cleanauthor`, and
+    only checks author links (not editor links) for duplicates.
+  - `views/keywords/list_items.php` starts with a UTF-8 BOM.
+
+## Phase 1: security baseline (M)
+
+Do this before adding new interactive endpoints.
+
+- [ ] CSRF protection for every state-changing request, and move the actions
+  that change data from GET links to POST.
+- [ ] Modern password hashing, upgraded transparently at the next login.
+  Rework the "remember me" cookie, and set secure flags on all cookies.
+- [ ] Rights checks on every AJAX/helper endpoint that creates or changes
+  data.
+- [ ] Throttle repeated failed logins.
+- [ ] Deny direct web access to `aigaionengine/` and `codeigniter/`, after
+  checking that no asset is served from there. Remove dead code that is
+  reachable today (library docs and tests, `embeddingtest`, the update
+  checker that calls a defunct server).
+- [ ] An `e()` escaping helper for views, applied to every view that a later
+  phase touches. Do not mass-edit views.
+
+## Phase 2: authors and duplicates (L)
+
+Decisions needed first (see "Open decisions"): merge vs alias policy, and
+the canonical form of double surnames.
+
+- [ ] `helpers/author_match_helper.php`: a normalized key and a score.
+  - Fold accents and case, treat hyphen and space alike, and ignore
+    particles (de, del, la, y, van, von).
+  - Scores, from strongest to weakest:
+    - exact name;
+    - same surnames with compatible first names (equal, or initials that
+      are a prefix);
+    - same first surname with compatible initials (one vs two surnames).
+  - Unit tests from anonymized versions of the 42 groups.
+- [ ] Use the scorer in `author_db->review()` and `getSimilarAuthors*()`,
+  replacing Levenshtein.
+- [ ] Name splitting for "First Last" input: try every split point against
+  existing authors and prefer a match. When nothing matches, show the split
+  in editable surname/first-name fields during review.
+- [ ] Admin page "Possible duplicate authors":
+  - Groups ranked by score. As evidence, show publication counts, year
+    ranges, shared coauthors and topics.
+  - Actions: merge into one author, make an alias, or "not the same person"
+    (stored, so the pair is not proposed again).
+- [ ] Merges keep old ids working: an `author_redirect(old_id, new_id)` table
+  that `author_db->getByID()` and the export controller resolve, so embedded
+  `byauthor/<id>` URLs never break. A merge also recomputes `cleanauthor`
+  and handles editor links.
+- [ ] Aliases count: `getForAuthor()` and `getForAuthorAsOrderedMap()`
+  include the publications of synonyms. Embedded lists of authors with
+  aliases will grow, so review them before deploying.
+- [ ] Prevention when entering data:
+  - The author picker ranks matches by score as you type: accent-insensitive,
+    on any surname or initials.
+  - It shows "N publications, YEAR range, frequent coauthors" to tell people
+    apart.
+  - Creating a new author while a good match exists requires a confirmation.
+- [ ] Import review preselects the best-scoring existing author, not "add
+  new", and shows the evidence.
+- [ ] Optional: an ORCID field on authors, used as the strongest identity
+  key when metadata comes from Crossref.
+
+## Phase 3: faster data entry (L)
+
+- [ ] "Start from..." box on the new-publication page. Paste a DOI, DOI URL,
+  arXiv id or BibTeX entry, and the server fetches the metadata (Crossref,
+  arXiv, DataCite as fallback) and prefills the form. Authors go through the
+  Phase 2 matcher.
+- [ ] Duplicate-publication check on save: same DOI, or a similar normalized
+  title in the same year. Today only import checks titles, and only for
+  exact equality.
+- [ ] Autocomplete from existing data for journal, booktitle, publisher,
+  series, school, institution, location and keywords. Suggest the most used
+  spelling of each journal.
+- [ ] Ranking prefill: when journal and year match an existing article with
+  ranking userfields, offer to copy `rank_*` and `impact_factor`. Show the
+  resulting quartile/tercile live in the form. JCR data cannot be fetched
+  automatically, because of its license.
+- [ ] Thumbnails:
+  - Upload an image (stored with the attachments and resized with GD) as an
+    alternative to `img_url`, with a preview in the form.
+  - Optional: generate one from the first page of the attached PDF.
+- [ ] Form layout:
+  - One page with sections: basics, authors, venue, links and files,
+    ranking, topics and keywords.
+  - The publication type shows or hides fields without reloading.
+  - Required markers, and inline validation for year, pages and DOI.
+  - Month as a select, and topics chosen in the form from a searchable tree.
+- [ ] Attachments: drag-and-drop upload inside the form, with the size limit
+  shown. Detect the MIME type on the server instead of trusting the browser.
+- [ ] Bulk import preview: a table with a status per entry (new, duplicate of
+  #id, needs author review) where you choose what to import.
+- [ ] Remember per-user defaults (last topic, type) to prefill new entries.
+
+## Phase 4: look and feel (L)
+
+- [ ] New base layout:
+  - HTML5 doctype and a viewport meta tag.
+  - CSS grid with a collapsible sidebar and a system font stack.
+  - Colors as CSS variables (light and dark), readable sizes, and a print
+    style sheet.
+  - One maintained theme instead of three.
+- [ ] Header search with instant results grouped by authors, publications and
+  topics (limited and paginated).
+- [ ] Publication lists: a filter bar (years, type, topic, author, has PDF),
+  sorting, working pagination, and compact or detailed rows.
+- [ ] Author page:
+  - Profile header, plus counts by year and type and the quartile table as a
+    chart.
+  - An embed-link builder (layout, sort, years, style, live preview, copy
+    button) replacing the static links box.
+- [ ] Replace Prototype/script.aculo.us widgets one at a time (pickers, topic
+  tree, AJAX links), and remove both libraries once nothing uses them. Notes:
+  a textarea with Markdown preview instead of TinyMCE 3.
+- [ ] Accessibility: labels on every input, visible focus,
+  keyboard-operable pickers, enough contrast.
+- [ ] Move the login form out of the sidebar into a header button.
+- [ ] New strings go through gettext (`__()`) like the existing ones.
+
+## Phase 5: embedded export views (S)
+
+URLs and CSS class names stay as they are.
+
+- [ ] HTML5 doctype, `https://doi.org/` links, `loading="lazy"` and `alt`
+  text on thumbnails, `rel="noopener"` on links that open a new tab.
+- [ ] Move the per-entry code duplicated in `mapir_formatted_image_list.php`
+  and `mapir_formatted_image_list_embed.php` into one helper.
+- [ ] Responsive image list (thumbnail above the text on narrow screens).
+- [ ] Cache the rendered export pages, invalidated when any publication,
+  author or topic changes.
+- [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render
+  their own lists.
+
+## Phase 6: platform and maintenance (ongoing)
+
+- [ ] Load authors, editors and attachments for a whole list in a few
+  queries instead of several per publication.
+- [ ] Move the database and connection to `utf8mb4`.
+- [ ] Remove `nbproject/`, unused CodeIgniter libraries (XML-RPC, Encrypt)
+  and the duplicated index templates.
+- [ ] Raise the documented minimum PHP version, and update README.
+- [ ] Backups: a documented database dump plus a copy of the attachments,
+  with the restore tested in the dev stack.
+- [ ] A deployment checklist in AGENTS.md: pull, run the schema upgrade,
+  smoke-test a few export URLs.
+
+## Open decisions
+
+1. **Merge or alias?** Proposed: merge when the variant is only a format
+   difference (with id redirects), and use aliases only for real name
+   changes.
+2. **Canonical double surnames:** keep each person's own preferred form
+   (with or without a hyphen) as the primary record, and treat the rest as
+   variants?
+3. **External metadata APIs:** is it OK to call Crossref, arXiv and DataCite
+   from the server? Only DOIs or ids are sent.
+4. **Front-end libraries:** plain JavaScript only, or vendor one small widget
+   library for the multi-select pickers?
+5. **Minimum PHP version** after the upgrade (8.2 or 8.4).
+6. **Thumbnails from PDFs:** needs Imagick and Ghostscript on the server.
+7. **Which embedded URLs are in use:** someone with access to the web server
+   logs should list the `export/` and `mapir_pub_export.php` URLs actually
+   requested, so the golden tests cover them.
+
+## Order
+
+Phase 0, then 1, then 2 (the most visible win), then 3 and 4. Phase 5 can go
+in parallel with any phase. Sizes are relative: S is a few days, M about a
+week, L several weeks.
