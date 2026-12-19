@@ -74,6 +74,11 @@ li.aigaion_nobulletline { /* One publication or division section (type/year) */
   margin-top: 0px;
   font-size: 20px;
 }
+/* Space between the last publication of a block and the next year or type header */
+li.aigaion_publine + li.aigaion_nobulletline,
+li.aigaion_nobulletpubline + li.aigaion_nobulletline {
+  padding-top: 20px;
+}
 
 div.aigaion_divtype { /* Division for showing the type of some publications (book, journal, etc.) */
   text-align:center; 

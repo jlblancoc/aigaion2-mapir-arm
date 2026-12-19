@@ -7,6 +7,26 @@ class Export extends Controller {
 		parent::__construct();	
 	}
 	
+	/** The style sheet of the export views must be a plain file name inside export_css/ */
+	function _export_css_name($cssfile)
+	{
+		if (!preg_match('/^[A-Za-z0-9_.-]*$/', $cssfile))
+		{
+			show_error('Invalid CSS file name for the export view');
+		}
+		return $cssfile;
+	}
+
+	/** Only views that exist in views/export/ can be requested through the URL */
+	function _export_view_name($view)
+	{
+		if (!preg_match('/^[A-Za-z0-9_]+$/', $view) || !file_exists(APPPATH.'views/export/'.$view.EXT))
+		{
+			show_error('Unknown export view: '.htmlspecialchars($view));
+		}
+		return $view;
+	}
+
 	/** Pass control to the export/all/ */
 	function index()
 	{
@@ -180,9 +200,9 @@ class Export extends Controller {
     function bytopic() {
 	    $topic_id = $this->uri->segment(3,-1);
 	    $withlinks = $this->uri->segment(4,'0');
-	    $cssfile = $this->uri->segment(5,'');
+	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
 		$filtertype = $this->uri->segment(6,'');		
-		$type = $this->uri->segment(7,'mapir_formatted_list');		
+		$type = $this->_export_view_name($this->uri->segment(7,'mapir_formatted_list'));		
 	    $orderby = $this->uri->segment(8,'type');
 		$maxyearsfromnow = $this->uri->segment(9,'none');
 		
@@ -257,9 +277,9 @@ class Export extends Controller {
     function byauthor() {
 	    $author_id = $this->uri->segment(3,-1);
 	    $withlinks = $this->uri->segment(4,'0');
-	    $cssfile = $this->uri->segment(5,'');
+	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
 		$filtertype = $this->uri->segment(6,'');
-		$type = $this->uri->segment(7,'mapir_formatted_list');
+		$type = $this->_export_view_name($this->uri->segment(7,'mapir_formatted_list'));
 		$orderby = $this->uri->segment(8,'type');
 		$maxyearsfromnow = $this->uri->segment(9,'none');
 	    
@@ -332,8 +352,8 @@ class Export extends Controller {
     function byid() {
 	    $pub_id = $this->uri->segment(3,-1);
 	    $withlinks = $this->uri->segment(4,'0');
-	    $cssfile = $this->uri->segment(5,'');
-	    $type = $this->uri->segment(6,'mapir_formatted_list');
+	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
+	    $type = $this->_export_view_name($this->uri->segment(6,'mapir_formatted_list'));
 		
 		$exportdata = array();
                 $this->publication_db->enforceMerge = True;
@@ -395,7 +415,7 @@ class Export extends Controller {
     function byauthor_tabbed() {
 	    $author_id = $this->uri->segment(3,-1);
 	    $withlinks = $this->uri->segment(4,'0');
-	    $cssfile = $this->uri->segment(5,'');
+	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
 		$filtertype = $this->uri->segment(6,'');
 		$list_type = $this->uri->segment(7,'mapir_formatted_list'); // e.g., mapir_formatted_list
 		$maxyearsfromnow = $this->uri->segment(8,'none');

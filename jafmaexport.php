@@ -51,11 +51,10 @@
 	if (strcmp($_GET['mode'],'bytopic')==0) $mode='bytopic';
 	else if (strcmp($_GET['mode'],'byauthor')==0) $mode='byauthor';
 	else if (strcmp($_GET['mode'],'byid')==0) $mode='byid';
-        else if (strcmp($_GET['mode'],'all')==0) $mode='all';
 	else errorandend('MODE invalid');
 
 	if (intval($_GET['idparm'])<=0) errorandend('ID invalid');
-	$id=$_GET['idparm'];
+	$id=intval($_GET['idparm']);
 
 	if (parmexists('withlinks'))
 	{
@@ -64,15 +63,20 @@
 	}
 	else $withlinks='0';
 
-	$css=$_GET['css'];
+	// Values copied into the export URL are encoded, so they cannot alter the generated HTML
+	$css=rawurlencode($_GET['css']);
 
-	//$urlcall='http://mapir.isa.uma.es/_utils/aigaion/index.php/export/'.$mode.'/'.$id.'/'.$withlinks.'/'.$css;
 	$urlcall=AIGAION_ROOT_URL.'index.php/export/'.$mode.'/'.$id.'/'.$withlinks.'/'.$css;
 
-	if (parmexists('filtertype')) $urlcall.='/'.$_GET['filtertype'];
+	// export/byid reads the next segment as the view name, not as a filter
+	if (parmexists('filtertype') && $mode != 'byid')
+	{
+		$urlcall.='/'.rawurlencode($_GET['filtertype']);
+	}
+	$urlcall=htmlspecialchars($urlcall);
 ?>
 <?php if (withiframe()): ?>
-	<iframe src="<?php echo $urlcall; ?>" width="100%" frameborder="0" height="<?php echo $_GET['iframe']; ?>">
+	<iframe src="<?php echo $urlcall; ?>" width="100%" frameborder="0" height="<?php echo intval($_GET['iframe']); ?>">
 		If you are seeing this line of text, then your browser is incapable of showing the list of publications. You can list them <a href="<?php echo $urlcall; ?>" target="_blank">here</a> instead.
 	</iframe>
 <?php else: ?>

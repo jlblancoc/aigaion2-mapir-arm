@@ -20,7 +20,7 @@ include_once('aigaionengine/helpers/my_userfields.php');
  */
 
 // Definitions
-$pathaigaion = AIGAION_ROOT_URL;
+$pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a leading '/'
 
 if (!isset($withlinks)) {
     $withlinks = '1';
@@ -135,7 +135,7 @@ if (!function_exists('embed_myPrintNewElement')) {
         if (isset($userfields_map['img_url']) && $userfields_map['img_url'] != '') {
             $imgPath = $userfields_map['img_url'];
         } else {
-            $imgPath = 'https://ingmec.ual.es/~ingmec/default_pub_icon.png';
+            $imgPath = $pathaigaion . '/export_css/default_pub_icon.png';
         }
 
         if ($hasURL) {
@@ -231,8 +231,8 @@ if (!function_exists('embed_myPrintNewElement')) {
             echo ' <a class="aigaion_enlace" href="http://dx.doi.org/' . strval($d) . '" target="_blank"> <img src="' . $pathaigaion . '/export_css/doi_icon.gif" border="0" alt="doi"></a>';
         }
 
-        // 6) End - close publication div and list item
-        echo $endpubli . $endline;
+        // 6) End - close the info div, the publication div and the list item
+        echo "</div>\n" . $endpubli . $endline;
     }
 }
 

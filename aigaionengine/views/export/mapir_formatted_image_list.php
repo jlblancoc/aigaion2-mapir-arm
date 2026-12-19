@@ -30,7 +30,7 @@ cssfile: CSS file name (with extension, without path), that must be in http://ba
 */
 
 // Definitions
-$pathaigaion = AIGAION_ROOT_URL ;     // Removed http://xxxx/ to make more generic...
+$pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a leading '/'
 if (!isset($header) || ($header == null)) {
     $header = '';
 }
@@ -187,7 +187,7 @@ function myPrintNewElement(&$nonxrefs,$pub_id,&$pathaigaion,&$withlinks,&$pubtyp
             $imgPath = $userfields_map['img_url'];
         } else {
             //Default image
-            $imgPath = 'https://ingmec.ual.es/~ingmec/default_pub_icon.png';
+            $imgPath = $pathaigaion.'/export_css/default_pub_icon.png';
         }
 
 	if ($hasURL)
@@ -300,8 +300,8 @@ function myPrintNewElement(&$nonxrefs,$pub_id,&$pathaigaion,&$withlinks,&$pubtyp
 		$d = $nonxrefs[$pub_id]->doi;
 		echo ' <a class="aigaion_enlace" href="http://dx.doi.org/'.strval($d).'" target="_blank"> <img src="'.$pathaigaion.'/export_css/doi_icon.gif" border="0" alt="doi"></a>';
 	}
-	// 6) End:
-	echo $publine_start_tag.$beginpubli;
+	// 6) End: close the info div, the publication div and the list item
+	echo "</div>\n".$endpubli.$endline;
 }
 
 /*=======================================================================================================*/

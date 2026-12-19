@@ -22,7 +22,7 @@ if (!isset($hide_bullets)) $hide_bullets = true;
 if (!isset($maxyearsfromnow) || $maxyearsfromnow == 'none') $maxyearsfromnow = 100;
 if (!isset($cssfile)) $cssfile = '';
 
-$pathaigaion = AIGAION_ROOT_URL;
+$pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a leading '/'
 
 ?>
 <!DOCTYPE html>

@@ -26,7 +26,7 @@ if (!isset($header) || ($header == null)) {
     $header = '';
 }
 
-$pathaigaion= AIGAION_ROOT_URL;
+$pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a leading '/'
 
 if (!isset($withlinks)) {
     $withlinks = '1';
@@ -286,5 +286,7 @@ foreach($typenames as $pubtypforcmp=>$pubtype)
 
 	flush();
 }
+
+echo $post1.$post2;
 
 ?>

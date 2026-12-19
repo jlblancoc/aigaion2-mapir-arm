@@ -59,8 +59,13 @@ parameters as URL segments after `index.php/export/`:
   `getForAuthorAsOrderedMap()` in `libraries/publication_db.php`.
 - `mapir_pub_export.php` (and the older `jafmaexport.php`): standalone scripts
   that take query-string parameters (documented in `HowTo_Use_It.md`) and
-  redirect to, or iframe, the export URLs above. They do not go through
-  `index.php`, so they derive `AIGAION_ROOT_URL` from the request.
+  redirect to, or iframe, the export URLs above (modes `bytopic`, `byauthor`,
+  `byid`). They do not go through `index.php`, so they derive
+  `AIGAION_ROOT_URL` from the request, and must URL-encode and HTML-escape
+  every parameter they copy into the page.
+- The export controller only accepts a `<view>` that exists in
+  `views/export/` and a plain file name as `css` (`_export_view_name()`,
+  `_export_css_name()`).
 - `views/publications/list.php`: on author and topic pages, adds a
   quartile/tercile stats table and an "Embed/share publication links" box
   with ready-made export URLs.
@@ -69,7 +74,8 @@ Userfields (`aigaionengine/helpers/my_userfields.php`):
 
 - Stored in the publication `userfields` column as
   `key=<urlencoded value>,key=...`. A legacy value that is a bare URL is read
-  as `img_url`.
+  as `img_url`; without one, the image views use
+  `export_css/default_pub_icon.png`.
 - `$USERFIELDS_DEFINITIONS` lists the known keys (`img_url`, `rank_*`,
   `impact_factor`). Adding an entry there is enough: the edit form
   (`views/publications/edit.php`) and `getAllUserFields()` in
@@ -93,9 +99,10 @@ patched code on PHP 8.4, same database), so behavior should not change.
 When touching legacy code, do not reintroduce:
 
 - PHP4-style constructors (use `__construct`), `${var}` interpolation,
-  `$str{0}` offsets, call-time pass-by-reference, `ereg*`,
-  `get_magic_quotes_gpc()`, `E_STRICT`, `(double)` / `(boolean)` casts,
-  `xml_parser_free()` / `imagedestroy()`.
+  `$str{0}` offsets, call-time pass-by-reference, `ereg*`, `split()`,
+  `each()`, `create_function()`, the `/e` regex modifier (use
+  `preg_replace_callback`), `get_magic_quotes_gpc()`, `E_STRICT`,
+  `(double)` / `(boolean)` casts, `xml_parser_free()` / `imagedestroy()`.
 - `count()`/`sizeof()` on non-arrays, or implicit creation of objects from
   null.
 - Loose comparisons whose PHP 8 result differs from PHP 7 (`0 == ""` is now
@@ -110,21 +117,16 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 
 ## Known quirks
 
-- Export URL segments are used unescaped: `css` is echoed into the HTML and
-  `<view>` is appended to the view path. CodeIgniter's `permitted_uri_chars`
-  (`aigaionengine/config/config.php`) is the only guard; keep it restrictive.
-- `codeigniter/libraries/Xmlrpc.php` still calls `each()` (removed in PHP 8).
-  The app does not load that library; port it before ever using it.
 - The CodeIgniter "Disallowed Key Characters" check in
-  `codeigniter/libraries/Input.php` is disabled on purpose.
-- In `mapir_formatted_image_list.php`, the end of each entry opens new
-  `<li>`/`<div>` tags instead of closing them. A broad rewrite to fix it was
-  reverted, so check the result on real embedding pages before changing it.
-- `mapir_pub_export.php` always passes `filtertype` as the 6th segment, but
-  `byid` reads that segment as the view name, so `mode=byid` through that
-  script does not work.
-- The default thumbnail URL is hard-coded to the production host in both
-  image views.
+  `codeigniter/libraries/Input.php` is disabled on purpose. Keep
+  `permitted_uri_chars` (`aigaionengine/config/config.php`) restrictive.
+- The vertical spacing of the image list is tuned in
+  `export_css/aigaion_pubs_for_joomlawrapper_images.css`; the tabbed view
+  overrides it with its own inline styles. Check both, on real embedding
+  pages, after changing the markup of a list entry.
+- Upstream CodeIgniter libraries the app never loads (XML-RPC, Encrypt with
+  mcrypt) were only ported as far as needed to stop fatal errors; they are
+  untested.
 
 ## Working on it
 

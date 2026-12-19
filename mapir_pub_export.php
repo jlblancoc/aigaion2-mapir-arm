@@ -55,11 +55,10 @@
 	if (strcmp($_GET['mode'],'bytopic')==0) $mode='bytopic';
 	else if (strcmp($_GET['mode'],'byauthor')==0) $mode='byauthor';
 	else if (strcmp($_GET['mode'],'byid')==0) $mode='byid';
-	else if (strcmp($_GET['mode'],'all')==0) $mode='all';
 	else errorandend('MODE invalid');
 
 	if (intval($_GET['idparm'])<=0) errorandend('ID invalid');
-	$id=$_GET['idparm'];
+	$id=intval($_GET['idparm']);
 
 	if (parmexists('withlinks'))
 	{
@@ -68,34 +67,43 @@
 	}
 	else $withlinks='0';
 
-	$css=$_GET['css'];
+	// Values copied into the export URL are encoded, so they cannot alter the generated HTML
+	$css=rawurlencode($_GET['css']);
 
 	//Filter Type
 	if (parmexists('filtertype'))
-		$filtertype = $_GET['filtertype'];	
+		$filtertype = rawurlencode($_GET['filtertype']);
 	else $filtertype='none';
-	
+
 	// Format Type
 	if (parmexists('formattype'))
-		$formattype = $_GET['formattype'];
+		$formattype = rawurlencode($_GET['formattype']);
 	else $formattype='mapir_formatted_list';
-	
+
 	// OrderBy
 	if (parmexists('orderby'))
-		$orderby = $_GET['orderby'];
+		$orderby = rawurlencode($_GET['orderby']);
 	else $orderby='type';
-	
+
 	// maxyearsfromnow
 	if (parmexists('maxyearsfromnow'))
-		$maxyearsfromnow = $_GET['maxyearsfromnow'];
+		$maxyearsfromnow = rawurlencode($_GET['maxyearsfromnow']);
 	else $maxyearsfromnow='none';
-	
-	//$urlcall='http://mapir.isa.uma.es/_utils/aigaion/index.php/export/'.$mode.'/'.$id.'/'.$withlinks.'/'.$css;
-	$urlcall=AIGAION_ROOT_URL.'index.php/export/'.$mode.'/'.$id.'/'.$withlinks.'/'.$css.'/'.$filtertype.'/'.$formattype.'/'.$orderby.'/'.$maxyearsfromnow;
+
+	// export/byid takes the view name right after the CSS file, with no filter, ordering or year limit
+	if ($mode == 'byid')
+	{
+		$urlcall=AIGAION_ROOT_URL.'index.php/export/byid/'.$id.'/'.$withlinks.'/'.$css.'/'.$formattype;
+	}
+	else
+	{
+		$urlcall=AIGAION_ROOT_URL.'index.php/export/'.$mode.'/'.$id.'/'.$withlinks.'/'.$css.'/'.$filtertype.'/'.$formattype.'/'.$orderby.'/'.$maxyearsfromnow;
+	}
+	$urlcall=htmlspecialchars($urlcall);
 ?>
 
 <?php if (withiframe()): ?>
-	<iframe src="<?php echo $urlcall; ?>" width="100%" frameborder="0" height="<?php echo $_GET['iframe']; ?>">
+	<iframe src="<?php echo $urlcall; ?>" width="100%" frameborder="0" height="<?php echo intval($_GET['iframe']); ?>">
 		If you are seeing this line of text, then your browser is incapable of showing the list of publications. You can list them <a href="<?php echo $urlcall; ?>" target="_blank">here</a> instead.
 	</iframe>
 <?php else: ?>
