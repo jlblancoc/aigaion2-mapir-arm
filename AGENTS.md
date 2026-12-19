@@ -91,9 +91,9 @@ file.
 
 ## PHP and MySQL compatibility
 
-Production runs PHP 8.4 (dedicated PHP-FPM pool) and MySQL 8.0. The README
-states PHP 7.4 to 8.4; recent commits also remove PHP 8.5 deprecations. The
-PHP 8 port was validated with differential tests (original code on PHP 7.4 vs
+Production runs PHP 8.4 (dedicated PHP-FPM pool) and MySQL 8.0. PHP 8.4 is
+the minimum, so new code may use its features; keep the code free of PHP 8.5
+deprecations. The PHP 8 port was validated with differential tests (original code on PHP 7.4 vs
 patched code on PHP 8.4, same database), so behavior should not change.
 
 When touching legacy code, do not reintroduce:

@@ -156,8 +156,8 @@ Do this before adding new interactive endpoints.
 
 ## Phase 2: authors and duplicates (L)
 
-Decisions needed first (see "Open decisions"): merge vs alias policy, and
-the canonical form of double surnames.
+Decided: duplicates are merged, and old ids keep working through a
+redirect. The surviving record uses the spelling the person prefers.
 
 - [ ] `helpers/author_match_helper.php`: a normalized key and a score.
   - Fold accents and case, treat hyphen and space alike, and ignore
@@ -176,15 +176,17 @@ the canonical form of double surnames.
 - [ ] Admin page "Possible duplicate authors":
   - Groups ranked by score. As evidence, show publication counts, year
     ranges, shared coauthors and topics.
-  - Actions: merge into one author, make an alias, or "not the same person"
-    (stored, so the pair is not proposed again).
+  - Actions: merge (choosing which record and spelling survive, defaulting
+    to the most complete name), or "not the same person" (stored, so the
+    pair is not proposed again).
 - [ ] Merges keep old ids working: an `author_redirect(old_id, new_id)` table
   that `author_db->getByID()` and the export controller resolve, so embedded
   `byauthor/<id>` URLs never break. A merge also recomputes `cleanauthor`
   and handles editor links.
-- [ ] Aliases count: `getForAuthor()` and `getForAuthorAsOrderedMap()`
-  include the publications of synonyms. Embedded lists of authors with
-  aliases will grow, so review them before deploying.
+- [ ] Existing synonyms (aliases) are listed on the duplicates page so they
+  can be merged too. Low priority: make `getForAuthor()` and
+  `getForAuthorAsOrderedMap()` include synonym publications, for the rare
+  real name change.
 - [ ] Prevention when entering data:
   - The author picker ranks matches by score as you type: accent-insensitive,
     on any surname or initials.
@@ -215,7 +217,11 @@ the canonical form of double surnames.
 - [ ] Thumbnails:
   - Upload an image (stored with the attachments and resized with GD) as an
     alternative to `img_url`, with a preview in the form.
-  - Optional: generate one from the first page of the attached PDF.
+  - When the user gave no image, generate one from the first page of the
+    publication's PDF with `pdftoppm` (installed on the server), resized
+    with GD. Many PDFs are remote links, so download them with a size limit
+    and a timeout. A user image or `img_url` always wins.
+  - A maintenance action fills in missing thumbnails for existing entries.
 - [ ] Form layout:
   - One page with sections: basics, authors, venue, links and files,
     ranking, topics and keywords.
@@ -248,6 +254,10 @@ the canonical form of double surnames.
 - [ ] Replace Prototype/script.aculo.us widgets one at a time (pickers, topic
   tree, AJAX links), and remove both libraries once nothing uses them. Notes:
   a textarea with Markdown preview instead of TinyMCE 3.
+- [ ] Vendor the widget libraries as plain files with pinned versions and
+  their licenses under `webcontent/vendor/`: Tom Select (search-as-you-type
+  pickers) and SortableJS (author order). Both are MIT-licensed and have no
+  dependencies.
 - [ ] Accessibility: labels on every input, visible focus,
   keyboard-operable pickers, enough contrast.
 - [ ] Move the login form out of the sidebar into a header button.
@@ -274,29 +284,28 @@ URLs and CSS class names stay as they are.
 - [ ] Move the database and connection to `utf8mb4`.
 - [ ] Remove `nbproject/`, unused CodeIgniter libraries (XML-RPC, Encrypt)
   and the duplicated index templates.
-- [ ] Raise the documented minimum PHP version, and update README.
+- [x] DONE: the documented minimum is PHP 8.4 (README). New code may use
+  PHP 8.4 features.
 - [ ] Backups: a documented database dump plus a copy of the attachments,
   with the restore tested in the dev stack.
 - [ ] A deployment checklist in AGENTS.md: pull, run the schema upgrade,
   smoke-test a few export URLs.
 
-## Open decisions
+## Decisions (2026-12-19)
 
-1. **Merge or alias?** Proposed: merge when the variant is only a format
-   difference (with id redirects), and use aliases only for real name
-   changes.
-2. **Canonical double surnames:** keep each person's own preferred form
-   (with or without a hyphen) as the primary record, and treat the rest as
-   variants?
-3. **External metadata APIs:** is it OK to call Crossref, arXiv and DataCite
-   from the server? Only DOIs or ids are sent.
-4. **Front-end libraries:** plain JavaScript only, or vendor one small widget
-   library for the multi-select pickers?
-5. **Minimum PHP version** after the upgrade (8.2 or 8.4).
-6. **Thumbnails from PDFs:** needs Imagick and Ghostscript on the server.
-7. **Which embedded URLs are in use:** someone with access to the web server
-   logs should list the `export/` and `mapir_pub_export.php` URLs actually
-   requested, so the golden tests cover them.
+1. **Duplicate authors are merged**, with redirects from the old ids.
+2. **Double surnames:** each person's own preferred form is the surviving
+   record.
+3. **External metadata APIs** (Crossref, arXiv, DataCite) may be called from
+   the server.
+4. **Front-end libraries:** vendored libraries are fine where they give
+   better results (see Phase 4).
+5. **Minimum PHP version:** 8.4.
+6. **Thumbnails** are generated from the PDF when the user gave none.
+7. **Embedded URLs in use:** pending a summary of the web server logs
+   (export URLs and referring sites, no IP addresses). Only 14 days of logs
+   are kept, so the golden tests should also cover every share link the app
+   generates.
 
 ## Order
 
