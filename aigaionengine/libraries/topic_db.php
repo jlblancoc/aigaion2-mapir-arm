@@ -608,7 +608,7 @@ class Topic_db {
   function getAuthorsForTopic($topic_id) {
 	# get authors for this topic
 	$CI = &get_instance();
-    $query = "SELECT DISTINCT ".AIGAION_DB_PREFIX."author.author_id
+    $query = "SELECT DISTINCT ".AIGAION_DB_PREFIX."author.author_id, ".AIGAION_DB_PREFIX."author.cleanname
 			FROM ".AIGAION_DB_PREFIX."publicationauthorlink, ".AIGAION_DB_PREFIX."topicpublicationlink, ".AIGAION_DB_PREFIX."author
 			WHERE ".AIGAION_DB_PREFIX."topicpublicationlink.topic_id = ".$CI->db->escape($topic_id)."
 				AND ".AIGAION_DB_PREFIX."topicpublicationlink.pub_id = ".AIGAION_DB_PREFIX."publicationauthorlink.pub_id
