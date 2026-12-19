@@ -158,8 +158,12 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   - `AIGAION_MYSQL_VERSION=8.4` runs the stack on MySQL 8.4 instead of 8.0.
   - `tests/golden.sh` compares the export views and a few pages with
     `tests/golden/expected/`. After an intended change of output, run
-    `tests/golden.sh --update` and review the diff of the stored pages. CI
-    runs it on MySQL 8.0 and 8.4.
+    `tests/golden.sh --update` and review the diff of the stored pages.
+  - `python3 tests/functional.py` submits the edit, import, merge and other
+    forms as a browser would and checks the database. It changes the data:
+    run it after the golden tests and recreate the stack afterwards
+    (`up -d --wait --force-recreate`).
+  - CI runs both on MySQL 8.0 and 8.4.
 - About 300 PHP/JS files use CRLF line endings. Keep each file's endings when
   editing: tools that rewrite whole files can silently convert them, which
   turns a one-line change into a whole-file diff.

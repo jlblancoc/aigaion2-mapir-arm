@@ -28,7 +28,8 @@ INSERT INTO topicpublicationlink (topic_id, pub_id)
    WHERE bibtex_id IN ('ruiz2024mapping', 'herrera2023slam', 'navarro2012calibration', 'vandenberg2019book', 'herrera2014report');
 INSERT INTO topicpublicationlink (topic_id, pub_id)
   SELECT 3, pub_id FROM publication
-   WHERE bibtex_id IN ('ruiz2024second', 'gonzalez2023planning', 'kowalski2015review', 'ruiz2016thesis', 'gonzalez2017msc');
+   WHERE bibtex_id IN ('ruiz2024second', 'gonzalez2023planning', 'kowalski2015review', 'ruiz2016thesis', 'gonzalez2017msc',
+                       'herrera2019collection');
 INSERT INTO topicpublicationlink (topic_id, pub_id)
   SELECT 4, pub_id FROM publication
    WHERE bibtex_id IN ('ortega2021estimation', 'nunez2018control', 'ortega2020chapter', 'ortega2022patent');
@@ -40,3 +41,8 @@ INSERT INTO attachments (pub_id, location, note, ismain, user_id, mime, name, is
          CONCAT(bibtex_id, '.pdf'), 'TRUE', 'public', 'intern', 0, 'public', 'intern'
     FROM publication
    WHERE bibtex_id IN ('ruiz2024mapping', 'nunez2018control', 'herrera2023slam', 'ruiz2016thesis');
+
+-- A publication custom field, set on one publication
+INSERT INTO customfieldsinfo (type_id, type, `order`, name) VALUES (1, 'publication', 0, 'Project');
+INSERT INTO customfields (type_id, object_id, value)
+  SELECT 1, pub_id, 'EX-2024-001' FROM publication WHERE bibtex_id = 'ruiz2024mapping';

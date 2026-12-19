@@ -22,3 +22,6 @@ script-byauthor         mapir_pub_export.php?mode=byauthor&idparm=1&css=aigaion_
 script-byid-iframe      mapir_pub_export.php?mode=byid&idparm=1&css=aigaion_pubs_for_joomlawrapper_images.css&formattype=mapir_formatted_image_list&iframe=600
 author-page             index.php/authors/show/1
 topic-page              index.php/topics/single/2
+topic-page-editors      index.php/topics/single/3
+publication-page        index.php/publications/show/1
+publication-editors     index.php/publications/show/16

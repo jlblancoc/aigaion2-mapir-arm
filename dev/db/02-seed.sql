@@ -30,6 +30,7 @@ INSERT  IGNORE INTO `author` VALUES (13,'Ruiz','','A. M.','','','','FALSE','Ruiz
 INSERT  IGNORE INTO `author` VALUES (14,'González','','Lucía','','','','FALSE','Gonzalez, Lucia','',0);
 INSERT  IGNORE INTO `author` VALUES (15,'González','','L.','','','','FALSE','Gonzalez, L.','',0);
 INSERT  IGNORE INTO `author` VALUES (16,'A.J.','','Navarro','','','','FALSE','A.J., Navarro','',0);
+INSERT  IGNORE INTO `author` VALUES (17,'Smith','','John','','','','FALSE','Smith, Jr., John','Jr.',0);
 /*!40000 ALTER TABLE `author` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -50,6 +51,7 @@ INSERT  IGNORE INTO `publication` VALUES (12,1,'2017','2017','Path Planning on U
 INSERT  IGNORE INTO `publication` VALUES (13,1,'2014','2014','Benchmark Datasets for Field Robots','herrera2014report','','Techreport',0,0,'','','','','','','','','','','TR-2014-03','Example Research Center','','','','','','','','','','','','','','','FALSE','','Benchmark Datasets for Field Robots','Herrera, Javier Kowalski, Jan','public','intern',0,'public','intern','','','');
 INSERT  IGNORE INTO `publication` VALUES (14,1,'2022','2022','Device for Cleaning Solar Collectors','ortega2022patent','','Misc',0,0,'','','','','','','','','','','','','','','','Patent ES1234567','','','','','','','','','','','FALSE','','Device for Cleaning Solar Collectors','Ortega Vidal, Tomas Nunez del Campo, Pilar','public','intern',0,'public','intern','','','');
 INSERT  IGNORE INTO `publication` VALUES (15,1,'2010','2010','Field Robot Software Manual','kowalski2010manual','','Manual',0,0,'','','','','','','','','','','','','','','','','','Example Robotics Lab','','','','','','','','','FALSE','','Field Robot Software Manual','Kowalski, Jan','public','intern',0,'public','intern','','','');
+INSERT  IGNORE INTO `publication` VALUES (16,1,'2019','2019','Sensor Fusion for Field Robots','herrera2019collection','','Incollection',0,0,'','','Example Press','','','','','','','Advances in Field Robotics','','','','','','','','','','','','','','','','','FALSE','','Sensor Fusion for Field Robots','Herrera, Javier Smith, Jr., John Nunez-del Campo, P. Kowalski, Jan','public','intern',0,'public','intern','45--60','','');
 /*!40000 ALTER TABLE `publication` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -85,6 +87,10 @@ INSERT  IGNORE INTO `publicationauthorlink` VALUES (13,11,2,'N');
 INSERT  IGNORE INTO `publicationauthorlink` VALUES (14,2,1,'N');
 INSERT  IGNORE INTO `publicationauthorlink` VALUES (14,8,2,'N');
 INSERT  IGNORE INTO `publicationauthorlink` VALUES (15,11,1,'N');
+INSERT  IGNORE INTO `publicationauthorlink` VALUES (16,3,1,'N');
+INSERT  IGNORE INTO `publicationauthorlink` VALUES (16,9,1,'Y');
+INSERT  IGNORE INTO `publicationauthorlink` VALUES (16,11,2,'Y');
+INSERT  IGNORE INTO `publicationauthorlink` VALUES (16,17,2,'N');
 /*!40000 ALTER TABLE `publicationauthorlink` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -132,6 +138,7 @@ INSERT  IGNORE INTO `topicpublicationlink` VALUES (1,12);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (1,13);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (1,14);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (1,15);
+INSERT  IGNORE INTO `topicpublicationlink` VALUES (1,16);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (2,1);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (2,6);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (2,8);
@@ -142,6 +149,7 @@ INSERT  IGNORE INTO `topicpublicationlink` VALUES (3,5);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (3,7);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (3,11);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (3,12);
+INSERT  IGNORE INTO `topicpublicationlink` VALUES (3,16);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (4,3);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (4,4);
 INSERT  IGNORE INTO `topicpublicationlink` VALUES (4,10);
@@ -156,6 +164,18 @@ INSERT  IGNORE INTO `attachments` VALUES (4,'https://example.org/papers/nunez201
 INSERT  IGNORE INTO `attachments` VALUES (6,'https://example.org/papers/herrera2023slam.pdf','','TRUE',1,'application/pdf','herrera2023slam.pdf','TRUE',3,'public','intern',0,'public','intern');
 INSERT  IGNORE INTO `attachments` VALUES (11,'https://example.org/papers/ruiz2016thesis.pdf','','TRUE',1,'application/pdf','ruiz2016thesis.pdf','TRUE',4,'public','intern',0,'public','intern');
 /*!40000 ALTER TABLE `attachments` ENABLE KEYS */;
+UNLOCK TABLES;
+
+LOCK TABLES `customfieldsinfo` WRITE;
+/*!40000 ALTER TABLE `customfieldsinfo` DISABLE KEYS */;
+INSERT  IGNORE INTO `customfieldsinfo` VALUES (1,'publication',0,'Project');
+/*!40000 ALTER TABLE `customfieldsinfo` ENABLE KEYS */;
+UNLOCK TABLES;
+
+LOCK TABLES `customfields` WRITE;
+/*!40000 ALTER TABLE `customfields` DISABLE KEYS */;
+INSERT  IGNORE INTO `customfields` VALUES (1,1,1,'EX-2024-001');
+/*!40000 ALTER TABLE `customfields` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 

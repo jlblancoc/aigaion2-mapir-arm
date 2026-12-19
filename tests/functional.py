@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+"""Functional tests: drive the application's forms in the local stack as its
+admin user, the way a browser would submit them, and check the database.
+
+They change the database: run them after tests/golden.sh, and recreate the
+stack afterwards (see AGENTS.md). Usage: python3 tests/functional.py
+"""
+import html.parser
+import http.cookiejar
+import os
+import re
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+
+ROOT = 'http://localhost:%s/aigaion2/index.php/' % os.environ.get('AIGAION_DEV_PORT', '8088')
+COMPOSE = ['docker', 'compose', '-f', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dev', 'compose.yaml')]
+failures = []
+
+
+def check(condition, what):
+    print('  ok  ' if condition else '  FAIL', what)
+    if not condition:
+        failures.append(what)
+
+
+def sql(query):
+    """Rows of a query on the test database, each a list of strings."""
+    out = subprocess.run(COMPOSE + ['exec', '-T', 'db', 'mysql', '-uaigaion', '-paigaion', '-N', '-B', 'aigaion',
+                                    '-e', query], check=True, capture_output=True, text=True).stdout
+    return [line.split('\t') for line in out.splitlines()]
+
+
+def value(query):
+    rows = sql(query)
+    return rows[0][0] if rows else None
+
+
+class Client:
+    def __init__(self, login=None, password=None):
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        self.request('login')
+        if login:
+            self.request('login/dologin', [('loginName', login), ('loginPass', password)])
+
+    def request(self, path, fields=None):
+        data = urllib.parse.urlencode([tuple(f) for f in fields]).encode() if fields is not None else None
+        with self.opener.open(ROOT + path, data) as response:
+            body = response.read().decode('utf-8', 'replace')
+        if 'A PHP Error was encountered' in body:
+            check(False, 'no PHP error in ' + path)
+        return body
+
+
+class Form(html.parser.HTMLParser):
+    """The fields that a browser would submit for the form of a page whose action ends with `action`.
+    `options` keeps the option values of each select, `fields` is a list of [name, value]."""
+
+    def __init__(self, page, action):
+        super().__init__()
+        self.action = action
+        self.inside = False
+        self.found = False
+        self.fields = []
+        self.options = {}
+        self.select = None
+        self.textarea = None
+        self.feed(page)
+        if not self.found:
+            raise AssertionError('no form for ' + action)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == 'form':
+            self.inside = (a.get('action') or '').endswith(self.action)
+            self.found = self.found or self.inside
+        if not self.inside:
+            return
+        if tag == 'input':
+            kind = (a.get('type') or 'text').lower()
+            if not a.get('name') or kind in ('submit', 'button', 'image', 'file', 'reset'):
+                return
+            if kind in ('checkbox', 'radio') and 'checked' not in a:
+                return
+            self.fields.append([a['name'], a.get('value') or ''])
+        elif tag == 'select':
+            self.select = {'name': a.get('name'), 'list': 'multiple' in a or int(a.get('size') or 1) > 1,
+                           'selected': [], 'first': None}
+            self.options[a.get('name')] = []
+        elif tag == 'option' and self.select:
+            self.options[self.select['name']].append(a.get('value'))
+            if self.select['first'] is None:
+                self.select['first'] = a.get('value')
+            if 'selected' in a:
+                self.select['selected'].append(a.get('value'))
+        elif tag == 'textarea':
+            self.textarea = [a.get('name'), '']
+
+    def handle_data(self, data):
+        if self.textarea:
+            self.textarea[1] += data
+
+    def handle_endtag(self, tag):
+        if tag == 'form':
+            self.inside = False
+        elif tag == 'select' and self.select:
+            chosen = self.select['selected']
+            if not chosen and not self.select['list'] and self.select['first'] is not None:
+                chosen = [self.select['first']]
+            self.fields += [[self.select['name'], v] for v in chosen]
+            self.select = None
+        elif tag == 'textarea' and self.textarea:
+            self.fields.append(self.textarea)
+            self.textarea = None
+
+    def set(self, name, new_value):
+        for field in self.fields:
+            if field[0] == name:
+                field[1] = new_value
+                return
+        self.fields.append([name, new_value])
+
+    def get(self, name):
+        return next((v for n, v in self.fields if n == name), None)
+
+
+def publication_form(client, pub_id=''):
+    """The edit form of a publication (a new one without pub_id), with what its JavaScript adds on submit."""
+    form = Form(client.request('publications/edit/%s' % pub_id if pub_id else 'publications/add'), 'publications/commit')
+    form.set('pubform_authors', ','.join(form.options.get('selectedauthors', [])))
+    form.set('pubform_editors', ','.join(form.options.get('selectededitors', [])))
+    form.set('userfields', ','.join('%s=%s' % (n[len('userfields_'):], urllib.parse.quote(v.strip(), safe="-_.!~*'()"))
+                                    for n, v in form.fields if n.startswith('userfields_')))
+    return form
+
+
+def test_edit_publication(admin):
+    print('Editing a publication')
+    row = 'SELECT * FROM publication WHERE pub_id = 1'
+    links = "SELECT author_id, `rank`, is_editor FROM publicationauthorlink WHERE pub_id = 1 ORDER BY is_editor = 'Y', `rank`"
+    custom = 'SELECT value FROM customfields WHERE type_id = 1 AND object_id = 1'
+    before = (sql(row), sql(links), sql(custom))
+    admin.request('publications/commit', publication_form(admin, 1).fields)
+    check((sql(row), sql(links), sql(custom)) == before, 'saving the form unchanged keeps every column, author and custom field')
+
+    form = publication_form(admin, 1)
+    form.set('status', 'submitted')
+    form.set('CUSTOM_FIELD_1', 'EX-2024-002')
+    admin.request('publications/commit', form.fields)
+    check(value('SELECT status FROM publication WHERE pub_id = 1') == 'submitted', 'the status is saved')
+    check(sql(custom) == [['EX-2024-002']], 'a custom field is updated')
+
+    form = publication_form(admin, 1)
+    check(form.get('status') == 'submitted', 'the form shows the saved status')
+    form.set('status', '')
+    form.set('CUSTOM_FIELD_1', '')
+    admin.request('publications/commit', form.fields)
+    check(sql(custom) == [], 'an emptied custom field is removed')
+
+
+def test_add_publication(admin):
+    print('Adding a publication with the author picker')
+    existing = admin.request('authors/quickcreate', [('authorname', 'Ruiz Moreno, Ana María')]).strip()
+    check(existing == '1', 'quickcreate returns the existing author for a known name')
+    new = admin.request('authors/quickcreate', [('authorname', 'Doe, Jane')]).strip()
+    check(new.isdigit() and admin.request('authors/quickcreate', [('authorname', 'Doe, Jane')]).strip() == new,
+          'quickcreate creates a new name once and then returns it')
+
+    for bibtex_id, project in (('functest2025a', 'EX-2025-001'), ('functest2025b', '')):
+        form = publication_form(admin)
+        for name, v in (('title', 'Functional Test ' + bibtex_id), ('bibtex_id', bibtex_id), ('year', '2025'),
+                        ('journal', 'Test Journal'), ('CUSTOM_FIELD_1', project), ('status', 'accepted'),
+                        ('pubform_authors', '%s,%s' % (new, existing))):
+            form.set(name, v)
+        admin.request('publications/commit', form.fields)
+    pub_id = value("SELECT pub_id FROM publication WHERE bibtex_id = 'functest2025a'")
+    check(pub_id is not None, 'the publication is added')
+    check(sql('SELECT author_id FROM publicationauthorlink WHERE pub_id = %s ORDER BY `rank`' % pub_id) == [[new], ['1']],
+          'its authors are linked in the chosen order')
+    check(value('SELECT cleanauthor FROM publication WHERE pub_id = %s' % pub_id) == 'Doe, Jane Ruiz Moreno, Ana Maria',
+          'its cleanauthor lists them')
+    check(value('SELECT status FROM publication WHERE pub_id = %s' % pub_id) == 'accepted', 'its status is saved')
+    check(value('SELECT value FROM customfields WHERE type_id = 1 AND object_id = %s' % pub_id) == 'EX-2025-001',
+          'its custom field is saved')
+    other = value("SELECT pub_id FROM publication WHERE bibtex_id = 'functest2025b'")
+    check(value('SELECT COUNT(*) FROM customfields WHERE object_id = %s' % other) == '0', 'an empty custom field is not stored')
+
+
+def test_import_with_review(admin):
+    print('Importing with the review step')
+    bibtex = ("@article{functest2025import, author = {Brown, Jr., Robert and Ruiz Moreno, Ana Mar{\\'\\i}a},"
+              " title = {Imported Functional Test}, journal = {Test Journal}, year = {2025},"
+              " keywords = {zzfunctionalkeyword}}")
+    page = admin.request('import/submit', [('formname', 'import'), ('submit_type', 'submit'), ('format', 'BibTeX'),
+                                           ('import_data', bibtex)])
+    form = Form(page, 'import/commit')
+    check(value("SELECT COUNT(*) FROM keywords WHERE keyword = 'zzfunctionalkeyword'") == '0',
+          'the review stores no keyword before the import is confirmed')
+    admin.request('import/commit', form.fields)
+    pub_id = value("SELECT pub_id FROM publication WHERE bibtex_id = 'functest2025import'")
+    check(pub_id is not None, 'the reviewed publication is imported')
+    check(sql("SELECT firstname, surname, jr FROM author WHERE surname = 'Brown'") == [['Robert', 'Brown', 'Jr.']],
+          'a new author keeps the jr part of the name')
+    check(sql('SELECT author_id FROM publicationauthorlink WHERE pub_id = %s AND author_id = 1' % pub_id) == [['1']],
+          'a known author is reused')
+    check(value('SELECT COUNT(*) FROM publicationkeywordlink l, keywords k WHERE l.pub_id = %s AND k.keyword_id = l.keyword_id'
+                " AND k.keyword = 'zzfunctionalkeyword'" % pub_id) == '1', 'the keyword is stored and linked on import')
+
+
+def test_rename_keyword(admin):
+    print('Renaming a keyword')
+    keyword_id = value("SELECT keyword_id FROM keywords WHERE keyword = 'zzfunctionalkeyword'")
+    count = value('SELECT COUNT(*) FROM keywords')
+    form = Form(admin.request('keywords/edit/%s' % keyword_id), 'keywords/commit')
+    form.set('keyword', 'zzrenamedkeyword')
+    admin.request('keywords/commit', form.fields)
+    check(sql("SELECT keyword_id FROM keywords WHERE keyword LIKE 'zz%keyword'") == [[keyword_id]]
+          and value('SELECT COUNT(*) FROM keywords') == count, 'the keyword is renamed without adding a copy')
+
+
+def test_merge_authors(admin):
+    print('Merging authors')
+    # Author 9 ("Nunez-del Campo, P.") also edits publication 3, where author 8 ("Nunez del Campo, Pilar") is an author
+    sql("INSERT INTO publicationauthorlink (pub_id, author_id, `rank`, is_editor) VALUES (3, 9, 1, 'Y')")
+    form = Form(admin.request('authors/merge/8/9'), 'authors/mergecommit')
+    admin.request('authors/mergecommit', form.fields)
+    check(value('SELECT COUNT(*) FROM author WHERE author_id = 9') == '0', 'the merged author is removed')
+    roles = ('SELECT author_id, is_editor FROM publicationauthorlink WHERE pub_id = %d AND author_id IN (8, 9)'
+             " ORDER BY is_editor = 'Y', author_id")
+    check(sql(roles % 3) == [['8', 'N'], ['8', 'Y']], 'an author who also edits keeps both roles')
+    check(sql(roles % 4) == [['8', 'N']], 'an author link moves to the kept author')
+    check(sql(roles % 16) == [['8', 'Y']], 'an editor link moves to the kept author')
+    check(value("SELECT COUNT(*) FROM publication WHERE cleanauthor LIKE '%Nunez-del Campo, P.%'") == '0'
+          and value('SELECT cleanauthor FROM publication WHERE pub_id = 4') == 'Nunez del Campo, Pilar Ortega-Vidal, Tomas',
+          'cleanauthor names the kept author')
+
+
+def test_pagination():
+    print('Paging a publication list')
+    sql("UPDATE users SET liststyle = 5 WHERE login = 'admin'")
+    try:
+        admin = Client('admin', 'admin')  # preferences are read at login
+        expected = {r[0] for r in sql('SELECT pub_id FROM topicpublicationlink WHERE topic_id = 1')}
+        pages = []
+        for page in range(0, (len(expected) + 4) // 5):
+            body = admin.request('publications/showlist/year/%d' % page)  # the list of all publications
+            pages.append(set(re.findall(r'publications/show/(\d+)', body)))
+        check(all(len(p) <= 5 for p in pages), 'each page shows at most 5 publications')
+        check(sum(len(p) for p in pages) == len(expected) and set().union(*pages) == expected,
+              'the pages show every publication of the topic once')
+    finally:
+        sql("UPDATE users SET liststyle = 50 WHERE login = 'admin'")
+
+
+def main():
+    admin = Client('admin', 'admin')
+    test_edit_publication(admin)
+    test_add_publication(admin)
+    test_import_with_review(admin)
+    test_rename_keyword(admin)
+    test_merge_authors(admin)
+    test_pagination()
+    print('functional: %d failures' % len(failures))
+    return 1 if failures else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

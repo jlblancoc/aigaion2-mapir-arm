@@ -30,6 +30,6 @@ $compose exec -T db mysql -uaigaion -paigaion aigaion < seed/after-import.sql 2>
     $compose exec -T db mysqldump -uroot -proot --no-create-info --insert-ignore --skip-comments \
         --skip-extended-insert --no-tablespaces --skip-dump-date aigaion \
         author publication publicationauthorlink keywords publicationkeywordlink \
-        topics topictopiclink topicpublicationlink attachments 2>/dev/null
+        topics topictopiclink topicpublicationlink attachments customfieldsinfo customfields 2>/dev/null
 } > db/02-seed.sql
 echo "make-seed: $(grep -c '^INSERT' db/02-seed.sql) rows written to dev/db/02-seed.sql"
