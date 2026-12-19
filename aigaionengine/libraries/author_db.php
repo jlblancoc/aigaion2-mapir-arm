@@ -700,7 +700,8 @@ TODO:
   function guessNameParts($text) {
     $CI = &get_instance();
     $CI->load->helper('author_match');
-    $words = preg_split('/\s+/u', trim((string) $text), -1, PREG_SPLIT_NO_EMPTY);
+    $text = trim(preg_replace('/\s+/u', ' ', (string) $text));
+    $words = ($text == '') ? array() : $CI->parsecreators->explodeString(' ', $text);  // keeps {braced words} whole
     if (strpos($text, ',') === false && count($words) > 1) {
       $firstCount = array();
       $lastCount = array();
@@ -716,7 +717,48 @@ TODO:
       $text = implode(' ', array_slice($words, $k)).', '.implode(' ', array_slice($words, 0, $k));
     }
     $parsed = $CI->parsecreators->parse($text);
-    return count($parsed) > 0 ? $parsed[0] : null;
+    return (is_array($parsed) && count($parsed) > 0) ? $parsed[0] : null;
+  }
+
+  /** The known author for name parts parsed from BibTeX (parsecreators->parse()), or else a new one, not
+      stored yet. A name written "First Last" is tried at every split point against the known authors,
+      and without a match it is split as guessNameParts() does. */
+  function getOrSetByParsedName($parts) {
+    $CI = &get_instance();
+    $exact = $this->getByExactName($parts['firstname'], $parts['von'], $parts['surname'], $parts['jr']);
+    if ($exact != null) {
+      return $exact;
+    }
+    if (empty($parts['comma']) && $parts['jr'] == '') {
+      $text = trim($parts['firstname'].' '.$parts['von'].' '.$parts['surname']);
+      $words = $CI->parsecreators->explodeString(' ', $text);
+      for ($k = 1; $k < count($words); $k++) {
+        $split = $CI->parsecreators->parse(implode(' ', array_slice($words, $k)).', '.implode(' ', array_slice($words, 0, $k)));
+        if (is_array($split) && count($split) == 1) {
+          $exact = $this->getByExactName($split[0]['firstname'], $split[0]['von'], $split[0]['surname'], $split[0]['jr']);
+          if ($exact != null) {
+            return $exact;
+          }
+        }
+      }
+      $guess = $this->guessNameParts($text);
+      if ($guess != null) {
+        $parts = $guess;
+      }
+    }
+    return $this->setByName($parts['firstname'], $parts['von'], $parts['surname'], $parts['jr']);
+  }
+
+  /** Why author_match_score() gave this score, to show next to a possible duplicate. */
+  function matchReason($score) {
+    $reasons = array(
+      100 => __('same name'),
+      90  => __('same words, split differently into first name and surname'),
+      80  => __('same surnames and compatible first names'),
+      60  => __('one surname against two'),
+      50  => __('name stored backwards, or without first name'),
+    );
+    return isset($reasons[$score]) ? $reasons[$score] : '';
   }
 
   /** "N pubs, first-last year" for each of these authors, by author_id. */

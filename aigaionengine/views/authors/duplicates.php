@@ -2,13 +2,6 @@
 <?php
 /* Possible duplicate authors (authors/duplicates). Parameters: $groups from author_db->getPossibleDuplicates(),
    $synonyms (rows with author_id and synonym_of). */
-$reasons = array(
-  100 => __('same name'),
-  90  => __('same words, split differently into first name and surname'),
-  80  => __('same surnames and compatible first names'),
-  60  => __('one surname against two'),
-  50  => __('name stored backwards, or without first name'),
-);
 $link = function ($author) {
   return anchor('authors/show/'.$author->author_id, e($author->getName('vlf')), array('title' => __('Click to show details')));
 };
@@ -40,7 +33,7 @@ $years = function ($range) {
           $a = $group['authors'][$pair['a']]['author'];
           $b = $group['authors'][$pair['b']]['author']; ?>
     <div class='duplicate-pair' style='margin-top: 4px;'>
-      <?php echo '<b>'.e($a->getName('vlf')).'</b> / <b>'.e($b->getName('vlf')).'</b>: '.$reasons[$pair['score']]; ?>.
+      <?php echo '<b>'.e($a->getName('vlf')).'</b> / <b>'.e($b->getName('vlf')).'</b>: '.$this->author_db->matchReason($pair['score']); ?>.
 <?php     if ($pair['shared_coauthors']): ?>
       <?php echo ((count($pair['shared_coauthors']) == 1) ? __('1 coauthor in common') : sprintf(__('%d coauthors in common'), count($pair['shared_coauthors']))).' ('.e(implode('; ', array_slice($pair['shared_coauthors'], 0, 3))).(count($pair['shared_coauthors']) > 3 ? '...' : '').').'; ?>
 <?php     endif; ?>

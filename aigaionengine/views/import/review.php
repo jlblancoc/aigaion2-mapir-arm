@@ -55,199 +55,23 @@ for ($i = 0; $i < $importCount; $i++)
     </tr>
     <?php
 
-    echo form_hidden('authorcount_'.$i,count($publications[$i]->authors));
-    
-    /** 
-    the review form contains the following data,
-    for a to-be-reviewed author j [0..nrAuthors] 
-    for publication i [0..import_count]:
-      author_i_j_input: the original bibtex parsed version of the input text for this author as hidden field
-      author_i_j_alternative: a value normally determined by a radio button selection. 
-           A value of -1 means: create new author from input text. (if no alternatives at all, -1 is used)
-           If this radio button has another value it determines the existing author that should be used.
-    */
-    if ($reviews[$i]['authors'] != null) //each item consists of an array A with A[0] a review message, and A[1] an array of the similar author ID
+    // Authors and editors: one known by exactly that name is used; the others are reviewed, with the known
+    // authors that are likely the same person and the parts of the new name
+    foreach (array('author', 'editor') as $kind)
     {
-
-      ?>
-      <tr>
-        <td></td><td valign='top'><br/><b><?php echo __('Choose alternative authors:'); ?></b></td>
-      </tr>
-      <tr>
-        <td></td><td>
-          <?php
-          $j = 0;
-          foreach ($publications[$i]->authors as $author)
-          {
-            echo form_hidden('author_'.$i.'_'.$j.'_inputfirst',$author->firstname);
-            echo form_hidden('author_'.$i.'_'.$j.'_inputvon',$author->von);
-            echo form_hidden('author_'.$i.'_'.$j.'_inputlast',$author->surname);
-            echo form_hidden('author_'.$i.'_'.$j.'_inputjr',$author->jr);
-            $similar_authors = $reviews[$i]['authors'][1][$j];
-            if (count($similar_authors)!=0 ) {
-                echo '<br/>'.sprintf(__('Options for import-author "%s":'), $author->getName('lvf')).'<br/>';
-                $exactMatch = false;
-                $alternatives = '';
-                $radiocheck = false;
-                foreach ($similar_authors as $sa_id) {
-                  $sa = $this->author_db->getByID($sa_id);
-                  $feedback = '['.__('from database').']';
-                  if ($sa->getName('lvf') == $author->getName('lvf')) { //exact match!
-                    $exactMatch = True;
-                    $feedback = '['.__('keep').']';
-                    $radiocheck = true;
-                  }
-                  $alternatives .= form_radio(array('name'        => 'author_'.$i.'_'.$j.'_alternative',
-                                        'id'          => 'author_'.$i.'_'.$j.'_alternative',
-                                        'title'       => __('select to use similar author found in database'),
-                                        'value'       => $sa_id,
-                                        'checked'     => $radiocheck
-                                       )).$sa->getName('lvf').' '.$feedback.'<br/>';
-                }
-                if (!$exactMatch)
-                  echo form_radio(array('name'        => 'author_'.$i.'_'.$j.'_alternative',
-                                        'id'          => 'author_'.$i.'_'.$j.'_alternative',
-                                        'title'       => __('select to use author as found in BibTeX'),
-                                        'value'       => '-1',
-                                        'checked'     => TRUE
-                                       )).$author->getName('lvf').' [add new]<br/>';
-                echo $alternatives;
-            } else {
-                //no similar authors. Either we have ONE exact match, OR we have NO macth at all
-                $exactMatchingAuthor = $this->author_db->getByExactName($author->firstname, $author->von, $author->surname, $author->jr);
-                if ($exactMatchingAuthor == null) {
-                    echo form_hidden('author_'.$i.'_'.$j.'_alternative',-1);
-                } else {
-                    echo form_hidden('author_'.$i.'_'.$j.'_alternative',$exactMatchingAuthor->author_id);
-                }
-            }
-            $j++;
-          }
-
-          ?>
-        </td>
-      </tr>
-      <?php
+      $persons = is_array($publications[$i]->{$kind.'s'}) ? array_values($publications[$i]->{$kind.'s'}) : array();
+      echo form_hidden($kind.'count_'.$i, count($persons));
+      $similar = ($reviews[$i][$kind.'s'] != null) ? $reviews[$i][$kind.'s'][1] : array();
+      if (!$persons) {
+        continue;
+      }
+      echo "<tr><td></td><td>\n";
+      foreach ($persons as $j => $person) {
+        echo $this->load->view('import/review_person', array('kind' => $kind, 'i' => $i, 'j' => $j, 'person' => $person,
+                                                             'similar' => isset($similar[$j]) ? $similar[$j] : array()), true);
+      }
+      echo "</td></tr>\n";
     }
-    else
-    {
-      //authors 
-      //no review message, i.e. either exact matches or new authors. proceed accordingly to build up hidden fields.
-          $j = 0;
-          foreach ($publications[$i]->authors as $author)
-          {
-            echo form_hidden('author_'.$i.'_'.$j.'_inputfirst',$author->firstname);
-            echo form_hidden('author_'.$i.'_'.$j.'_inputvon',$author->von);
-            echo form_hidden('author_'.$i.'_'.$j.'_inputlast',$author->surname);
-            echo form_hidden('author_'.$i.'_'.$j.'_inputjr',$author->jr);
-            //no similar authors. Either we have ONE exact match, OR we have NO macth at all
-            $exactMatchingAuthor = $this->author_db->getByExactName($author->firstname, $author->von, $author->surname, $author->jr);
-            if ($exactMatchingAuthor == null) {
-                echo form_hidden('author_'.$i.'_'.$j.'_alternative',-1);
-            } else {
-                echo form_hidden('author_'.$i.'_'.$j.'_alternative',$exactMatchingAuthor->author_id);
-            }
-            $j++;
-          }
-    }
-
-    echo form_hidden('editorcount_'.$i,count($publications[$i]->editors));
-    
-    /** 
-    the review form contains the following data,
-    for a to-be-reviewed editor j [0..nrEditors] 
-    for publication i [0..import_count]:
-      editor_i_j_input: the original bibtex parsed version of the input text for this editor as hidden field
-      editor_i_j_alternative: a value normally determined by a radio button selection. 
-           A value of -1 means: create new editor from input text. (if no alternatives at all, -1 is used)
-           If this radio button has another value it determines the existing editor that should be used.
-    */
-    if ($reviews[$i]['editors'] != null) //each item consists of an array A with A[0] a review message, and A[1] an array of the similar author ID
-    {
-
-      ?>
-      <tr>
-        <td></td><td valign='top'><br/><b><?php echo __('Choose alternative editors:')?></b></td>
-      </tr>
-      <tr>
-        <td></td><td>
-          <?php
-          $j = 0;
-          foreach ($publications[$i]->editors as $editor)
-          {
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputfirst',$editor->firstname);
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputvon',$editor->von);
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputlast',$editor->surname);
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputjr',$editor->jr);
-            $similar_editors = $reviews[$i]['editors'][1][$j];
-            if (count($similar_editors)!=0 ) {
-                echo '<br/>Options for import-editor '.$editor->getName('lvf').':<br/>';
-                $exactMatch = false;
-                $alternatives = '';
-                $radiocheck = false;
-                foreach ($similar_editors as $sa_id) {
-                  $sa = $this->author_db->getByID($sa_id);
-                  $feedback = '['.__('from database').']';
-                  if ($sa->getName('lvf') == $editor->getName('lvf')) { //exact match!
-                    $exactMatch = True;
-                    $feedback = '['.__('keep').']';
-                    $radiocheck = true;
-                  }
-                  $alternatives .= form_radio(array('name'        => 'editor_'.$i.'_'.$j.'_alternative',
-                                        'id'          => 'editor_'.$i.'_'.$j.'_alternative',
-                                        'title'       => __('select to use similar editor found in database'),
-                                        'value'       => $sa_id,
-                                        'checked'     => $radiocheck
-                                       )).$sa->getName('lvf').' '.$feedback.'<br/>';
-                }
-                if (!$exactMatch)
-                  echo form_radio(array('name'        => 'editor_'.$i.'_'.$j.'_alternative',
-                                        'id'          => 'editor_'.$i.'_'.$j.'_alternative',
-                                        'title'       => __('select to use editor as found in BibTeX'),
-                                        'value'       => '-1',
-                                        'checked'     => TRUE
-                                       )).$editor->getName('lvf').' [add new]<br/>';
-                echo $alternatives;
-            } else {
-                //no similar editors. Either we have ONE exact match, OR we have NO macth at all
-                $exactMatchingEditor = $this->author_db->getByExactName($editor->firstname, $editor->von, $editor->surname, $editor->jr);
-                if ($exactMatchingEditor == null) {
-                    echo form_hidden('editor_'.$i.'_'.$j.'_alternative',-1);
-                } else {
-                    echo form_hidden('editor_'.$i.'_'.$j.'_alternative',$exactMatchingEditor->author_id);
-                }
-            }
-            $j++;
-          }
-
-          ?>
-        </td>
-      </tr>
-      <?php
-    }
-    else
-    {
-      //editor 
-      //no review message, i.e. either exact matches or new editors. proceed accordingly to build up hidden fields.
-          $j = 0;
-          foreach ($publications[$i]->editors as $editor)
-          {
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputfirst',$editor->firstname);
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputvon',$editor->von);
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputlast',$editor->surname);
-            echo form_hidden('editor_'.$i.'_'.$j.'_inputjr',$editor->jr);
-            //no similar editors. Either we have ONE exact match, OR we have NO macth at all
-            $exactMatchingEditor = $this->author_db->getByExactName($editor->firstname, $editor->von, $editor->surname, $editor->jr);
-            if ($exactMatchingEditor == null) {
-                echo form_hidden('editor_'.$i.'_'.$j.'_alternative',-1);
-            } else {
-                echo form_hidden('editor_'.$i.'_'.$j.'_alternative',$exactMatchingEditor->author_id);
-            }
-            $j++;
-          }
-    }
-
-
 
     if ($reviews[$i]['keywords'] != null)
     {

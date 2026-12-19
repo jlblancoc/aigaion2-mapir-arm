@@ -228,7 +228,7 @@ async function main() {
       'a name typed as "First Last" is split before two surnames');
     await page.eval(`document.getElementById('newauthorcreate').click()`);
     await page.waitFor(`document.getElementById('authorinputselect').selectedIndex >= 0`, 'the created name');
-    check(sql("SELECT CONCAT(firstname, '|', surname) FROM author WHERE surname LIKE 'G%mez S%nchez'") === 'Laura|Gómez Sánchez',
+    check(sql("SELECT COUNT(*) FROM author WHERE firstname = 'Laura' AND surname = 'Gómez Sánchez'") === '1',
       'and stored with that split');
 
     const authors = sql('SELECT COUNT(*) FROM author');

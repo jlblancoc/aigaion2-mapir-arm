@@ -223,13 +223,15 @@ redirect. The surviving record uses the spelling the person prefers.
   (import review) and `getSimilarAuthors()` (author page), best match first.
   The "similar author test" preference no longer changes anything; remove
   it with the settings UI work.
-- [ ] Name splitting for "First Last" input:
+- [x] DONE: name splitting for "First Last" input:
   - [x] DONE (tested): `author_db->guessNameParts()` splits a typed name.
     Initials go to the first name, particles to the surname, and other
     words where they are more frequent among known authors; otherwise the
     first name is one word, as two surnames are common. Creating an author
     from the picker shows the split in editable fields.
-  - [ ] The same in the import review, for BibTeX names without a comma.
+  - [x] DONE (tested): imports try a BibTeX name without a comma at every
+    split point against the known authors, and otherwise split it the same
+    way. The review shows the parts of each new name in editable fields.
 - [x] DONE (tested): page "Possible duplicate authors" (`authors/duplicates`,
   menu "Duplicate Authors", for users with `publication_edit`).
   - Groups of authors linked by likely pairs, most likely first. Evidence:
@@ -252,7 +254,7 @@ redirect. The surviving record uses the spelling the person prefers.
   - [x] DONE: listed on the duplicates page with a merge link.
   - [ ] Low priority: make `getForAuthor()` and `getForAuthorAsOrderedMap()`
     include synonym publications, for the rare real name change.
-- [ ] Prevention when entering data:
+- [x] DONE: prevention when entering data:
   - [x] DONE (tested): the author picker ranks matches as you type,
     accent-insensitive, on any word of the name: surnames before first
     names, whole words before beginnings, and a full first name also finds
@@ -263,8 +265,11 @@ redirect. The surviving record uses the spelling the person prefers.
   - [x] DONE (tested): "Create as new name" lists the authors that are likely
     the same person, with their publications, and offers to use one; the
     create button reads "create anyway". An exact name is picked directly.
-- [ ] Import review preselects the best-scoring existing author, not "add
-  new", and shows the evidence.
+- [x] DONE (tested): the import review lists, for each author or editor not
+  known by exactly that name, the likely matches with their publications
+  and the reason. The best one is preselected when it shares the surnames,
+  its first names fit and no other is as good; otherwise "new author" stays
+  the default, as an initial alone does not tell people apart.
 - [ ] Optional: an ORCID field on authors, used as the strongest identity
   key when metadata comes from Crossref.
 

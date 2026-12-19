@@ -191,18 +191,7 @@ class Parser_Import
       //if exact match exists: take that one; otherwise create a new one
       foreach ($bibtex_authors as $author)
       {
-        //getByExactName will return data where bibtexchars are already stripped
-        $author_db      = $CI->author_db->getByExactName($author['firstname'], $author['von'], $author['surname'], $author['jr']);
-        if ($author_db  != null)
-        {
-          $authors[]    = $author_db;
-        }
-        else
-        {
-          //setByName will return data where bibtexchars are already stripped
-          $author_db    = $CI->author_db->setByName($author['firstname'], $author['von'], $author['surname'], $author['jr']);
-          $authors[]    = $author_db;
-        }
+        $authors[]      = $CI->author_db->getOrSetByParsedName($author);
       }
 
       $publication->authors = $authors;
@@ -215,16 +204,7 @@ class Parser_Import
       
       foreach ($bibtex_editors as $editor)
       {
-        $editor_db      = $CI->author_db->getByExactName($editor['firstname'], $editor['von'], $editor['surname'], $editor['jr']);
-        if ($editor_db  != null)
-        {
-          $editors[]    = $editor_db;
-        }
-        else
-        {
-          $editor_db    = $CI->author_db->setByName($editor['firstname'], $editor['von'], $editor['surname'], $editor['jr']);
-          $editors[]    = $editor_db;
-        }
+        $editors[]      = $CI->author_db->getOrSetByParsedName($editor);
       }
 
       $publication->editors = $editors;

@@ -29,7 +29,8 @@ def check(condition, what):
 
 def sql(query):
     """Rows of a query on the test database, each a list of strings."""
-    out = subprocess.run(COMPOSE + ['exec', '-T', 'db', 'mysql', '-uaigaion', '-paigaion', '-N', '-B', 'aigaion',
+    out = subprocess.run(COMPOSE + ['exec', '-T', 'db', 'mysql', '-uaigaion', '-paigaion', '-N', '-B',
+                                    '--default-character-set=utf8mb4', 'aigaion',
                                     '-e', query], check=True, capture_output=True, text=True).stdout
     return [line.split('\t') for line in out.splitlines()]
 
@@ -221,6 +222,34 @@ def test_import_with_review(admin):
           'a known author is reused')
     check(value('SELECT COUNT(*) FROM publicationkeywordlink l, keywords k WHERE l.pub_id = %s AND k.keyword_id = l.keyword_id'
                 " AND k.keyword = 'zzfunctionalkeyword'" % pub_id) == '1', 'the keyword is stored and linked on import')
+
+
+def test_import_review_names(admin):
+    print('Names in the import review')
+    bibtex = ("@article{functest2025names, title = {Names}, year = {2025}, author = {Pilar N{\\'u}{\\~n}ez del Campo"
+              " and Laura G{\\'o}mez S{\\'a}nchez and Ruiz-Moreno, Ana Mar{\\'\\i}a and Herrera, J. A.}}")
+    authors = value('SELECT COUNT(*) FROM author')
+    page = admin.request('import/submit', [('formname', 'import'), ('submit_type', 'submit'), ('format', 'BibTeX'),
+                                           ('import_data', bibtex)])
+    form = Form(page, 'import/commit')
+    check(form.get('author_0_0_alternative') == '8' and 'author_0_0_alternative' not in form.options,
+          'a known author written "First Last" is found at another split point')
+    check(form.get('author_0_1_alternative') == '-1'
+          and (form.get('author_0_1_inputfirst'), form.get('author_0_1_inputlast')) == ('Laura', 'Gómez Sánchez'),
+          'a new "First Last" name is split before two surnames, in editable fields')
+    check(form.get('author_0_2_alternative') == '1', 'the best known author is chosen when it is clearly the same person')
+    check(form.get('author_0_3_alternative') == '-1' and {'3', '5'} <= set(re.findall(r'name="author_0_3_alternative" value="(\d+)"', page))
+          and re.search(r'Herrera, Javier \[\d+ pubs?, \d{4}(-\d{4})?\] \(same surnames and compatible first names\)', page),
+          'otherwise the candidates are offered, with their publications, and a new author stays the default')
+    form.set('author_0_1_inputfirst', 'Laura M.')
+    form.set('author_0_3_alternative', '3')
+    admin.request('import/commit', form.fields)
+    pub_id = value("SELECT pub_id FROM publication WHERE bibtex_id = 'functest2025names'")
+    laura = value("SELECT author_id FROM author WHERE firstname = 'Laura M.' AND surname = 'Gómez Sánchez'")
+    check(laura is not None and int(value('SELECT COUNT(*) FROM author')) == int(authors) + 1,
+          'the import creates only the new author, with the edited name')
+    check(pub_id is not None and value('SELECT GROUP_CONCAT(author_id ORDER BY `rank`) FROM publicationauthorlink WHERE pub_id = '
+                                       + pub_id) == '8,%s,1,3' % laura, 'and links the chosen authors in order')
 
 
 def test_rename_keyword(admin):
@@ -451,6 +480,7 @@ def main():
     test_edit_publication(admin)
     test_add_publication(admin)
     test_import_with_review(admin)
+    test_import_review_names(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
     test_merge_authors(admin)
