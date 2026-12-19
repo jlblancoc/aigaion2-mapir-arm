@@ -94,6 +94,9 @@ function AddAuthor()	{  AddWriter ($('selectedauthors'));  }
 function AddEditor()	{  AddWriter ($('selectededitors'));  }
 function AddWriter (obj)
 {
+	if ($('authorinputselect').selectedIndex < 0) {
+		return;  // Nothing chosen in the search results
+	}
 	authorID = AUTHORIDS [$('authorinputselect').options [$('authorinputselect').selectedIndex].value];
 
 	var isNew = true;

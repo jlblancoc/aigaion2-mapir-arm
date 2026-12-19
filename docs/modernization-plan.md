@@ -114,6 +114,7 @@ replace the front end piece by piece:
 - [x] DONE: functional tests (`tests/functional.py`, in CI) that submit the
   edit, add, import-with-review, keyword rename and author merge forms and
   check the database. They cover the bugs below marked "tested".
+  `tests/browser_test.mjs` drives the author picker in headless Chrome.
 - [x] DONE: fix the bugs found by the survey, with a test where possible:
   - [x] DONE (tested): the publication `status` dropdown was never saved.
   - [x] DONE (tested): publication custom fields were shown in the form but
@@ -122,7 +123,8 @@ replace the front end piece by piece:
   - [x] DONE (tested): pagination. The lists showed page links but every
     page held the whole list. The view now shows only the current page;
     the quartile table above it still counts the whole list.
-  - [x] DONE: author picker (`webcontent/javascript/authorselection.js`):
+  - [x] DONE (tested in a browser): author picker
+    (`webcontent/javascript/authorselection.js`):
     - `AUTHORIDS.unshift()` after "create as new name" shifted the indices,
       so picking another listed author added the wrong person.
     - The new author had no `CLEANAUTHORS` entry, so it vanished from the

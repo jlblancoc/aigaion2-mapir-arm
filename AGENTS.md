@@ -163,7 +163,9 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
     forms as a browser would and checks the database. It changes the data:
     run it after the golden tests and recreate the stack afterwards
     (`up -d --wait --force-recreate`).
-  - CI runs both on MySQL 8.0 and 8.4.
+  - `node tests/browser_test.mjs` drives the author picker in headless
+    Chrome (Node 22 or later, no packages). It also changes the data.
+  - CI runs these three on MySQL 8.0 and 8.4.
 - About 300 PHP/JS files use CRLF line endings. Keep each file's endings when
   editing: tools that rewrite whole files can silently convert them, which
   turns a one-line change into a whole-file diff.

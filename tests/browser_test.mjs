@@ -1,0 +1,196 @@
+// Browser test of the author picker of the publication edit form, in the local
+// stack: headless Chrome driven through the DevTools protocol, so it needs only
+// Node 22 or later and Chrome. It changes the database, like tests/functional.py.
+//
+// Usage: node tests/browser_test.mjs   (CHROME=/path/to/chrome to choose the browser)
+import { spawn, execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = `http://localhost:${process.env.AIGAION_DEV_PORT || 8088}/aigaion2/index.php/`;
+const COMPOSE = ['compose', '-f', join(dirname(fileURLToPath(import.meta.url)), '..', 'dev', 'compose.yaml')];
+const failures = [];
+
+function check(condition, what) {
+  console.log((condition ? '  ok   ' : '  FAIL ') + what);
+  if (!condition) {
+    failures.push(what);
+  }
+}
+
+function sql(query) {
+  return execFileSync('docker', [...COMPOSE, 'exec', '-T', 'db', 'mysql', '-uaigaion', '-paigaion', '-N', '-B',
+    'aigaion', '-e', query], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+}
+
+async function startChrome() {
+  const profile = mkdtempSync(join(tmpdir(), 'aigaion-chrome-'));
+  const chrome = spawn(process.env.CHROME || 'google-chrome', ['--headless=new', '--remote-debugging-port=0',
+    `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', 'about:blank'],
+    { stdio: ['ignore', 'ignore', 'pipe'] });
+  const port = await new Promise((resolve, reject) => {
+    let err = '';
+    chrome.stderr.on('data', (d) => {
+      err += d;
+      const m = err.match(/DevTools listening on ws:\/\/[^:]+:(\d+)\//);
+      if (m) {
+        resolve(m[1]);
+      }
+    });
+    chrome.on('exit', () => reject(new Error('Chrome exited: ' + err)));
+  });
+  const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const page = pages.find((p) => p.type === 'page');
+  const stop = () => {
+    chrome.kill();
+    rmSync(profile, { recursive: true, force: true });
+  };
+  return { url: page.webSocketDebuggerUrl, stop };
+}
+
+class Page {
+  constructor(url) {
+    this.ws = new WebSocket(url);
+    this.next = 1;
+    this.pending = new Map();
+    this.waiters = [];
+    this.ws.onmessage = (event) => this.receive(JSON.parse(event.data));
+  }
+
+  async open() {
+    await new Promise((resolve) => { this.ws.onopen = resolve; });
+    await this.send('Page.enable');
+    await this.send('Runtime.enable');
+  }
+
+  receive(msg) {
+    if (msg.id && this.pending.has(msg.id)) {
+      const { resolve, reject } = this.pending.get(msg.id);
+      this.pending.delete(msg.id);
+      if (msg.error) {
+        reject(new Error(msg.error.message));
+      } else {
+        resolve(msg.result);
+      }
+      return;
+    }
+    if (msg.method === 'Runtime.exceptionThrown') {
+      check(false, 'no JavaScript error: ' + msg.params.exceptionDetails.exception?.description);
+    } else if (msg.method === 'Page.javascriptDialogOpening') {
+      check(false, 'no dialog: ' + msg.params.message);
+      this.send('Page.handleJavaScriptDialog', { accept: true });
+    }
+    this.waiters = this.waiters.filter((w) => !(w.method === msg.method && (w.resolve(msg.params), true)));
+  }
+
+  send(method, params = {}) {
+    const id = this.next++;
+    this.ws.send(JSON.stringify({ id, method, params }));
+    return new Promise((resolve, reject) => this.pending.set(id, { resolve, reject }));
+  }
+
+  event(method) {
+    return new Promise((resolve) => this.waiters.push({ method, resolve }));
+  }
+
+  async goto(path) {
+    const loaded = this.event('Page.loadEventFired');
+    await this.send('Page.navigate', { url: ROOT + path });
+    await loaded;
+  }
+
+  async eval(expression) {
+    const r = await this.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) {
+      throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+    }
+    return r.result.value;
+  }
+
+  // Runs an expression that makes the page load another one, and waits for it
+  async submit(expression) {
+    const loaded = this.event('Page.loadEventFired');
+    await this.eval(expression);
+    await loaded;
+  }
+
+  async waitFor(expression, what) {
+    for (let i = 0; i < 50; i++) {
+      if (await this.eval(expression)) {
+        return true;
+      }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    check(false, 'timed out waiting for ' + what);
+    return false;
+  }
+
+  // Types into a field key by key, as the picker filters on keyup
+  async type(id, text) {
+    await this.eval(`(e => { e.focus(); e.value = ''; })(document.getElementById(${JSON.stringify(id)}))`);
+    for (const ch of text) {
+      await this.send('Input.dispatchKeyEvent', { type: 'keyDown', text: ch, key: ch });
+      await this.send('Input.dispatchKeyEvent', { type: 'keyUp', key: ch });
+    }
+  }
+}
+
+const SELECTED = `Array.from(document.getElementById('selectedauthors').options).map(o => [o.value, o.text])`;
+const RESULTS = `Array.from(document.getElementById('authorinputselect').options).map(o => o.text)`;
+// The picker's own buttons: "<< add" next to the author list, and "Create as new name"
+const CLICK_ADD = `document.querySelector("a[onclick*='AddAuthor()']").click()`;
+const CLICK_CREATE = `document.querySelector("#addnewauthorbutton a").click()`;
+
+async function pickFirstResult(page, search) {
+  await page.type('authorinputtext', search);
+  await page.eval(`document.getElementById('authorinputselect').selectedIndex = 0`);
+  await page.eval(CLICK_ADD);
+}
+
+async function main() {
+  const chrome = await startChrome();
+  const page = new Page(chrome.url);
+  try {
+    await page.open();
+    await page.goto('login');
+    await page.submit(`(f => { f.loginName.value = 'admin'; f.loginPass.value = 'admin'; f.submit(); })
+                       (document.querySelector("form[action$='login/dologin']"))`);
+    console.log('Author picker of the publication edit form');
+    await page.goto('publications/edit/1');
+    const before = await page.eval(SELECTED);
+    check(before.map((o) => o[0]).join() === '1,2,3', 'the form lists the current authors');
+
+    await page.type('authorinputtext', 'Zed, Newton');
+    check((await page.eval(RESULTS)).length === 0, 'an unknown name has no matches');
+    await page.eval(CLICK_CREATE);
+    await page.waitFor(`document.getElementById('authorinputselect').selectedIndex >= 0`, 'the created name');
+    await page.eval(CLICK_ADD);
+    const newId = sql("SELECT author_id FROM author WHERE surname = 'Zed'");
+    check(/^\d+$/.test(newId), 'Create as new name stores the author');
+
+    await pickFirstResult(page, 'kowal');
+    await page.type('authorinputtext', 'zed');
+    check((await page.eval(RESULTS)).join() === 'Zed, Newton', 'the created name is found by a later search');
+    await page.type('authorinputtext', 'Kowalski, Jan');
+    await page.eval(CLICK_CREATE);
+    await page.waitFor(`document.getElementById('authorinputselect').selectedIndex >= 0`, 'the existing name');
+    await page.eval(CLICK_ADD);
+    const selected = await page.eval(SELECTED);
+    check(JSON.stringify(selected.slice(3)) === JSON.stringify([[newId, 'Zed, Newton'], ['11', 'Kowalski, Jan']]),
+      'after creating a name, picking another author adds that author, once');
+    check(sql("SELECT COUNT(*) FROM author WHERE surname = 'Kowalski'") === '1', 'an existing name is not created again');
+
+    await page.submit(`submitPublicationForm('publication_1_edit')`);
+    check(sql('SELECT GROUP_CONCAT(author_id ORDER BY `rank`) FROM publicationauthorlink WHERE pub_id = 1 AND is_editor = "N"')
+      === `1,2,3,${newId},11`, 'saving stores the authors in that order');
+  } finally {
+    page.ws.close();
+    chrome.stop();
+  }
+  console.log(`browser: ${failures.length} failures`);
+  process.exitCode = failures.length ? 1 : 0;
+}
+
+await main();

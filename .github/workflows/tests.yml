@@ -37,6 +37,11 @@ jobs:
         run: sh tests/golden.sh
       - name: Functional tests
         run: python3 tests/functional.py
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+      - name: Browser test
+        run: node tests/browser_test.mjs
       - name: Web server log
         if: failure()
         run: docker compose -f dev/compose.yaml logs web
