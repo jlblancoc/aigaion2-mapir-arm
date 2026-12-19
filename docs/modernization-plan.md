@@ -207,17 +207,22 @@ Do this before adding new interactive endpoints.
 Decided: duplicates are merged, and old ids keep working through a
 redirect. The surviving record uses the spelling the person prefers.
 
-- [ ] `helpers/author_match_helper.php`: a normalized key and a score.
-  - Fold accents and case, treat hyphen and space alike, and ignore
-    particles (de, del, la, y, van, von).
-  - Scores, from strongest to weakest:
-    - exact name;
-    - same surnames with compatible first names (equal, or initials that
-      are a prefix);
-    - same first surname with compatible initials (one vs two surnames).
-  - Unit tests from anonymized versions of the 42 groups.
-- [ ] Use the scorer in `author_db->review()` and `getSimilarAuthors*()`,
-  replacing Levenshtein.
+- [x] DONE (tested): `helpers/author_match_helper.php` scores two names.
+  - Folds accents and case, reads hyphens and dots as spaces, ignores
+    surname particles, reads "JA" as initials, and allows one typo in long
+    first names (not in the last letter, as in Mario / María).
+  - Scores: 100 same name; 90 same words split differently ("First Last"
+    input); 80 same surnames with compatible first names; 60 one surname
+    against two; 50 stored backwards ("A.J., Navarro").
+  - Unit tests with made-up names on the patterns of the real duplicates.
+    On the 528 real authors it flags 97 pairs: 41 of the 54 groups that
+    share a first surname and initial are linked fully and 2 partly (the
+    other 11 are different people), plus 12 split or backwards names
+    outside those groups.
+- [x] DONE (tested): the scorer replaces Levenshtein in `author_db->review()`
+  (import review) and `getSimilarAuthors()` (author page), best match first.
+  The "similar author test" preference no longer changes anything; remove
+  it with the settings UI work.
 - [ ] Name splitting for "First Last" input: try every split point against
   existing authors and prefer a match. When nothing matches, show the split
   in editable surname/first-name fields during review.

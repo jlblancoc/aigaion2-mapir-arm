@@ -556,7 +556,7 @@ TODO:
   function review($authors)
   {
     $CI = &get_instance();
-    $CI->load->helper('utf8_to_ascii');
+    $CI->load->helper('author_match');
     if (!is_array($authors))
       return null;
     
@@ -564,16 +564,9 @@ TODO:
     $all_similar_authors = array();
     
     //get database author array
-    $CI->db->select('author_id, cleanname');
-    $CI->db->orderby('cleanname');
+    $CI->db->select('author_id, firstname, von, surname');
     $Q = $CI->db->get('author');
-    
-    $db_cleanauthors = array();
-    //retrieve results or fail                       
-    foreach ($Q->result() as $R)
-    {
-      $db_cleanauthors[$R->author_id] = strtolower($R->cleanname); //why strtolower? because we want to check case insensitive.
-    }
+    $db_authors = $Q->result();
     
     
     //check availability of the authors in the database
@@ -584,19 +577,8 @@ TODO:
       {
         //no exact match, or more than one authors exist in the database
         
-        //check on cleanname
-        //create cleanname
-        $author->cleanname = strtolower(authorCleanName($author));
-        $db_distances = array();
-        foreach ($db_cleanauthors as $author_id => $db_author)
-        {
-          $distance = levenshtein($db_author, $author->cleanname);
-          if (($distance < 3) && ($author_id != $author->author_id))
-            $db_distances[$author_id] = $distance;
-        }
-        
-        //sort while keeping key relationship
-        asort($db_distances, SORT_NUMERIC);
+        // Likely the same person, best match first
+        $db_distances = $this->similarityScores($author, $db_authors);
         //are there similar authors?
         if (count($db_distances) > 0)
         {
@@ -643,133 +625,42 @@ TODO:
       return null;
   }
 
-  /** returns a list of similar authors (possibly empty), method depends on site setting */
-  //The method does only check main authors, synonyms are not checked.
+  /** returns a list of the authors that are likely the same person (possibly empty), best match first.
+      The method does only check main authors, synonyms are not checked. */
   function getSimilarAuthors($author) {
-    $userlogin = getUserLogin();
-    if ($userlogin->getPreference('similar_author_test')=='il') 
-    {
-    //appendMessage('il');
-      return $this->getSimilarAuthors2($author); //on initial lastname "il" 
-    }
-    else
-    {
-    //appendMessage('c');
-      return $this->getSimilarAuthors1($author); //on cleanname "c"
-    }
-    
-  }
-  /** returns a list of similar authors (possibly empty), on cleanname */
-  //The method does only check main authors, synonyms are not checked.
-  function getSimilarAuthors1($author) {
     $result = array();
-    
     //return when this is a synonym of a main author.
     if ($author->synonym_of != '0')
       return $result;
-      
     $CI = &get_instance();
-    $CI->load->helper('utf8_to_ascii');
-    
-    //get database author array
-    $CI->db->select('author_id, cleanname');
-    
+    $CI->load->helper('author_match');
+    $CI->db->select('author_id, firstname, von, surname');
     //do not return synonyms of this author
     $CI->db->where('synonym_of !=', $author->author_id);
-    $CI->db->orderby('cleanname');
     $Q = $CI->db->get('author');
-    
-    $db_cleanauthors = array();
-    //retrieve results or fail    
-    foreach ($Q->result() as $R)
-    {
-      $db_cleanauthors[$R->author_id] = strtolower($R->cleanname); //why strtolower? because we want to check case insensitive.
-    }
-    //check on cleanname
-    //create cleanname
-    
-    $cleanAuthorName = strtolower($author->cleanname);
-    
-    if (strlen($cleanAuthorName) < 4)
-      $dist_threshold = 2;
-    else if (strlen($cleanAuthorName) < 8)
-      $dist_threshold = 3;
-    else
-      $dist_threshold = 4;
-    
-    $db_distances = array();
-    foreach ($db_cleanauthors as $author_id => $db_author)
-    {
-      $distance = levenshtein($db_author, $cleanAuthorName);
-      if (($distance < $dist_threshold) && ($author_id != $author->author_id))
-        $db_distances[$author_id] = $distance;
-    }
-    
-    //sort while keeping key relationship
-    asort($db_distances, SORT_NUMERIC);
-    
-    foreach($db_distances as $key => $value)
-    {
-      $result[]= $this->getByID($key);
+    foreach ($this->similarityScores($author, $Q->result()) as $author_id => $score) {
+      $similar = $this->getByID($author_id);
+      if ($similar != null) {
+        $result[] = $similar;
+      }
     }
     return $result;
   }
-  /** returns a list of similar authors (possibly empty), on first initial.
-   * By Øyvind.   */
-  //The method does only check main authors, synonyms are not checked.
-  function getSimilarAuthors2($author) {
-    $result = array();
-    
-    //Return when this is a synonym of a main author
-    if ($author->synonym_of != '0')
-      return $result;
-    
-    
-    $CI = &get_instance();
-    $CI->load->helper('utf8_to_ascii');
 
-
-
-    //get database author array
-    $CI->db->select('author_id, cleanname, surname, firstname');
-    //do not return synonyms of this author
-    $CI->db->where('synonym_of !=', $author->author_id);
-    
-    $CI->db->orderby('surname');
-    $Q = $CI->db->get('author');
-
-    $db_cleanauthors = array();
-    //retrieve results or fail
-    foreach ($Q->result() as $R)
-    {
-      $db_cleanauthors[$R->author_id] = array();
-      $db_cleanauthors[$R->author_id][0] = strtolower($R->surname); //why strtolower? because we want to check case insensitive.
-      $db_cleanauthors[$R->author_id][1] = strtolower($R->firstname);
-      $db_cleanauthors[$R->author_id][2] = strtolower($R->surname) . ", " . strtolower($R->firstname);
-    }
-    //check on cleanname
-    //create cleanname
-
-    $cleanAuthorName = strtolower($author->cleanname);
-    
-    $db_distances = array();
-    foreach ($db_cleanauthors as $author_id => $db_author)
-    {
-      $distance = levenshtein($db_author[2], $cleanAuthorName);
-      if (($distance < 3) && ($author_id != $author->author_id) && substr($db_author[1],0,1) == strtolower(substr($author->firstname,0,1)))
-      {
-				$db_distances[$author_id] = $distance;
+  /** Scores (helpers/author_match_helper.php) of the given database rows that are likely the same person
+      as $author, by author_id, highest first. $author itself is left out. */
+  function similarityScores($author, $rows) {
+    $scores = array();
+    foreach ($rows as $R) {
+      if ($R->author_id != $author->author_id) {
+        $score = author_match_score($author, $R);
+        if ($score >= AUTHOR_MATCH_SIMILAR) {
+          $scores[$R->author_id] = $score;
+        }
       }
     }
-
-    //sort while keeping key relationship
-    asort($db_distances, SORT_NUMERIC);
-
-    foreach($db_distances as $key => $value)
-    {
-      $result[]= $this->getByID($key);
-    }
-    return $result;
+    arsort($scores, SORT_NUMERIC);
+    return $scores;
   }
   //this function steals the publications and kills the similar author.
   //note that we should NOT steal the publications of any SYNONYMS of the source, but the synonyms should be retargeted to the target

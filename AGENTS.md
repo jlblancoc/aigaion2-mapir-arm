@@ -146,6 +146,9 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 - Upstream CodeIgniter libraries the app never loads (XML-RPC, Encrypt with
   mcrypt) were only ported as far as needed to stop fatal errors; they are
   untested.
+- Possible duplicate authors are found with `author_match_score()`
+  (`helpers/author_match_helper.php`), used by the import review and the
+  author page. Change its unit tests along with it.
 - Author synonyms (`synonym_of`) are stored, but no publication list includes
   a synonym's publications yet, and merging authors deletes the merged id.
 

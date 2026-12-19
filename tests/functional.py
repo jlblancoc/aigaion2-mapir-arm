@@ -229,6 +229,19 @@ def test_rename_keyword(admin):
           and value('SELECT COUNT(*) FROM keywords') == count, 'the keyword is renamed without adding a copy')
 
 
+def test_similar_authors(admin):
+    print('Possible duplicate authors')
+    page = admin.request('authors/show/1')  # "Ruiz Moreno, Ana María"
+    check(re.findall(r'authors/merge/1/(\d+)', page) == ['4', '7', '13'],
+          'the author page offers the split, hyphenated and one-surname variants, best first')
+    bibtex = '@article{functest2025similar, author = {Ruiz-Moreno, Ana María}, title = {Similar}, year = {2025}}'
+    page = admin.request('import/submit', [('formname', 'import'), ('submit_type', 'submit'), ('format', 'BibTeX'),
+                                           ('import_data', bibtex)])
+    offered = re.findall(r"name=\"author_0_0_alternative\" value=\"(-?\d+)\"", page)
+    check({'1', '4', '7', '13'} <= set(offered) and '2' not in offered,
+          'the import review offers the same variants for a new spelling')
+
+
 def test_merge_authors(admin):
     print('Merging authors')
     # Author 9 ("Nunez-del Campo, P.") also edits publication 3, where author 8 ("Nunez del Campo, Pilar") is an author
@@ -390,6 +403,7 @@ def main():
     test_add_publication(admin)
     test_import_with_review(admin)
     test_rename_keyword(admin)
+    test_similar_authors(admin)
     test_merge_authors(admin)
     test_guest_rights(admin)
     test_logins()
