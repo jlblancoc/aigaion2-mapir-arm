@@ -695,6 +695,56 @@ TODO:
     return $scores;
   }
 
+  /** The parts (firstname, von, surname, jr) of a name typed as text, or null. "Last, First" is read as
+      in BibTeX; "First Last" is split where the known names suggest (author_match_split_point()). */
+  function guessNameParts($text) {
+    $CI = &get_instance();
+    $CI->load->helper('author_match');
+    $words = preg_split('/\s+/u', trim((string) $text), -1, PREG_SPLIT_NO_EMPTY);
+    if (strpos($text, ',') === false && count($words) > 1) {
+      $firstCount = array();
+      $lastCount = array();
+      foreach ($CI->db->query("SELECT firstname, von, surname FROM ".AIGAION_DB_PREFIX."author")->result() as $R) {
+        foreach (author_match_first_name_words($R->firstname) as $w) {
+          $firstCount[$w] = isset($firstCount[$w]) ? $firstCount[$w] + 1 : 1;
+        }
+        foreach (author_match_words($R->von.' '.$R->surname) as $w) {
+          $lastCount[$w] = isset($lastCount[$w]) ? $lastCount[$w] + 1 : 1;
+        }
+      }
+      $k = author_match_split_point($words, $firstCount, $lastCount);
+      $text = implode(' ', array_slice($words, $k)).', '.implode(' ', array_slice($words, 0, $k));
+    }
+    $parsed = $CI->parsecreators->parse($text);
+    return count($parsed) > 0 ? $parsed[0] : null;
+  }
+
+  /** "N pubs, first-last year" for each of these authors, by author_id. */
+  function publicationSummaries($author_ids) {
+    $CI = &get_instance();
+    $ids = array_filter(array_map('intval', $author_ids));
+    $result = array();
+    foreach ($ids as $id) {
+      $result[$id] = __('0 pubs');
+    }
+    if (!$ids) {
+      return $result;
+    }
+    $year = "CASE WHEN p.actualyear REGEXP '^[0-9]{4}$' THEN p.actualyear + 0 END";
+    $Q = $CI->db->query("SELECT l.author_id, COUNT(DISTINCT l.pub_id) AS pubs, MIN(".$year.") AS y1, MAX(".$year.") AS y2
+                           FROM ".AIGAION_DB_PREFIX."publicationauthorlink l, ".AIGAION_DB_PREFIX."publication p
+                          WHERE p.pub_id = l.pub_id AND l.author_id IN (".implode(',', $ids).")
+                          GROUP BY l.author_id");
+    foreach ($Q->result() as $R) {
+      $text = ($R->pubs == 1) ? __('1 pub') : sprintf(__('%d pubs'), $R->pubs);
+      if ($R->y1 != null) {
+        $text .= ', '.(($R->y1 == $R->y2) ? $R->y1 : $R->y1.'-'.$R->y2);
+      }
+      $result[$R->author_id] = $text;
+    }
+    return $result;
+  }
+
   /** The table of pairs of authors marked as different people, so that they are not proposed as
       duplicates again. Created when first needed, as redirectTable(). */
   function distinctTable() {

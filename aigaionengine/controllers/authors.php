@@ -705,33 +705,68 @@ class Authors extends Controller {
     }
   }
   
-  /** create a new author from the text in the post value 'authorname'.
-  Used e.g. for quick author creation in the publication edit page.
-  Returns ID */
+  /** authors/quickcreate, for the author picker of the publication form:
+      - post 'authorname' and 'check': answers in JSON the parts guessed for the name ('firstname',
+        'lastname', 'jr'), 'exact' (the id of an author with exactly that name, else 0, and its 'name'),
+        and 'similar': the authors that are likely the same person ('id', 'name', 'info'), best first.
+      - post 'firstname', 'lastname' and 'jr': creates that author, unless it exists. Answers its id.
+      - post 'authorname' alone: the same, for a name typed as text. */
   function quickcreate() 
   {
     require_once(APPPATH."include/utf8/trim.php");
     $this->load->helper('encode');
     $name = $this->input->post('authorname');
+    $lastname = $this->input->post('lastname');
     $userlogin = getUserLogin();
-    if (!$userlogin->hasRights('publication_edit') || utf8_trim($name)=='')
+    if (!$userlogin->hasRights('publication_edit') || (utf8_trim((string) $name)=='' && utf8_trim((string) $lastname)==''))
     {
         echo '';
         return;
     }
-    $authors_array    = $this->parsecreators->parse($name);
-    if (count($authors_array)>0) {
-      $existingauthor = $this->author_db->getByExactName($authors_array[0]['firstname'], $authors_array[0]['von'], $authors_array[0]['surname'], $authors_array[0]['jr']);
-      if ($existingauthor==null) {
-        $newauthor = $this->author_db->setByName($authors_array[0]['firstname'], $authors_array[0]['von'], $authors_array[0]['surname'], $authors_array[0]['jr']);
-        $result = $this->author_db->add($newauthor);
-        echo ($result == null) ? '' : $result->author_id;
-      } else {
-        // Same name already known: hand back that author instead of failing
-        echo $existingauthor->author_id;
+    if ($lastname !== false) {
+      // Rebuilt as "Last, Jr, First", so that the parts are read as for a typed name
+      $clean = function ($text) { return utf8_trim(str_replace(',', ' ', (string) $text)); };
+      $name = $clean($lastname);
+      if ($clean($this->input->post('jr')) != '') {
+        $name .= ', '.$clean($this->input->post('jr'));
       }
-    } else {
+      if ($clean($this->input->post('firstname')) != '') {
+        $name .= ', '.$clean($this->input->post('firstname'));
+      }
+    }
+    $parts = $this->author_db->guessNameParts($name);
+    if ($parts == null) {
       echo '';
+      return;
+    }
+    $existingauthor = $this->author_db->getByExactName($parts['firstname'], $parts['von'], $parts['surname'], $parts['jr']);
+    if ($this->input->post('check')) {
+      $answer = array('firstname' => $parts['firstname'], 'lastname' => trim($parts['von'].' '.$parts['surname']),
+                      'jr' => $parts['jr'], 'exact' => 0, 'name' => '', 'similar' => array());
+      if ($existingauthor != null) {
+        $answer['exact'] = intval($existingauthor->author_id);
+        $answer['name'] = $existingauthor->getName('vlf');
+      } else {
+        $this->db->select('author_id, firstname, von, surname');
+        $candidate = (object) ($parts + array('author_id' => 0));
+        $scores = array_slice($this->author_db->similarityScores($candidate, $this->db->get('author')->result()), 0, 5, true);
+        $info = $this->author_db->publicationSummaries(array_keys($scores));
+        foreach ($scores as $author_id => $score) {
+          $similar = $this->author_db->getByID($author_id);
+          $answer['similar'][] = array('id' => intval($author_id), 'name' => $similar->getName('vlf'), 'info' => $info[$author_id]);
+        }
+      }
+      $this->output->set_header('Content-Type: application/json; charset=utf-8');
+      $this->output->set_output(json_encode($answer, JSON_INVALID_UTF8_SUBSTITUTE));
+      return;
+    }
+    if ($existingauthor == null) {
+      $newauthor = $this->author_db->setByName($parts['firstname'], $parts['von'], $parts['surname'], $parts['jr']);
+      $result = $this->author_db->add($newauthor);
+      echo ($result == null) ? '' : $result->author_id;
+    } else {
+      // Same name already known: hand back that author instead of failing
+      echo $existingauthor->author_id;
     }
   }
   

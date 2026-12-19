@@ -21,7 +21,7 @@ function check(condition, what) {
 }
 
 function sql(query) {
-  return execFileSync('docker', [...COMPOSE, 'exec', '-T', 'db', 'mysql', '-uaigaion', '-paigaion', '-N', '-B',
+  return execFileSync('docker', [...COMPOSE, 'exec', '-T', 'db', 'mysql', '-uaigaion', '-paigaion', '-N', '-B', '--default-character-set=utf8mb4',
     'aigaion', '-e', query], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 }
 
@@ -153,6 +153,20 @@ const RESULTS = `Array.from(document.getElementById('authorinputselect').options
 // The picker's own buttons: "<< add" next to the author list, and "Create as new name"
 const CLICK_ADD = `document.querySelector("a[onclick*='AddAuthor()']").click()`;
 const CLICK_CREATE = `document.querySelector("#addnewauthorbutton a").click()`;
+// The panel that "Create as new name" opens, to check the name parts and similar authors
+const PANEL_SHOWN = `document.getElementById('newauthorpanel').style.display != 'none'`;
+const PANEL = `[document.getElementById('newauthorfirst').value, document.getElementById('newauthorlast').value,
+  Array.from(document.querySelectorAll('#newauthorsimilar div')).map(d => d.textContent),
+  document.getElementById('newauthorcreate').textContent]`;
+const LAST_RESULT = `(s => s.selectedIndex >= 0 ? s.options[s.selectedIndex].text : '')(document.getElementById('authorinputselect'))`;
+
+// Types a name, clicks "Create as new name" and waits for the panel, or for a direct selection
+async function startCreate(page, name, panel = true) {
+  await page.type('authorinputtext', name);
+  await page.eval(CLICK_CREATE);
+  return page.waitFor(panel ? PANEL_SHOWN : `document.getElementById('authorinputselect').selectedIndex >= 0`,
+    panel ? 'the new author panel' : 'the existing name');
+}
 
 async function pickFirstResult(page, search) {
   await page.type('authorinputtext', search);
@@ -185,10 +199,15 @@ async function main() {
       && results[1].startsWith('Herrera, J. ['), 'a full first name also finds its initial, best match first');
     check((await page.eval(`document.getElementById('authorinputselect').options[0].title`)).startsWith('Frequent coauthors: '),
       'each match tells its frequent coauthors');
+    await page.type('authorinputtext', 'Herrera, J. A.');
+    check((await page.eval(RESULTS)).length === 2, 'an initial that no name has does not hide the others');
 
     await page.type('authorinputtext', 'Zed, Newton');
     check((await page.eval(RESULTS)).length === 0, 'an unknown name has no matches');
-    await page.eval(CLICK_CREATE);
+    await startCreate(page, 'Zed, Newton');
+    check(JSON.stringify(await page.eval(PANEL)) === JSON.stringify(['Newton', 'Zed', [], 'create']),
+      'creating a name shows its parts to check');
+    await page.eval(`document.getElementById('newauthorcreate').click()`);
     await page.waitFor(`document.getElementById('authorinputselect').selectedIndex >= 0`, 'the created name');
     await page.eval(CLICK_ADD);
     const newId = sql("SELECT author_id FROM author WHERE surname = 'Zed'");
@@ -197,14 +216,34 @@ async function main() {
     await pickFirstResult(page, 'kowal');
     await page.type('authorinputtext', 'zed');
     check((await page.eval(RESULTS)).join() === 'Zed, Newton', 'the created name is found by a later search');
-    await page.type('authorinputtext', 'Kowalski, Jan');
-    await page.eval(CLICK_CREATE);
-    await page.waitFor(`document.getElementById('authorinputselect').selectedIndex >= 0`, 'the existing name');
+    await startCreate(page, 'Kowalski, Jan', false);
     await page.eval(CLICK_ADD);
     const selected = await page.eval(SELECTED);
     check(JSON.stringify(selected.slice(3)) === JSON.stringify([[newId, 'Zed, Newton'], ['11', 'Kowalski, Jan']]),
       'after creating a name, picking another author adds that author, once');
     check(sql("SELECT COUNT(*) FROM author WHERE surname = 'Kowalski'") === '1', 'an existing name is not created again');
+
+    await startCreate(page, 'Laura Gómez Sánchez');
+    check(JSON.stringify((await page.eval(PANEL)).slice(0, 2)) === JSON.stringify(['Laura', 'Gómez Sánchez']),
+      'a name typed as "First Last" is split before two surnames');
+    await page.eval(`document.getElementById('newauthorcreate').click()`);
+    await page.waitFor(`document.getElementById('authorinputselect').selectedIndex >= 0`, 'the created name');
+    check(sql("SELECT CONCAT(firstname, '|', surname) FROM author WHERE surname LIKE 'G%mez S%nchez'") === 'Laura|Gómez Sánchez',
+      'and stored with that split');
+
+    const authors = sql('SELECT COUNT(*) FROM author');
+    await startCreate(page, 'Ana María Ruiz Moreno', false);
+    check(await page.eval(LAST_RESULT) === 'Ruiz Moreno, Ana María' && sql('SELECT COUNT(*) FROM author') === authors,
+      'a known name typed as "First Last" picks that author');
+
+    await startCreate(page, 'Herrera, J. A.');
+    const panel = await page.eval(PANEL);
+    check(panel[2].length === 2 && panel[2][0].startsWith('Herrera, J') && panel[2][1].startsWith('Herrera, J')
+      && panel[2].every((line) => /\[\d+ pubs?, \d{4}(-\d{4})?\] \[use this one\]$/.test(line)) && panel[3] === 'create anyway',
+      'a name like known authors lists them, with their publications, before creating it');
+    await page.eval(`Array.from(document.querySelectorAll('#newauthorsimilar a')).find(a => a.parentNode.textContent.startsWith('Herrera, Javier')).click()`);
+    check(await page.eval(LAST_RESULT) === 'Herrera, Javier' && sql('SELECT COUNT(*) FROM author') === authors
+      && !(await page.eval(PANEL_SHOWN)), 'and one of them can be used instead');
 
     await page.submit(`submitPublicationForm('publication_1_edit')`);
     check(sql('SELECT GROUP_CONCAT(author_id ORDER BY `rank`) FROM publicationauthorlink WHERE pub_id = 1 AND is_editor = "N"')

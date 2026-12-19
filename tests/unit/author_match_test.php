@@ -55,3 +55,17 @@ check_score(0, name('Ana', ''), name('Ana', 'Ruiz'), 'a name without surname mat
 check_same(array('nunez', 'del', 'campo'), author_match_words('Núñez-del  Campo'), 'words of a name');
 check_same(array('obrien'), author_match_words("O'Brien"), 'an apostrophe joins');
 check_same(array('de', 'la'), author_match_surname_words('', 'de la'), 'a surname that is only particles stays');
+
+// Splitting names typed as "First Last"
+$split = function ($text, $firstCount = array(), $lastCount = array()) {
+    return author_match_split_point(preg_split('/\s+/u', $text), $firstCount, $lastCount);
+};
+check_same(1, $split('Laura Gómez Sánchez'), 'unknown words: one first name and two surnames');
+check_same(2, $split('José L. Blanco'), 'initials belong to the first name');
+check_same(2, $split('J. L. Blanco Claraco'), 'also when all of it is initials');
+check_same(2, $split('Ana María Ruiz Moreno', array('ana' => 3, 'maria' => 2), array('ruiz' => 3, 'moreno' => 2)),
+    'known first names and surnames decide');
+check_same(2, $split('John Fitzgerald Kennedy', array('john' => 2, 'fitzgerald' => 1)), 'also for one surname');
+check_same(1, $split('Pilar Núñez del Campo', array('pilar' => 1), array('nunez' => 1, 'campo' => 1)),
+    'particles stay in the surname');
+check_same(1, $split('Martín García', array('martin' => 1), array('martin' => 3)), 'two words split in the middle');

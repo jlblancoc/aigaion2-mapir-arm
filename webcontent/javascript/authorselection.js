@@ -5,6 +5,14 @@
   echo "var AUTHORS = new Array();\n";
   echo "var CLEANAUTHORS = new Array();\n"; //separate authors and clean authors list. One is for searching, the other for showing
   echo "var AUTHORFIRST = {}, AUTHORLAST = {}, AUTHORPUBS = {}, AUTHORINFO = {}, AUTHORCOAUTHORS = {};\n";
+  echo "var QUICKCREATE_URL = ".json_encode(site_url('authors/quickcreate/')).";\n";
+  echo "var PICKER_TEXT = ".json_encode(array(
+    'similar' => __('Already in the database, maybe the same person:'),
+    'use' => __('use this one'),
+    'create' => __('create'),
+    'create_anyway' => __('create anyway'),
+    'failed' => __('Could not add author'),
+  ), $js_flags).";\n";
   // Names are written with json_encode, so no author name can break out of the string or the script
   $js_flags = JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_INVALID_UTF8_SUBSTITUTE;
   $CI = &get_instance();
@@ -121,7 +129,8 @@ function FoldWords (text)
 }
 
 // How well typed words fit a name: each one must start a word of the name, or be the full form of an
-// initial. Surnames weigh more than first names, and whole words more than their beginnings. 0: no fit.
+// initial; a typed initial may also be missing from the name. Surnames weigh more than first names, and
+// whole words more than their beginnings. 0: no fit.
 function MatchScore (typed, first, last)
 {
 	var total = 0;
@@ -141,7 +150,7 @@ function MatchScore (typed, first, last)
 				best = Math.max(best, 1);
 			}
 		}
-		if (best == 0) {
+		if (best == 0 && typed[t].length > 1) {
 			return 0;
 		}
 		total += best;
@@ -255,28 +264,99 @@ function WriterDown (obj)
 	}
 }
 
-function AddNewAuthor() 
+// "Create as new name": asks the server how it reads the typed name, and which known authors it may be
+function AddNewAuthor()
 {
-   newname = $('authorinputtext').value.strip();
+   var newname = $('authorinputtext').value.strip();
    if (newname == '') {
     alert('Cannot add empty author name');
     return;
    }
-   req = '<?php echo site_url('authors/quickcreate/'); ?>';
-   new Ajax.Request(req,{method:'post',postBody:'authorname='+encodeURIComponent(newname),onSuccess:function(request){ShowNewAuthorFromAjaxCall(request)},onFailure:function(request){alert('Error returned while trying to create author: '+request.responseText)}, evalScripts:true});
+   new Ajax.Request(QUICKCREATE_URL, {method: 'post', postBody: 'check=1&authorname=' + encodeURIComponent(newname),
+     onSuccess: function (request) { ShowNewAuthorPanel(request.responseText); },
+     onFailure: function (request) { alert(PICKER_TEXT.failed + ': ' + request.responseText); }});
 }
 
-function ShowNewAuthorFromAjaxCall(request) 
+// Shows the parts of the new name, to correct them, and the authors that may be the same person
+function ShowNewAuthorPanel(responseText)
 {
-    var name = $('authorinputtext').value.strip();
-    var newid = parseInt(request.responseText, 10);
-    if (isNaN(newid)) {
-        alert ('Could not add author '+name);
+    var answer = null;
+    try {
+        answer = JSON.parse(responseText);
+    } catch (e) {
+        answer = null;
+    }
+    if (!answer) {
+        alert(PICKER_TEXT.failed);
         return;
     }
-    // The options of the search list hold indices into AUTHORIDS, so a new
-    // author is appended: inserting it at the front would shift every index.
-    // The server returns the id of an existing author with exactly that name.
+    if (answer.exact) {
+        SelectAuthor(answer.exact, answer.name, '', answer.name);
+        return;
+    }
+    $('newauthorfirst').value = answer.firstname;
+    $('newauthorlast').value = answer.lastname;
+    $('newauthorjr').value = answer.jr;
+    var list = $('newauthorsimilar');
+    list.update('');
+    if (answer.similar.length > 0) {
+        list.appendChild(document.createTextNode(PICKER_TEXT.similar));
+        for (var i = 0; i < answer.similar.length; i++) {
+            list.appendChild(SimilarAuthorLine(answer.similar[i]));
+        }
+    }
+    $('newauthorcreate').update(answer.similar.length > 0 ? PICKER_TEXT.create_anyway : PICKER_TEXT.create);
+    $('newauthorpanel').show();
+    $('newauthorlast').focus();
+}
+
+// A line of the panel for a known author that may be the same person, with a link to use it
+function SimilarAuthorLine(similar)
+{
+    var line = document.createElement('div');
+    line.appendChild(document.createTextNode(similar.name + ' [' + similar.info + '] ['));
+    var link = document.createElement('a');
+    link.href = '#';
+    link.appendChild(document.createTextNode(PICKER_TEXT.use));
+    link.onclick = function () {
+        $('newauthorpanel').hide();
+        SelectAuthor(similar.id, similar.name, '', similar.name);
+        return false;
+    };
+    line.appendChild(link);
+    line.appendChild(document.createTextNode(']'));
+    return line;
+}
+
+// Creates the author with the name parts of the panel
+function CreateNewAuthor()
+{
+    var first = $('newauthorfirst').value.strip();
+    var last = $('newauthorlast').value.strip();
+    var jr = $('newauthorjr').value.strip();
+    if (last == '') {
+        $('newauthorlast').focus();
+        return;
+    }
+    var body = 'firstname=' + encodeURIComponent(first) + '&lastname=' + encodeURIComponent(last) + '&jr=' + encodeURIComponent(jr);
+    new Ajax.Request(QUICKCREATE_URL, {method: 'post', postBody: body,
+        onSuccess: function (request) {
+            var newid = parseInt(request.responseText, 10);
+            if (isNaN(newid)) {
+                alert(PICKER_TEXT.failed);
+                return;
+            }
+            $('newauthorpanel').hide();
+            SelectAuthor(newid, last + (jr != '' ? ', ' + jr : '') + (first != '' ? ', ' + first : ''), first, last);
+        },
+        onFailure: function (request) { alert(PICKER_TEXT.failed + ': ' + request.responseText); }});
+}
+
+// Selects an author in the search results, ready to be added. An author the page does not know yet
+// is appended: the options of the search list hold indices into AUTHORIDS, so inserting it at the
+// front would shift every index.
+function SelectAuthor(newid, name, first, last)
+{
     var index = AUTHORIDS.indexOf(newid);
     if (index == -1) {
         index = AUTHORIDS.length;
@@ -284,8 +364,8 @@ function ShowNewAuthorFromAjaxCall(request)
         AUTHORS[newid] = name;
         CLEANAUTHORS[newid] = name;
         AUTHORPRIMARY[newid] = '0';
-        AUTHORFIRST[newid] = [];
-        AUTHORLAST[newid] = FoldWords(name);
+        AUTHORFIRST[newid] = FoldWords(first);
+        AUTHORLAST[newid] = FoldWords(last);
     }
     var select = $('authorinputselect');
     select.options [select.length] = new Option (AUTHORS[newid], index, false, true);

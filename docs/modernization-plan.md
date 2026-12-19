@@ -223,9 +223,13 @@ redirect. The surviving record uses the spelling the person prefers.
   (import review) and `getSimilarAuthors()` (author page), best match first.
   The "similar author test" preference no longer changes anything; remove
   it with the settings UI work.
-- [ ] Name splitting for "First Last" input: try every split point against
-  existing authors and prefer a match. When nothing matches, show the split
-  in editable surname/first-name fields during review.
+- [ ] Name splitting for "First Last" input:
+  - [x] DONE (tested): `author_db->guessNameParts()` splits a typed name.
+    Initials go to the first name, particles to the surname, and other
+    words where they are more frequent among known authors; otherwise the
+    first name is one word, as two surnames are common. Creating an author
+    from the picker shows the split in editable fields.
+  - [ ] The same in the import review, for BibTeX names without a comma.
 - [x] DONE (tested): page "Possible duplicate authors" (`authors/duplicates`,
   menu "Duplicate Authors", for users with `publication_edit`).
   - Groups of authors linked by likely pairs, most likely first. Evidence:
@@ -256,7 +260,9 @@ redirect. The surviving record uses the spelling the person prefers.
     author with more publications.
   - [x] DONE (tested): each match shows its publications and years, and its
     frequent coauthors on hover.
-  - Creating a new author while a good match exists requires a confirmation.
+  - [x] DONE (tested): "Create as new name" lists the authors that are likely
+    the same person, with their publications, and offers to use one; the
+    create button reads "create anyway". An exact name is picked directly.
 - [ ] Import review preselects the best-scoring existing author, not "add
   new", and shows the evidence.
 - [ ] Optional: an ORCID field on authors, used as the strongest identity

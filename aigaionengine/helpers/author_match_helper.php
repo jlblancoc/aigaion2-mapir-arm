@@ -46,14 +46,51 @@ function author_match_typo($x, $y)
     return substr($x, 0, -1) !== substr($y, 0, -1) && $x !== substr($y, 0, -1) && $y !== substr($x, 0, -1);
 }
 
+/** Surname particles, left out when surnames are compared. */
+function author_match_particles()
+{
+    return array('de', 'del', 'della', 'la', 'las', 'los', 'y', 'van', 'von', 'der', 'den', 'da', 'das',
+                 'do', 'dos', 'di', 'du', 'le', 'ten', 'ter', 'zu');
+}
+
 /** The words of a surname (with its von part), without particles. */
 function author_match_surname_words($von, $surname)
 {
-    static $particles = array('de', 'del', 'della', 'la', 'las', 'los', 'y', 'van', 'von', 'der', 'den', 'da', 'das',
-                              'do', 'dos', 'di', 'du', 'le', 'ten', 'ter', 'zu');
     $words = author_match_words($von.' '.$surname);
-    $kept = array_values(array_diff($words, $particles));
+    $kept = array_values(array_diff($words, author_match_particles()));
     return $kept ? $kept : $words;  // A surname that is only a particle stays
+}
+
+/** How many of the words of a name typed as "First Last" belong to the first name. Initials go to the
+    first name and particles to the surname. Other words go where they are more frequent among the known
+    authors: $firstCount and $lastCount count each folded word as first name and as surname. When that
+    does not decide, the first name is one word, as two surnames are common. */
+function author_match_split_point($words, $firstCount, $lastCount)
+{
+    $lean = array();  // > 0: the word looks like part of a first name; < 0: of a surname
+    foreach ($words as $word) {
+        $l = 0;
+        foreach (author_match_first_name_words($word) as $w) {
+            if (strlen($w) == 1) {
+                $l += 100;
+            } elseif (in_array($w, author_match_particles())) {
+                $l -= 1;
+            } else {
+                $l += (isset($firstCount[$w]) ? $firstCount[$w] : 0) - (isset($lastCount[$w]) ? $lastCount[$w] : 0);
+            }
+        }
+        $lean[] = $l;
+    }
+    $best = 1;
+    $bestScore = null;
+    for ($k = 1; $k < count($words); $k++) {
+        $score = array_sum(array_slice($lean, 0, $k)) - array_sum(array_slice($lean, $k));
+        if ($bestScore === null || $score > $bestScore) {
+            $best = $k;
+            $bestScore = $score;
+        }
+    }
+    return $best;
 }
 
 /** Whether two lists of first-name words can belong to the same person: word by word equal, an
