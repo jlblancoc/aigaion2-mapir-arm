@@ -5,12 +5,20 @@ $roles = array(__('Principal investigator'), __('Member'), __('Postdoctoral rese
 ?>
 <div class='researchgroup_edit'>
   <h1 class='header'><?php echo ($group != null) ? sprintf(__('Edit %s'), e($group->name)) : __('New research group'); ?></h1>
-  <?php echo form_open('researchgroups/commit', array('id' => 'researchgroup_form', 'class' => 'stacked_form')); ?>
+  <?php echo form_open_multipart('researchgroups/commit', array('id' => 'researchgroup_form', 'class' => 'stacked_form')); ?>
     <input type='hidden' name='group_id' value='<?php echo ($group != null) ? intval($group->group_id) : ''; ?>' />
     <label><?php echo __('Name'); ?> <input type='text' name='name' required maxlength='255' value='<?php echo e($group != null ? $group->name : ''); ?>' /></label>
     <label><?php echo __('Short name or code'); ?> <input type='text' name='shortname' maxlength='64' value='<?php echo e($group != null ? $group->shortname : ''); ?>' placeholder='<?php echo e(__('For instance: ARM, TEP-197')); ?>' /></label>
     <label><?php echo __('Web page'); ?> <input type='url' name='url' maxlength='255' value='<?php echo e($group != null ? $group->url : ''); ?>' placeholder='https://' /></label>
     <label><?php echo __('Description'); ?> <textarea name='description' rows='3'><?php echo e($group != null ? $group->description : ''); ?></textarea></label>
+<?php $logo = ($group != null) ? grouplogo_src($group->group_id) : ''; ?>
+    <label><?php echo __('Logo'); ?> <input type='file' name='logo' accept='image/png,image/jpeg,image/gif,image/webp' /></label>
+    <label><?php echo __('Or the address of the logo'); ?> <input type='url' name='logo_url' maxlength='1000' placeholder='https://' /></label>
+    <p class='muted'><?php echo __('A logo that is not square gets white bands to make it so.'); ?></p>
+<?php if ($logo != ''): ?>
+    <div class='logo_current'><img class='avatar group_avatar' src='<?php echo e($logo); ?>' alt='' />
+      <label><input type='checkbox' name='logo_remove' value='1' /> <?php echo __('Remove the logo'); ?></label></div>
+<?php endif; ?>
 
     <h2 class='section_heading'><?php echo __('Members'); ?></h2>
     <p class='muted'><?php echo __('The publications of the group are those of its members. With years, only those of the years in the group count.'); ?></p>

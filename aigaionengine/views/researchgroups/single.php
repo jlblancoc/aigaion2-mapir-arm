@@ -45,7 +45,12 @@ $showMembers = function ($list) {
 ?>
 <div class='researchgroup'>
   <div class='profile'>
+<?php $logo = grouplogo_src($group->group_id); ?>
+<?php if ($logo != ''): ?>
+    <img class='avatar group_avatar' src='<?php echo e($logo); ?>' alt='<?php echo e(sprintf(__('Logo of %s'), $group->name)); ?>' />
+<?php else: ?>
     <div class='avatar group_avatar' aria-hidden='true'><?php echo e($initials); ?></div>
+<?php endif; ?>
     <div class='profile_main'>
       <h1 class='header profile_name'><?php echo e($group->name); ?></h1>
       <div class='profile_meta'>

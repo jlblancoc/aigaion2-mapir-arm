@@ -99,7 +99,9 @@ projects are topics with details in `topicproject`
 `topics/projects`). Author
 photos: `helpers/authorphoto_helper.php`, files in
 `AIGAION_ATTACHMENT_DIR/authorphotos/`, served by `export/authorphoto`, set
-by `authors/photo`. ORCID, Scholar and OpenAlex ids: table `authorprofile`
+by `authors/photo`. Group logos use the same helper (`grouplogo_*`, files in
+`grouplogos/`, served by `export/grouplogo`, set in the group form), padded
+with white to a square. ORCID, Scholar and OpenAlex ids: table `authorprofile`
 (`libraries/authorprofile_db.php`), in the author form (several OpenAlex
 ids, as OpenAlex splits some authors). They feed the
 import from OpenAlex (`import/works`, `helpers/openalex_helper.php`), whose

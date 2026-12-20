@@ -15,6 +15,10 @@ $userlogin = getUserLogin();
   <div class='group_cards'>
 <?php foreach ($groups as $group): ?>
     <a class='card group_card' href='<?php echo site_url('researchgroups/show/'.$group->group_id); ?>'>
+<?php $logo = grouplogo_src($group->group_id); ?>
+<?php if ($logo != ''): ?>
+      <img class='avatar group_avatar group_card_logo' src='<?php echo e($logo); ?>' alt='' />
+<?php endif; ?>
       <span class='group_card_name'><?php echo e($group->name); ?></span>
 <?php if ($group->description != ''): ?>
       <span class='group_card_desc'><?php echo e(mb_strimwidth($group->description, 0, 180, '...', 'UTF-8')); ?></span>

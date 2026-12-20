@@ -480,6 +480,8 @@ publications of all its members loaded and deduplicated.
   only as many works as fit in PHP's limit of form fields, each entry gets
   its own time limit, and titles longer than their index column are cut
   there.
+- [x] DONE (tested): group logos, uploaded or taken from an address in the
+  group form, padded with white to a square, on the group page and card.
 - [ ] Production data, after the group approves the member list: the
   group, its members and photos, author merges, imports and publication
   dedupe. The list of 33 people was approved on 2026-12-20, and a backup

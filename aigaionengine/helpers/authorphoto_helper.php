@@ -5,6 +5,8 @@
 | -------------------------------------------------------------------
 |  One square JPEG per author, AIGAION_ATTACHMENT_DIR/authorphotos/<author_id>.jpg,
 |  served by export/authorphoto. Without a photo, the initials are shown.
+|  Logos of research groups, the same way: grouplogos/<group_id>.jpg, served by
+|  export/grouplogo, with white bands that make them square.
 */
 
 define('AUTHORPHOTO_SIZE', 256);
@@ -62,6 +64,15 @@ function author_avatar($author, $class = '')
     where faces usually are. Returns true or a message. */
 function authorphoto_save($author_id, $data)
 {
+    $result = authorphoto_store($data, authorphoto_dir().'/'.intval($author_id).'.jpg', false);
+    authorphoto_files(true);
+    return $result;
+}
+
+/** Writes an image (its bytes) as a square JPEG to $dest: its centered square, or ($pad) all of it with
+    white bands. Returns true or a message. */
+function authorphoto_store($data, $dest, $pad)
+{
     $CI = &get_instance();
     $CI->load->helper('thumbnail');
     if (strlen($data) > THUMBNAIL_MAX_IMAGE) {
@@ -77,26 +88,45 @@ function authorphoto_save($author_id, $data)
     }
     $w = imagesx($image);
     $h = imagesy($image);
-    $side = min($w, $h);
-    $x = intval(($w - $side) / 2);
-    $y = ($h > $w) ? intval(($h - $side) / 4) : 0;
-    $size = min(AUTHORPHOTO_SIZE, $side);
-    $photo = imagecreatetruecolor($size, $size);
-    imagefill($photo, 0, 0, imagecolorallocate($photo, 255, 255, 255));
-    imagecopyresampled($photo, $image, 0, 0, $x, $y, $size, $size, $side, $side);
-    $dest = authorphoto_dir().'/'.intval($author_id).'.jpg';
+    if ($pad) {
+        $size = min(AUTHORPHOTO_SIZE, max($w, $h));
+        $scale = $size / max($w, $h);
+        $dw = max(1, intval(round($w * $scale)));
+        $dh = max(1, intval(round($h * $scale)));
+        $photo = imagecreatetruecolor($size, $size);
+        imagefill($photo, 0, 0, imagecolorallocate($photo, 255, 255, 255));
+        imagecopyresampled($photo, $image, intval(($size - $dw) / 2), intval(($size - $dh) / 2), 0, 0, $dw, $dh, $w, $h);
+    } else {
+        $side = min($w, $h);
+        $x = intval(($w - $side) / 2);
+        $y = ($h > $w) ? intval(($h - $side) / 4) : 0;
+        $size = min(AUTHORPHOTO_SIZE, $side);
+        $photo = imagecreatetruecolor($size, $size);
+        imagefill($photo, 0, 0, imagecolorallocate($photo, 255, 255, 255));
+        imagecopyresampled($photo, $image, 0, 0, $x, $y, $size, $size, $side, $side);
+    }
+    if (!is_dir(dirname($dest))) {
+        @mkdir(dirname($dest), 0775, true);
+    }
     $tmp = $dest.'.tmp';
     $ok = imagejpeg($photo, $tmp, 88) && rename($tmp, $dest);
     if (!$ok) {
         @unlink($tmp);
         return __('The photo could not be written.');
     }
-    authorphoto_files(true);
     return true;
 }
 
 /** Downloads an image and stores it as the photo of an author. Returns true or a message. */
 function authorphoto_from_url($author_id, $url)
+{
+    return authorphoto_fetch($url, function ($data) use ($author_id) {
+        return authorphoto_save($author_id, $data);
+    });
+}
+
+/** Downloads an image and passes its bytes to $store. Returns what that returns, or a message. */
+function authorphoto_fetch($url, $store)
 {
     $CI = &get_instance();
     $CI->load->helper('thumbnail');
@@ -109,7 +139,37 @@ function authorphoto_from_url($author_id, $url)
     if ($download['status'] >= 400) {
         return sprintf(__('It could not be downloaded: %s'), 'HTTP '.$download['status']);
     }
-    return authorphoto_save($author_id, $data);
+    return $store($data);
+}
+
+function grouplogo_file($group_id)
+{
+    return AIGAION_ATTACHMENT_DIR.'/grouplogos/'.intval($group_id).'.jpg';
+}
+
+/** The address of the logo of a research group, or ''. */
+function grouplogo_src($group_id)
+{
+    $file = grouplogo_file($group_id);
+    return is_file($file) ? site_url('export/grouplogo/'.intval($group_id).'/'.filemtime($file)) : '';
+}
+
+/** Stores an image (its bytes) as the logo of a group. Returns true or a message. */
+function grouplogo_save($group_id, $data)
+{
+    return authorphoto_store($data, grouplogo_file($group_id), true);
+}
+
+function grouplogo_from_url($group_id, $url)
+{
+    return authorphoto_fetch($url, function ($data) use ($group_id) {
+        return grouplogo_save($group_id, $data);
+    });
+}
+
+function grouplogo_remove($group_id)
+{
+    @unlink(grouplogo_file($group_id));
 }
 
 function authorphoto_remove($author_id)

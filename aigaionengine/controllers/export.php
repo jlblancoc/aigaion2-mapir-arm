@@ -69,6 +69,23 @@ class Export extends Controller {
 		$this->output->set_output(file_get_contents(authorphoto_dir().'/'.$author_id.'.jpg'));
 	}
 
+	/** export/grouplogo/<group_id>/<version>: the logo of a research group (helpers/authorphoto_helper.php). */
+	function grouplogo()
+	{
+		$this->load->helper('authorphoto');
+		$file = grouplogo_file(intval($this->uri->segment(3, 0)));
+		if (!is_file($file)) {
+			$this->output->set_status_header(404);
+			$this->output->set_header('Content-Type: text/plain');
+			$this->output->set_output('Not found');
+			return;
+		}
+		$this->output->set_header('Content-Type: image/jpeg');
+		$this->output->set_header('Cache-Control: public, max-age=31536000, immutable');
+		$this->output->set_header('Last-Modified: '.gmdate('D, d M Y H:i:s', filemtime($file)).' GMT');
+		$this->output->set_output(file_get_contents($file));
+	}
+
 	/** Pass control to the export/all/ */
 	function index()
 	{

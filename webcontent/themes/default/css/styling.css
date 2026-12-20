@@ -1493,6 +1493,22 @@ img.avatar {
   background      : var(--accent);
   color           : #ffffff;
 }
+img.group_avatar {
+  background      : #ffffff;
+  object-fit      : contain;
+  box-shadow      : 0 0 0 1px var(--border);
+}
+.group_card_logo {
+  width           : 4em;
+  height          : 4em;
+  border-radius   : 10px;
+}
+.logo_current {
+  display         : flex;
+  align-items     : center;
+  gap             : 1em;
+  margin-bottom   : 1em;
+}
 .group_description {
   margin          : 0.6em 0 0 0;
   max-width       : 60em;

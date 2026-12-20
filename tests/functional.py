@@ -10,11 +10,13 @@ import html.parser
 import http.cookiejar
 import os
 import re
+import struct
 import subprocess
 import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 
 ROOT = 'http://localhost:%s/aigaion2/index.php/' % os.environ.get('AIGAION_DEV_PORT', '8088')
 COMPOSE = ['docker', 'compose', '-f', os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'dev', 'compose.yaml')]
@@ -90,6 +92,15 @@ class Client:
         if 'A PHP Error was encountered' in page:
             check(False, 'no PHP error in ' + path)
         return page
+
+
+def png_image(width, height):
+    """A plain red PNG image."""
+    def chunk(kind, data):
+        return struct.pack('>I', len(data)) + kind + data + struct.pack('>I', zlib.crc32(kind + data) & 0xffffffff)
+    rows = b''.join(b'\x00' + b'\xff\x00\x00' * width for _ in range(height))
+    return (b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', width, height, 8, 2, 0, 0, 0))
+            + chunk(b'IDAT', zlib.compress(rows)) + chunk(b'IEND', b''))
 
 
 def jpeg_size(data):
@@ -639,6 +650,18 @@ def test_research_groups(admin):
     admin.request('researchgroups/commit', [('group_id', group), ('name', 'Test Group'), ('member_3_remove', '1'), ('member_3_role', '')])
     check(sql("SELECT author_id FROM researchgroupmember WHERE group_id = %s ORDER BY author_id" % group) == [['1'], ['9']],
           'a member can be removed')
+    wide = png_image(60, 20)
+    page = admin.upload('researchgroups/commit', [('group_id', group), ('name', 'Test Group')], [('logo', 'logo.png', wide, 'image/png')])
+    match = re.search(r'export/grouplogo/%s/[0-9]+' % group, page)
+    check(match is not None and match.group(0) in guest.request('researchgroups'), 'a group gets a logo, shown in its page and the list')
+    if match:
+        data, ctype, cache = guest.raw(match.group(0))
+        check(ctype == 'image/jpeg' and jpeg_size(data) == (60, 60), 'a wide logo is padded to a square')
+    page = admin.upload('researchgroups/commit', [('group_id', group), ('name', 'Test Group'), ('logo_remove', '1')], [])
+    check('export/grouplogo/' not in page, 'the logo can be removed')
+    page = admin.upload('researchgroups/commit', [('group_id', group), ('name', 'Test Group'),
+                                                   ('logo_url', 'http://localhost/aigaion2/tests/fixtures/thumbnail.png')], [])
+    check('export/grouplogo/%s/' % group in page, 'or taken from an address')
     admin.request('researchgroups/commit', [('group_id', ''), ('name', 'Short-lived'), ('add_members', '1')])
     short = value("SELECT group_id FROM researchgroup WHERE name = 'Short-lived'")
     admin.request('researchgroups/delete', [('group_id', short)])

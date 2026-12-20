@@ -83,8 +83,9 @@ class Researchgroups extends Controller {
     $this->output->set_output($output);
   }
 
-  /** The form of researchgroups/edit: the group, its members (member_<author_id>_role, _since, _until,
-      _remove) and the new ones (add_members, ids separated by commas). */
+  /** The form of researchgroups/edit: the group, its logo (an uploaded logo, or logo_url, or logo_remove),
+      its members (member_<author_id>_role, _since, _until, _remove) and the new ones (add_members, ids
+      separated by commas). */
   function commit()
   {
     if (!getUserLogin()->hasRights('publication_edit')) {
@@ -106,6 +107,24 @@ class Researchgroups extends Controller {
     }
     $group_id = $this->researchgroup_db->save($group_id, $name, trim((string) $this->input->post('shortname')),
                                               trim((string) $this->input->post('description')), $url);
+    $logo = isset($_FILES['logo']) ? $_FILES['logo'] : null;
+    $result = true;
+    if ($this->input->post('logo_remove')) {
+      grouplogo_remove($group_id);
+    } else if ($logo != null && $logo['error'] != UPLOAD_ERR_NO_FILE) {
+      if ($logo['error'] == UPLOAD_ERR_INI_SIZE || $logo['error'] == UPLOAD_ERR_FORM_SIZE) {
+        $result = __('The image is too large.');
+      } else if ($logo['error'] != UPLOAD_ERR_OK || !is_uploaded_file($logo['tmp_name'])) {
+        $result = __('The image could not be uploaded.');
+      } else {
+        $result = grouplogo_save($group_id, file_get_contents($logo['tmp_name']));
+      }
+    } else if (trim((string) $this->input->post('logo_url')) != '') {
+      $result = grouplogo_from_url($group_id, $this->input->post('logo_url'));
+    }
+    if ($result !== true) {
+      appendErrorMessage(__('Logo').': '.e($result).'<br/>');
+    }
     $year = function ($value) {
       $value = intval($value);
       return ($value >= 1900 && $value <= 2200) ? $value : null;
@@ -136,6 +155,7 @@ class Researchgroups extends Controller {
       redirect('researchgroups');
     }
     $this->researchgroup_db->delete($group->group_id);
+    grouplogo_remove($group->group_id);
     appendMessage(sprintf(__('The research group "%s" was deleted.'), e($group->name)).'<br/>');
     redirect('researchgroups');
   }
