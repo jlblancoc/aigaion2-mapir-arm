@@ -31,6 +31,12 @@ $filter['origin'][] = array(
 	array('get' => true)
 );
 
+/* The embedded lists and their images: visitors that are not logged in are served as the guest at once, with
+   no session when they have none (filters/guest.php). Before the login filter, which then lets them in. */
+$filter['guest'][] = array(
+	'include', array('export/byauthor,bytopic,bygroup,byid,byauthor_tabbed,bytopic_tabbed,bygroup_tabbed,summary,thumbnail,authorphoto,grouplogo')
+);
+
 /** LOGIN FILTERS
  * The login filter has three variations, each with its own action, and its 
  * own include/exclude parameters.

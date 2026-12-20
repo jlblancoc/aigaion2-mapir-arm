@@ -39,6 +39,12 @@ class LateSession {
         If you don't do that, php will not know the class of the 
         object, and his type will be "__PHP_Incomplete_Class". */
     function _initSession() {
+        if (!empty($GLOBALS['AIGAION_NO_SESSION'])) {
+            // A request served without a session (filters/guest.php): nothing is stored, no cookie is sent
+            $_SESSION = array();
+            $this->bSessionStarted = True;
+            return;
+        }
         //determine sessionname from config...
         //this is done to keep the sessions of two instances of this
         //system separated.

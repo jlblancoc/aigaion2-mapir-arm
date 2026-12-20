@@ -28,6 +28,25 @@ function &get_pipe()
 }
 
 /**
+ * Before the controller is built: a visitor without a session, on a route of the guest filter, gets a session
+ * of this request only (libraries/latesession.php), before anything can start a real one.
+ */
+function guest_session()
+{
+	if (isset($_COOKIE[AIGAION_SITEID])) {
+		return;
+	}
+	@include(APPPATH.'config/filters'.EXT);
+	$PIPE = get_pipe();
+	foreach ((isset($filter['guest']) ? $filter['guest'] : array()) as $conf) {
+		if ($PIPE->_applies($conf)) {
+			$GLOBALS['AIGAION_NO_SESSION'] = true;
+			return;
+		}
+	}
+}
+
+/**
  * Before controller processing
  */
 function pre_filter()

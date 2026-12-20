@@ -255,8 +255,10 @@ Do this before adding new interactive endpoints.
   summary, group, author and project pages, quick searches), on disk, until
   the data changes or a day passes. In production the group page took 2.4 s
   and its tabbed embed 3.1 s.
-- [ ] Serve the public export routes as the guest without a session (bots
-  that do not keep cookies go round the login redirect).
+- [x] DONE (tested): the export routes serve visitors as the guest at
+  once, without the redirects of the login, and without a session when they
+  have none: frames of sites outside ual.es never get the session cookie
+  (SameSite=Lax), so their embedded lists went round the login redirect.
 
 ## Phase 2: authors and duplicates (L)
 

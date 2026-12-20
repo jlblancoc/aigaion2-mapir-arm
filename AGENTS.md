@@ -168,7 +168,10 @@ cached on disk (`helpers/pagecache_helper.php`, filter
 `pagecache`, files in `AIGAION_ATTACHMENT_DIR/cache/`) until a day passes or
 anything writes to the database (hooked in `DB_driver::query()`) or to the
 photos, logos and thumbnails. After changing the database by hand, delete
-that folder.
+that folder. The export routes serve visitors that are not logged in as the
+guest at once (`filters/guest.php`); without a session cookie, as in frames
+of other sites, which do not get the `SameSite=Lax` cookie, with a session of
+that request only (`guest_session()` in `hooks/filters/init.php`).
 
 If you change the export URL segments, also update `mapir_pub_export.php`,
 `HowTo_Use_It.md`, the embed-link builder and this file.

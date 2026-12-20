@@ -927,6 +927,32 @@ def test_page_cache(admin):
     check(fetch(guest, 'researchgroups/show/1')[1] is None, 'on every page')
 
 
+def test_embeds_without_session():
+    print('Embedded lists for visitors without a session')
+
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args):
+            return None
+    bare = urllib.request.build_opener(NoRedirect)  # no cookies, as a frame of another site or a bot
+    guest = Client()
+    guest.request('topics')
+    for path in ('export/byauthor/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none',
+                 'export/bytopic_tabbed/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/type/none',
+                 'export/summary/author/1/all/none/default'):
+        with bare.open(ROOT + path, timeout=60) as response:
+            page = response.read().decode('utf-8', 'replace')
+            cookies = response.headers.get_all('Set-Cookie') or []
+            status = response.status
+        check(status == 200 and not cookies and page == guest.request(path),
+              'served at once, with no cookie, as to a guest with a session: ' + path.split('/')[1])
+    try:
+        bare.open(ROOT + 'topics', timeout=60)
+        status = 200
+    except urllib.error.HTTPError as e:
+        status = e.code
+    check(status in (301, 302, 303), 'the other pages keep the login of the guest')
+
+
 def test_cross_site_posts(admin):
     print('Form posts from other sites')
     form = publication_form(admin, 2)
@@ -1007,6 +1033,7 @@ def main():
     test_cross_site_posts(admin)
     test_limits()
     test_page_cache(admin)
+    test_embeds_without_session()
     test_pagination()
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))

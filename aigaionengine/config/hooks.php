@@ -16,6 +16,14 @@ $hook['pre_system'][] = array(
                                 'filepath' => 'hooks',
                                 'params'   => array()
                                 );
+// Before the controller is built: no session for the guests of the embedded lists that have none
+$hook['pre_controller'][] = array(
+                                'class'    => '',
+                                'function' => 'guest_session',
+                                'filename' => 'init.php',
+                                'filepath' => 'hooks/filters',
+                                'params'   => array()
+                                );
 $hook['post_controller_constructor'][] = array(
                                 'class'    => '',
                                 'function' => 'pre_filter',
