@@ -34,9 +34,8 @@ if (!isset($withlinks)) {
 
 $ext = "html";
 $mime="text/html";
-$pre = '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN"
-   "http://www.w3.org/TR/REC-html40/strict.dtd">'."\n";
-$pre.="<html>\n<head>\n<title>".$header."</title>\n";
+$pre = "<!DOCTYPE html>\n";
+$pre.="<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>".$header."</title>\n";
 if (strlen($cssfile) > 0) {
     $pre.='<link rel="stylesheet" href="' . $pathaigaion . '/export_css/' . $cssfile . '" type="text/css">' . "\n";
 }
@@ -209,40 +208,8 @@ foreach($typenames as $pubtypforcmp=>$pubtype)
                 // end of pub entry:
                 echo '. ';
 
-		// 5) Put only one set of parentheses: ( bibtex, PDF, URL ) 
-		$hasLinks= (intval($withlinks)==1);
-//		var_dump($nonxrefs[$pub_id]->firstattachment);
-		$hasPDF=((isset($nonxrefs[$pub_id]->firstattachment))&&(strlen($nonxrefs[$pub_id]->firstattachment)>0));
-		$hasURL=((isset($nonxrefs[$pub_id]->url))&&(strlen($nonxrefs[$pub_id]->url)>0));
-		if ($hasLinks || $hasPDF || $hasURL)
-			echo '   ';
-
-		if ($hasPDF)
-		{
-			echo ' <a class="aigaion_enlace" href="'.($nonxrefs[$pub_id]->firstattachment).'" target="_blank" > <img src="'.$pathaigaion.'/export_css/pdf_icon.gif" border="0" alt="pdf"></a>';
-		}
-
-		if ($hasURL)
-		{
-			if ($hasPDF) echo '   ';
-			echo ' <a class="aigaion_enlace" href="'.($nonxrefs[$pub_id]->url).'" target="_blank"><img src="'.$pathaigaion.'/export_css/url_icon.png" border="0" alt="www"></a>';
-		}
-		if ($hasLinks)
-		{
-			if ($hasPDF || $hasURL) echo '   ';
-			echo '<a class="aigaion_enlace" href="'.$pathaigaion.'/index.php/export/publication/'.($nonxrefs[$pub_id]->pub_id).'/bibtex" target="_blank"><img src="'.$pathaigaion.'/export_css/bibtex_icon.gif" border="0" alt="bibtex"></a>';
-		}
-		
-	// DOI?
-		if (isset($nonxrefs[$pub_id]->doi) && 0!=strlen($nonxrefs[$pub_id]->doi))
-		{
-			if ($hasLinks || $hasPDF || $hasURL)	echo '   ';
-
-			$d = $nonxrefs[$pub_id]->doi;
-		//	echo 'DOI: <a href="http://dx.doi.org/'.strval($d).'" target="_blank">'.strval($d).'</a> ';
-
-		echo ' <a class="aigaion_enlace" href="http://dx.doi.org/'.strval($d).'" target="_blank"> <img src="'.$pathaigaion.'/export_css/doi_icon.gif" border="0" alt="doi"></a>';
-		}
+		// 5) Links: PDF, web page, BibTeX and DOI
+		echo mapir_export_links($nonxrefs[$pub_id], $pathaigaion, $withlinks);
 
 	//	if ($hasLinks || $hasPDF || $hasURL)
 	//		echo ')';

@@ -531,4 +531,131 @@ function mapir_export_short_name($author)
     }
     return htmlspecialchars($name, ENT_QUOTES, 'UTF-8');
 }
+/** The links of a publication in the embedded lists: PDF, web page, BibTeX (when $withlinks is 1) and DOI,
+    as icons. Shared by the views/export/mapir_* lists. */
+function mapir_export_links($pub, $pathaigaion, $withlinks)
+{
+    $hasLinks = (intval($withlinks) == 1);
+    $hasPDF = isset($pub->firstattachment) && strlen($pub->firstattachment) > 0;
+    $hasURL = isset($pub->url) && strlen($pub->url) > 0;
+    $esc = function ($s) {
+        return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    };
+    $out = '';
+    if ($hasLinks || $hasPDF || $hasURL) {
+        $out .= '   ';
+    }
+    if ($hasPDF) {
+        $out .= ' <a class="aigaion_enlace" href="'.$esc($pub->firstattachment).'" target="_blank" rel="noopener"> <img src="'.$pathaigaion.'/export_css/pdf_icon.gif" border="0" alt="pdf"></a>';
+    }
+    if ($hasURL) {
+        if ($hasPDF) {
+            $out .= '   ';
+        }
+        $out .= ' <a class="aigaion_enlace" href="'.$esc($pub->url).'" target="_blank" rel="noopener"><img src="'.$pathaigaion.'/export_css/url_icon.png" border="0" alt="www"></a>';
+    }
+    if ($hasLinks) {
+        if ($hasPDF || $hasURL) {
+            $out .= '   ';
+        }
+        $out .= '<a class="aigaion_enlace" href="'.$pathaigaion.'/index.php/export/publication/'.intval($pub->pub_id).'/bibtex" target="_blank" rel="nofollow noopener"><img src="'.$pathaigaion.'/export_css/bibtex_icon.gif" border="0" alt="bibtex"></a>';
+    }
+    if (isset($pub->doi) && strlen($pub->doi) != 0) {
+        if ($hasLinks || $hasPDF || $hasURL) {
+            $out .= '   ';
+        }
+        $doi = preg_replace('#^https?://(dx\.)?doi\.org/#i', '', trim($pub->doi));
+        $out .= ' <a class="aigaion_enlace" href="https://doi.org/'.$esc($doi).'" target="_blank" rel="noopener"> <img src="'.$pathaigaion.'/export_css/doi_icon.gif" border="0" alt="doi"></a>';
+    }
+    return $out;
+}
+
+/** One publication of the image lists (views/export/mapir_formatted_image_list*.php): a year line when the
+    year changes ($yearold keeps the last one), then the thumbnail, authors, title, venue, ranking and links.
+    $pubtype is the section title or type of the publication. Needs helpers/my_userfields.php and the
+    thumbnail helper. */
+function mapir_export_image_entry($pub, $pathaigaion, $withlinks, $pubtype, $hide_bullets, &$yearold)
+{
+    $esc = function ($s) {
+        return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+    };
+    $endline = "</li>\n";
+    if (intval($pub->year) != intval($yearold)) {
+        echo '<li class="aigaion_nobulletline">'."\n".'<div class="aigaion_divyear">'.$pub->year."</div>\n".$endline;
+        $yearold = $pub->year;
+    }
+    $hasURL = isset($pub->url) && strlen($pub->url) > 0;
+    $hasNOTE = isset($pub->note) && strlen($pub->note) > 0;
+
+    echo ($hide_bullets ? '<li class="aigaion_nobulletpubline">' : '<li class="aigaion_publine">')."\n";
+    echo '<div class="aigaion_publication">'."\n";
+
+    // An uploaded image, img_url (or its local copy), the first page of the PDF, or the default icon
+    echo "<div class='aigaion_publication_image'>\n";
+    $userfields_map = my_parse_pub_userfields($pub);
+    $imgPath = thumbnail_src($pub->pub_id, isset($userfields_map['img_url']) ? $userfields_map['img_url'] : '');
+    if ($imgPath == '') {
+        $imgPath = $pathaigaion.'/export_css/default_pub_icon.png';
+    }
+    $img = "	<img src='".$esc($imgPath)."' alt='' loading='lazy' />\n";
+    if ($hasURL) {
+        echo ' <a href="'.$esc($pub->url).'" target="_blank" rel="noopener" tabindex="-1">'.$img.'</a>';
+    } else {
+        echo $img;
+    }
+    echo "</div>\n";
+
+    echo "<div class='aigaion_publication_info'>\n";
+    echo "<p class='authors'>";
+    foreach ($pub->authors as $author) {
+        echo mapir_export_short_name($author).', ';
+    }
+    echo "</p>";
+
+    echo "<p class='title'>";
+    if ($hasURL) {
+        echo ' <a class="aigaion_enlace" href="'.$esc($pub->url).'" target="_blank" rel="noopener">';
+    }
+    echo strval($pub->title);
+    if ($hasNOTE) {
+        echo ' ['.$pub->note.']';
+    }
+    if ($hasURL) {
+        echo '</a>';
+    }
+    echo '</p>';
+
+    echo "<p class='journal'>";
+    if (stripos($pubtype, 'Theses') !== false || stripos($pubtype, 'thesis') !== false) {
+        echo strval($pub->school).', ';
+    }
+    if (stripos($pubtype, 'Misc') !== false || stripos($pubtype, 'Patents') !== false) {
+        echo strval($pub->howpublished).', ';
+    }
+    if (stripos($pub->title, '(in spanish)') !== false) {
+        echo '<img src="'.$pathaigaion.'/export_css/espania.gif" title="(in spanish)" width="16" alt="(in spanish)"> ';
+    }
+    foreach (array('journal', 'booktitle', 'edition', 'series', 'location', 'institution', 'organization') as $field) {
+        if (strlen((string) $pub->$field) != 0) {
+            echo $pub->$field.', ';
+        }
+    }
+    foreach (array('volume' => 'vol. ', 'number' => 'no. ', 'chapter' => 'ch. ') as $field => $prefix) {
+        if (strlen((string) $pub->$field) != 0) {
+            echo $prefix.' '.$pub->$field.', ';
+        }
+    }
+    if (isset($pub->firstpage) && strlen($pub->firstpage) != 0) {
+        echo 'pp. '.strval($pub->firstpage).'-'.strval($pub->lastpage).', ';
+    } else if (isset($pub->pages) && strlen($pub->pages) != 0) {
+        echo 'pp. '.str_replace('--', '-', strval($pub->pages)).', ';
+    }
+    echo strval($pub->year);
+    my_print_pub_ranking($pub);
+    echo '. ';
+    echo '</p>';
+
+    echo mapir_export_links($pub, $pathaigaion, $withlinks);
+    echo "</div>\n</div>\n".$endline;
+}
 ?>

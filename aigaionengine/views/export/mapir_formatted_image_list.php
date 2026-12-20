@@ -55,9 +55,8 @@ $typenames = mapir_export_typenames();  // Section title of each publication typ
 // Start composing the page
 $ext = "html";
 $mime = "text/html";
-$pre = '<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0//EN"
-   "http://www.w3.org/TR/REC-html40/strict.dtd">'."\n";
-$pre.="<html>\n<head>\n<title>".$header."</title>\n";
+$pre = "<!DOCTYPE html>\n";
+$pre.="<html>\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>".$header."</title>\n";
 if (strlen($cssfile)>0)
 	$pre.='<link rel="stylesheet" href="'.$pathaigaion.'/export_css/'.$cssfile.'" type="text/css">'."\n";
 $pre.="</head>\n<body>\n";
@@ -102,179 +101,6 @@ $pubscount=0;
 
 
 /*=======================================================================================================*/
-// Auxiliary functions:
-function myPrintWithComma($str)
-{
-	if (0!=strlen($str))
-		echo "$str, ";
-}
-
-function myPrintWithPrefix($p, $str)
-{
-	if (0!=strlen($str))
-		echo "$p $str, ";
-}
-
-function myPrintNewElement(&$nonxrefs,$pub_id,&$pathaigaion,&$withlinks,&$pubtype, $hide_bullets)
-{
-//Some definitions
-	// NEW: Define a specific class for hidden bullets
-	$beginline_bullet = '<li class="aigaion_publine">'."\n";
-	$beginline_no_bullet_pub = '<li class="aigaion_nobulletpubline">'."\n"; // New class for no bullets on publication entry
-	$beginline_no_bullet_ctrl = '<li class="aigaion_nobulletline">'."\n"; // Used for control lines (Year/Type headers)
-	$endline = "</li>\n";
-	$begindivyear = '<div class="aigaion_divyear">';
-	$enddivyear = "</div>\n";
-	$beginpubli = '<div class="aigaion_publication">'."\n"; //  &#9642;  ";  // Black square (it's easier than CSS's ul/li with the mess of years, etc.)
-	$endpubli = "</div>\n";
-    
-    // Choose the correct start tag for a publication entry
-    $publine_start_tag = ($hide_bullets) ? $beginline_no_bullet_pub : $beginline_bullet;
-
-
-	global $yearold;
-
-	// Header for each new year --------------
-	if (intval($nonxrefs[$pub_id]->year)!=intval($yearold))
-	{
-		// Use the existing no-bullet class for the year header (control line)
-		echo $beginline_no_bullet_ctrl.$begindivyear.$nonxrefs[$pub_id]->year.$enddivyear.$endline;		
-		$yearold=$nonxrefs[$pub_id]->year;
-	}
-
-	// Public. data -------------------------
-	$hasLinks= (intval($withlinks)==1);
-	$hasPDF=((isset($nonxrefs[$pub_id]->firstattachment))&&(strlen($nonxrefs[$pub_id]->firstattachment)>0));
-	$hasURL=((isset($nonxrefs[$pub_id]->url))&&(strlen($nonxrefs[$pub_id]->url)>0));
-    $hasNOTE=((isset($nonxrefs[$pub_id]->note))&&(strlen($nonxrefs[$pub_id]->note)>0));
-
-	echo $publine_start_tag.$beginpubli;
-
-	// 0) IMAGE
-	echo "<div class='aigaion_publication_image'>"."\n";
-
-        $userfields_map = my_parse_pub_userfields($nonxrefs[$pub_id]);
-        // An uploaded image, img_url (or its local copy), the first page of the PDF, or the default icon
-        $imgPath = thumbnail_src($pub_id, isset($userfields_map['img_url']) ? $userfields_map['img_url'] : '');
-        if ($imgPath == '') {
-            $imgPath = $pathaigaion . '/export_css/default_pub_icon.png';
-        }
-
-	if ($hasURL)
-	{
-		echo ' <a href="'.($nonxrefs[$pub_id]->url).'" target="_blank">';
-		echo "	<img src='".$imgPath."'  />"."\n";
-		echo '</a>';
-	}
-	else
-		echo "	<img src='".$imgPath."'  />"."\n";
-
-	echo "</div>"."\n";
-
-
-	echo "<div class='aigaion_publication_info'>"."\n";
-	// 1) AUTHOR NAMES
-	echo "<p class='authors'>";
-	foreach ($nonxrefs[$pub_id]->authors as $author)
-	{
-		echo mapir_export_short_name($author);
-		echo ", ";
-	}
-	echo "</p>";
-
-
-	// 2) TITLE
-	echo "<p class='title'>";
-	if ($hasURL)
-		echo ' <a class="aigaion_enlace" href="'.($nonxrefs[$pub_id]->url).'" target="_blank">';
-	echo strval($nonxrefs[$pub_id]->title);
-    // Note:
-	if ($hasNOTE)
-	    echo ' ['.$nonxrefs[$pub_id]->note.']';
-	if ($hasURL)
-		echo '</a>';
-	echo '</p>';
-
-
-	// 3) JOURNAL-CONFERENCE:
-	echo "<p class='journal'>";
-
-	//cga Add additional info for theses
-	if ( (stripos($pubtype,'Theses')!==FALSE) || (stripos($pubtype,'thesis')!==FALSE) )
-		echo strval($nonxrefs[$pub_id]->school). ', ';
-
-	//cga Add additional info for Patents
-	if ( (stripos($pubtype,'Misc')!==FALSE) || (stripos($pubtype,'Patents')!==FALSE) )
-		echo strval($nonxrefs[$pub_id]->howpublished). ', ';
-
-	if (stripos($nonxrefs[$pub_id]->title,'(in spanish)')!==FALSE)
-		echo '<img src="'.$pathaigaion.'/export_css/espania.gif" title="(in spanish)" width="16" alt="(in spanish)"> ';
-
-	//Standard data
-	myPrintWithComma($nonxrefs[$pub_id]->journal);
-	myPrintWithComma($nonxrefs[$pub_id]->booktitle);
-
-	// 4) Rest of info, if available:
-	myPrintWithComma($nonxrefs[$pub_id]->edition);
-	myPrintWithComma($nonxrefs[$pub_id]->series);
-	myPrintWithComma($nonxrefs[$pub_id]->location);
-	myPrintWithComma($nonxrefs[$pub_id]->institution);
-	myPrintWithComma($nonxrefs[$pub_id]->organization);
-
-	myPrintWithPrefix("vol. ",$nonxrefs[$pub_id]->volume);
-	myPrintWithPrefix("no. ",$nonxrefs[$pub_id]->number);
-	myPrintWithPrefix("ch. ",$nonxrefs[$pub_id]->chapter);
-	// pages?
-	if (isset($nonxrefs[$pub_id]->firstpage) && 0!=strlen($nonxrefs[$pub_id]->firstpage))
-	{
-		echo 'pp. '.strval($nonxrefs[$pub_id]->firstpage).'-'.strval($nonxrefs[$pub_id]->lastpage).', ';
-	}
-	else if (isset($nonxrefs[$pub_id]->pages) && 0!=strlen($nonxrefs[$pub_id]->pages))
-	{
-		echo 'pp. '.str_replace('--', '-', strval($nonxrefs[$pub_id]->pages)).', ';
-	}
-
-	// Year:
-	echo strval($nonxrefs[$pub_id]->year);
-
-        // Ranking:
-        my_print_pub_ranking($nonxrefs[$pub_id]);
-
-        // end of pub entry:
-        echo '. ';
-	echo '</p>';
-
-	// 5) Downloads
-	if ($hasLinks || $hasPDF || $hasURL)
-		echo '   ';
-	//PDF
-	if ($hasPDF)
-		echo ' <a class="aigaion_enlace" href="'.($nonxrefs[$pub_id]->firstattachment).'" target="_blank" > <img src="'.$pathaigaion.'/export_css/pdf_icon.gif" border="0" alt="pdf"></a>';
-
-	//URL
-	if ($hasURL)
-	{
-		if ($hasPDF) echo '   ';
-		echo ' <a class="aigaion_enlace" href="'.($nonxrefs[$pub_id]->url).'" target="_blank"><img src="'.$pathaigaion.'/export_css/url_icon.png" border="0" alt="www"></a>';
-	}
-	//BibTex
-	if ($hasLinks)
-	{
-		if ($hasPDF || $hasURL) echo '   ';
-		echo '<a class="aigaion_enlace" href="'.$pathaigaion.'/index.php/export/publication/'.($nonxrefs[$pub_id]->pub_id).'/bibtex" target="_blank"><img src="'.$pathaigaion.'/export_css/bibtex_icon.gif" border="0" alt="bibtex"></a>';
-	}
-	// DOI?
-	if (isset($nonxrefs[$pub_id]->doi) && 0!=strlen($nonxrefs[$pub_id]->doi))
-	{
-		if ($hasLinks || $hasPDF || $hasURL)	echo '   ';
-		$d = $nonxrefs[$pub_id]->doi;
-		echo ' <a class="aigaion_enlace" href="http://dx.doi.org/'.strval($d).'" target="_blank"> <img src="'.$pathaigaion.'/export_css/doi_icon.gif" border="0" alt="doi"></a>';
-	}
-	// 6) End: close the info div, the publication div and the list item
-	echo "</div>\n".$endpubli.$endline;
-}
-
-/*=======================================================================================================*/
 
 // For each publication type, make a list of the pub_id's included in that category:
 $myPubsIndex = array();
@@ -302,7 +128,7 @@ if (strcmp($sort,"year") == 0)
 		if ( intval($nonxrefs[$pub_id]->year) >= intval($maxyeartopublish) )
 		{
 			$pubtype = $nonxrefs[$pub_id]->pub_type;
-			myPrintNewElement($nonxrefs,$pub_id,$pathaigaion,$withlinks,$pubtype, $hide_bullets);
+			mapir_export_image_entry($nonxrefs[$pub_id], $pathaigaion, $withlinks, $pubtype, $hide_bullets, $yearold);
 		}
 	}
 }
@@ -322,11 +148,10 @@ else
 		echo $beginline_no_bullet.$begindivtype."<h2>";
 		echo "$pubtype (".strval($pubscount).")"."</h2>".$enddivtype.$endline;
 
-		global $yearold;
 		$yearold=0;
 		foreach($myPubsIndex[$pubtype] as $pub_id)
 		{
-			myPrintNewElement($nonxrefs,$pub_id,$pathaigaion,$withlinks,$pubtype, $hide_bullets);
+			mapir_export_image_entry($nonxrefs[$pub_id], $pathaigaion, $withlinks, $pubtype, $hide_bullets, $yearold);
 		}
 		flush();
 	}

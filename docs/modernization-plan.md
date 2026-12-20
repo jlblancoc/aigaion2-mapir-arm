@@ -482,11 +482,14 @@ publications of all its members loaded and deduplicated.
 
 URLs and CSS class names stay as they are.
 
-- [ ] HTML5 doctype, `https://doi.org/` links, `loading="lazy"` and `alt`
-  text on thumbnails, `rel="noopener"` on links that open a new tab.
-- [ ] Move the per-entry code duplicated in `mapir_formatted_image_list.php`
-  and `mapir_formatted_image_list_embed.php` into one helper.
-- [ ] Responsive image list (thumbnail above the text on narrow screens).
+- [x] DONE (tested): HTML5 doctype, `https://doi.org/` links,
+  `loading="lazy"` and `alt` text on thumbnails, `rel="noopener"` on links
+  that open a new tab, and escaped addresses.
+- [x] DONE (tested): the per-entry code of `mapir_formatted_image_list.php`
+  and `mapir_formatted_image_list_embed.php` is one helper,
+  `mapir_export_image_entry()`, and the links of the three lists another.
+- [x] DONE: responsive image list (thumbnail above the text, left-aligned,
+  in pages or frames narrower than 480px).
 - [ ] Cache the rendered export pages, invalidated when any publication,
   author or topic changes.
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render
@@ -498,10 +501,10 @@ URLs and CSS class names stay as they are.
 - [x] DONE: author names in the embedded lists keep their accents and put
   "Jr." after the surname; they were built from the accent-free search key.
   Page ranges print as "45-60" instead of BibTeX's "45--60".
-- [ ] About 26,000 of the 41,000 export requests in two weeks were BibTeX
-  links and "choose export format" pages, mostly with no referrer, which
-  looks like crawlers. Mark those links `rel="nofollow"` and those pages
-  `noindex`.
+- [x] DONE: about 26,000 of the 41,000 export requests in two weeks were
+  BibTeX links and "choose export format" pages, mostly with no referrer,
+  which looks like crawlers. Those links are `rel="nofollow"` and those
+  pages (and RIS) send `X-Robots-Tag: noindex`.
 
 ## Phase 6: platform and maintenance (ongoing)
 

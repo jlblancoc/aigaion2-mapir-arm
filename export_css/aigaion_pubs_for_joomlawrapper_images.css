@@ -88,3 +88,17 @@ div.aigaion_divtype { /* Division for showing the type of some publications (boo
   padding-bottom:0px; 
   padding-top:0px;
 }
+
+/* Narrow pages and frames (phones): the thumbnail above the text */
+@media (max-width: 480px) {
+  .aigaion_publication {
+    text-align:left;
+  }
+  .aigaion_publication .aigaion_publication_image {
+    float:none;
+    margin:0 0 8px 0;
+  }
+  .aigaion_publication .aigaion_publication_image > img, .aigaion_publication .aigaion_publication_image > a > img {
+    width:120px;
+  }
+}

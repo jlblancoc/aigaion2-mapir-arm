@@ -1,4 +1,5 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
+header('X-Robots-Tag: noindex');  // Crawlers follow these links a lot; the lists are what to index
 /**
 this view shows a form that asks you the format in which you want to export the data
 It needs several view parameters:

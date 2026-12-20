@@ -55,11 +55,12 @@ parameters as URL segments after `index.php/export/`:
   and "By Year" tabs with collapsible type sections (inline CSS and JS). Both
   tabs use `mapir_formatted_image_list_embed.php`, the body-only twin of
   `mapir_formatted_image_list.php`; `list_type` only decides `hide_bullets`.
-  Per-entry rendering is duplicated between these two image views: keep them
-  in sync. The section title of each publication type
+  Both draw each entry with `mapir_export_image_entry()`, and all three
+  lists their links with `mapir_export_links()`. The section title of each publication type
   (`mapir_export_typenames()`, every type has one) and the short author
   names (`mapir_export_short_name()`) are shared by all three list views, in
-  `helpers/export_helper.php`.
+  `helpers/export_helper.php`. BibTeX, RIS and format-choice pages send
+  `X-Robots-Tag: noindex`.
 - Ordering and type filtering: `getForTopicAsOrderedMap()` and
   `getForAuthorAsOrderedMap()` in `libraries/publication_db.php`, and
   `getPublicationsAsOrderedMap()` in `libraries/researchgroup_db.php`.
