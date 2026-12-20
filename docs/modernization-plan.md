@@ -317,6 +317,12 @@ redirect. The surviving record uses the spelling the person prefers.
 ## Phase 4: look and feel (L)
 
 - [ ] New base layout:
+  - [x] DONE: a first refresh of the default theme, in CSS only (a "modern
+    look" section at the end of `styling.css`): 14px system font instead
+    of 10px Verdana, colors as CSS variables, a white page card, a lighter
+    menu, section headers with an accent rule, messages with a colored
+    edge, rounded inputs, primary-colored buttons and visible keyboard
+    focus. The embedded export lists keep their own style sheets.
   - HTML5 doctype and a viewport meta tag.
   - CSS grid with a collapsible sidebar and a system font stack.
   - Colors as CSS variables (light and dark), readable sizes, and a print

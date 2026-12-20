@@ -521,3 +521,186 @@ ul.tagcloud li.t3 a {
 .header1  {  font-weight: bold;   font-family: arial; font-size: 140%; margin-top: 0.2em;} 
 .header2 {  font-weight: bold;   font-family: arial; font-size: 120%; margin-top: 0.2em;} 
 .header3 {  font-style:  italic; font-family: arial; font-size: 120%; margin-top: 0.2em;}
+
+/* ==== MODERN LOOK ====
+   Overrides the rules above: a larger system font, lighter panels, clearer headers, messages, inputs and
+   buttons, and visible keyboard focus. The layout is sized in em, so it grows with the font. */
+:root {
+  --page-bg       : #e9edf2;
+  --panel-bg      : #ffffff;
+  --menu-bg       : #f5f7fa;
+  --border        : #d9dfe6;
+  --text          : #1f2933;
+  --muted         : #5f6b7a;
+  --accent        : #1b6896;
+  --accent-dark   : #12506f;
+  --accent-light  : #e6f0f7;
+  --row-alt       : #f4f6f8;
+  --danger        : #c62828;
+  --danger-bg     : #fdecea;
+}
+html, body, p, td, input, textarea, select, button {
+  font-family     : system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size       : 14px;
+  color           : var(--text);
+}
+body {
+  background-color: var(--page-bg);
+  line-height     : 1.45;
+}
+#main_holder, #login_holder {
+  background-color: var(--panel-bg);
+  border          : none;
+  border-radius   : 10px;
+  box-shadow      : 0 1px 3px rgba(16, 24, 40, 0.10), 0 4px 16px rgba(16, 24, 40, 0.06);
+  overflow        : hidden;
+}
+#main_holder {
+  width           : 92%;
+  max-width       : 92em;
+  min-width       : 54em;
+  margin          : 16px auto;
+}
+#header_holder {
+  background-color: var(--panel-bg);
+  border-bottom   : 1px solid var(--border);
+}
+#menu_holder {
+  background-color: var(--menu-bg);
+  border          : 1px solid var(--border);
+  border-radius   : 8px;
+}
+#content_holder {
+  background-color: var(--panel-bg);
+  border          : none;
+}
+#footer_holder {
+  background-color: transparent;
+  border          : none;
+  border-top      : 1px solid var(--border);
+  color           : var(--muted);
+  font-size       : 0.85em;
+}
+#footer_holder, #footer_holder td, #footer_holder p {
+  color           : var(--muted);
+}
+
+/* Menu */
+li.mainmenu-header {
+  color           : var(--muted);
+  font-size       : 0.78em;
+  font-weight     : 600;
+  letter-spacing  : 0.06em;
+  margin-top      : 1.2em;
+}
+li.mainmenu {
+  background      : transparent;
+  border-radius   : 5px;
+  margin          : 0 0 1px 0;
+  padding         : 0.25em 0.5em;
+}
+li.mainmenu:hover {
+  background      : var(--accent-light);
+}
+li.mainmenu a {
+  display         : block;
+  color           : var(--text);
+}
+li.mainmenu a:hover {
+  color           : var(--accent);
+  text-decoration : none;
+}
+
+/* Links, headers and messages */
+a, a:link, a:visited, a:hover, a:active {
+  color           : var(--accent);
+}
+a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+  outline         : 2px solid var(--accent);
+  outline-offset  : 2px;
+}
+.header {
+  background      : transparent;
+  border-bottom   : 2px solid var(--accent);
+  border-radius   : 0;
+  padding         : 0.2em 0 0.3em 0;
+  margin          : 0.4em 0 1em 0;
+  font-size       : 1.3em;
+  font-weight     : 600;
+}
+.header1, .header2, .header3 {
+  font-family     : inherit;
+}
+.message, .errormessage {
+  margin          : 0.8em 0;
+  padding         : 0.7em 1em;
+  border          : none;
+  border-radius   : 6px;
+  font-size       : 0.95em;
+}
+.message {
+  background-color: var(--accent-light);
+  border-left     : 4px solid var(--accent);
+}
+.errormessage {
+  background-color: var(--danger-bg);
+  border-left     : 4px solid var(--danger);
+  color           : var(--text);
+}
+.errortext {
+  color           : var(--danger);
+}
+
+/* Forms */
+input, textarea, select {
+  border          : 1px solid #c3ccd6;
+  border-radius   : 5px;
+  padding         : 0.3em 0.45em;
+  background-color: #ffffff;
+}
+input:hover, textarea:hover, select:hover {
+  background-color: #ffffff;
+  border-color    : #94a3b4;
+}
+input:focus, textarea:focus, select:focus {
+  background-color: #ffffff;
+  border-color    : var(--accent);
+  box-shadow      : 0 0 0 3px rgba(27, 104, 150, 0.15);
+  outline         : none;
+}
+input[type=checkbox], input[type=radio] {
+  padding         : 0;
+  box-shadow      : none;
+  accent-color    : var(--accent);
+}
+input[type=submit], input[type=button], input[type=reset], button {
+  background-color: var(--accent);
+  border          : 1px solid var(--accent);
+  border-radius   : 5px;
+  color           : #ffffff;
+  cursor          : pointer;
+  padding         : 0.35em 1em;
+}
+input[type=submit]:hover, input[type=button]:hover, input[type=reset]:hover, button:hover {
+  background-color: var(--accent-dark);
+  border-color    : var(--accent-dark);
+}
+input.required, textarea.required, select.required {
+  border-color    : #e0a3a3;
+  background-color: #fff8f8;
+}
+input.nonstandard, textarea.nonstandard, select.nonstandard {
+  background-color: #f5f7fa;
+}
+
+/* Lists of publications */
+div.publication_summary {
+  padding         : 0.5em 0.8em 0.7em 0.8em;
+  border-radius   : 6px;
+}
+div.publication_summary.odd {
+  background      : var(--row-alt);
+}
+div.publication {
+  border          : none;
+}
