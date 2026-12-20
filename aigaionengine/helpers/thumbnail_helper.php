@@ -156,7 +156,7 @@ function thumbnail_from_pdf($file, $dest)
 {
     $head = @file_get_contents($file, false, null, 0, 1024);
     if ($head === false || strpos($head, '%PDF') === false) {
-        return __('The attachment is not a PDF file.');
+        return __('It is not a PDF file.');
     }
     $pdftoppm = thumbnail_pdftoppm();
     if ($pdftoppm == '') {
@@ -293,7 +293,8 @@ function thumbnail_generate($publication)
             if (!is_array($download)) {
                 $result = $download;
             } else if ($download['status'] >= 400) {
-                $result = sprintf(__('The attachment gave HTTP status %d.'), $download['status']);
+                $result = sprintf($source['attachment'] ? __('The attachment gave HTTP status %d.') : __('It gave HTTP status %d.'),
+                                  $download['status']);
             } else {
                 $result = thumbnail_from_pdf($download['file'], $dest);
             }
