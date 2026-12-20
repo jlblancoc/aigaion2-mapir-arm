@@ -16,9 +16,9 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
   - The type and accent fixes of Phase 5, and PHP 8.5 readiness in Phase 6.
 - **Next, in this order:**
   1. DONE: Phase 3, the "Start from..." box.
-  2. Phase 4 layout: HTML5 doctype, a viewport and a layout for phones, the
-     login in the header, then the header search, the list filter bar and
-     the embed-link builder.
+  2. Phase 4 layout: DONE for the HTML5 doctype, a viewport and a layout
+     for phones, and the login in the header. Next the header search, the
+     list filter bar and the embed-link builder.
   3. The rest of Phase 3: duplicate-publication check on save,
      autocomplete for journals and keywords, generated thumbnails.
 - **Way of working:**
@@ -365,11 +365,14 @@ redirect. The surviving record uses the spelling the person prefers.
     menu, section headers with an accent rule, messages with a colored
     edge, rounded inputs, primary-colored buttons and visible keyboard
     focus. The embedded export lists keep their own style sheets.
-  - HTML5 doctype and a viewport meta tag.
-  - CSS grid with a collapsible sidebar and a system font stack.
-  - Colors as CSS variables (light and dark), readable sizes, and a print
-    style sheet.
-  - One maintained theme instead of three.
+  - [x] DONE: HTML5 doctype and a viewport meta tag.
+  - [x] DONE: CSS grid with a collapsible sidebar and a system font stack.
+    Below 800px the menu hides behind a button of the header, and the
+    publication form stacks its fields.
+  - [x] DONE: colors as CSS variables, readable sizes, and print rules
+    (only the content is printed). A dark variant is still to do.
+  - [x] DONE: one maintained theme instead of three. A user preference for
+    a removed theme falls back to the default one silently.
 - [ ] Header search with instant results grouped by authors, publications and
   topics (limited and paginated).
 - [ ] Publication lists: a filter bar (years, type, topic, author, has PDF),
@@ -388,7 +391,10 @@ redirect. The surviving record uses the spelling the person prefers.
   dependencies.
 - [ ] Accessibility: labels on every input, visible focus,
   keyboard-operable pickers, enough contrast.
-- [ ] Move the login form out of the sidebar into a header button.
+- [x] DONE: move the login form out of the sidebar into a header button
+  (a dropdown, `views/usermenu.php`), with the user's own pages in the same
+  place once logged in. Languages moved to the footer, and the dead
+  SourceForge banner shown after each login is gone.
 - [ ] New strings go through gettext (`__()`) like the existing ones.
 
 ## Phase 5: embedded export views (S)

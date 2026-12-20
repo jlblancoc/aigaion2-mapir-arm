@@ -1,12 +1,11 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="en">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Large-Scale Mapping & Localization with Sparse Landmarks - A Web Based Annotated Bibliography - Aigaion 2.0</title>
-    <link href="{ROOT}/webcontent/themes/default/css/positioning.css" rel="stylesheet" type="text/css" media="screen,projection,tv" />
-    <link href="{ROOT}/webcontent/themes/default/css/styling.css"     rel="stylesheet" type="text/css" media="screen,projection,tv" />
-    <link href="{ROOT}/webcontent/themes/default/css/positioning.css" rel="stylesheet" type="text/css" media="screen,projection,tv" />
-    <link href="{ROOT}/webcontent/themes/default/css/styling.css"     rel="stylesheet" type="text/css" media="screen,projection,tv" />
+    <link href="{ROOT}/webcontent/themes/default/css/positioning.css" rel="stylesheet" type="text/css" />
+    <link href="{ROOT}/webcontent/themes/default/css/styling.css"     rel="stylesheet" type="text/css" />
   </head>
   <body>
     <script type="text/javascript" src="{ROOT}/webcontent/javascript/tree.js"></script>
@@ -21,21 +20,32 @@
     </script>
 
     <div id="main_holder">
-      <!-- Aigaion header: Logo, simple search form -->
-      <div id="header_holder">
-        <div id='quicksearch'>
-          <form action="{ROOT}/index.php/search/quicksearch" method="post">
-<div>
+      <!-- Aigaion header: menu button (narrow screens), name, search, login or user menu -->
+      <header id="header_holder">
+        <button type="button" id="menu_toggle" aria-controls="menu_holder" aria-expanded="false" title="Menu"
+          onclick="var open = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', open);"><span></span><span></span><span></span></button>
+        <a href="{ROOT}/index.php" id="page_title"><span class='brand_name'>Aigaion</span><span class='brand_site'>A Web Based Annotated Bibliography</span></a>        <div id='quicksearch'>
+          <form action="{ROOT}/index.php/search/quicksearch" method="post" role="search">
 
 <input type="hidden" name="formname" value="simplesearch" />
-<input type="text" name="searchstring" value="" size="25"  /><input type="submit" name="submit_search" value="Search"  /></div>
-</form>        </div>  
-                &nbsp;<a href="{ROOT}/index.php" id="page_title"><img border=0 src='{ROOT}/webcontent/themes/default/img/aigaion2.png'/></a>        
-      </div>
+<input type='search' name='searchstring' aria-label='Search' placeholder='Search publications, authors, topics...' autocomplete='off' /><button type='submit' name='submit_search' value='1'>Search</button>
+</form>        </div>
+        <div id="usermenu">
+  <details class="dropdown">
+    <summary class="button">Login</summary>
+    <div class="dropdown_panel">
+      <form action="{ROOT}/index.php/login/dologin/publications/show/1" method="post" class="loginbox">        <label>Name <input type="text" name="loginName" autocomplete="username" /></label>
+        <label>Password <input type="password" name="loginPass" autocomplete="current-password" /></label>
+        <label class="checkbox"><input name="remember" type="checkbox" /> Remember me</label>
+        <button type="submit">Login</button>
+      </form>    </div>
+  </details>
+</div>
+      </header>
       <!-- End of header -->
 
       <!-- Aigaion menu -->
-<div id="menu_holder">
+<nav id="menu_holder" aria-label="Menu">
   <ul class="mainmenu">
     <li class="mainmenu-header">BROWSE</li>
     <li><ul class="mainmenu">
@@ -47,61 +57,27 @@
     <li class="mainmenu"><a href="{ROOT}/index.php/publications/unassigned">Unassigned</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/publications/showlist/recent">Recent</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/search">Search</a></li>
-
     </ul></li>
-    <li class="mainmenu-spacer"></li>
     <li class="mainmenu-header">EXPORT</li>
     <li><ul class="mainmenu">
     <li class="mainmenu"><a href="{ROOT}/index.php/export">Export all publications</a></li>
         </ul></li>
 
         
-    <li class="mainmenu-spacer"></li>
     <li class="mainmenu-header">SITE</li>
     <li><ul class="mainmenu">
     <li class="mainmenu"><a href="{ROOT}/index.php/help">Help</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/help/viewhelp/about">About this site</a></li>
     </ul></li>
-
-    <li class="mainmenu-spacer"></li>
-	    
-      <li class="mainmenu-spacer"></li>
-      <li class="mainmenu-header">GUEST USER</li>
-<li class='mainmenu'>guest</li>	    
-    <li class="mainmenu-spacer"></li>
-    <li class="mainmenu-header">LOGIN</li>
-<li><form action="{ROOT}/index.php/login/dologin/publications/show/1" method="post">      <table class='loginbox'>
-        <tr>
-          <td>Name:</td>
-        </tr>
-        <tr>
-          <td><input type=text name=loginName size=10></td>
-        </tr>
-        <tr>
-          <td>Password:</td>
-        </tr>
-        <tr>
-          <td><input type=password name=loginPass size=10></td>
-        </tr>
-        <tr>
-          <td><input title='Remember me' name=remember type=checkbox><p align=right><input type=submit value='Login'></td>
-        </tr>
-      </table>
-</form></li>  </ul>
-<br/><br/>
-<div style='float:bottom;font-size:90%;'>
-<a href="{ROOT}/index.php/language/set/de/publications/show/1">Deutsch</a>, <a href="{ROOT}/index.php/language/set/en/publications/show/1">English</a>, <a href="{ROOT}/index.php/language/set/nl/publications/show/1">Nederlands</a>, <a href="{ROOT}/index.php/language/set/no/publications/show/1">Norsk</a>, <a href="{ROOT}/index.php/language/choose">&lt;more...&gt;</a></div>
-</div>
+  </ul>
+</nav>
 
 <!-- End of menu -->
 
       <!-- Aigaion main content -->
-      <div id="content_holder">
+      <main id="content_holder">
       
-      
-      <!-- I think that here we want to have the (error) messages: -->
-              <!---->
-<div class='publication'>
+      <div class='publication'>
   <div class='optionbox'>&nbsp;[<a href="{ROOT}/index.php/export/publication/1/bibtex" target="aigaion_export">BibTeX</a>]&nbsp;[<a href="{ROOT}/index.php/export/publication/1/ris" target="aigaion_export">RIS</a>]  </div>
   <div class='header'>Large-Scale Mapping & Localization with Sparse Landmarks  </div>
 
@@ -222,17 +198,19 @@ ruiz2024mapping.pdf<!-- End of single attachment displays -->
       </td>
     </tr>
   </table>
-</div>      <div style='clear:both;'></div>
-      </div>
+</div>      </main>
       <!-- End of content_holder -->
 
-    	<div id="footer_holder">
-    		processing time: {T} seconds.
-    	</div>
+    	<footer id="footer_holder">
+    	  <div class="languages">
+<a href="{ROOT}/index.php/language/set/de/publications/show/1">Deutsch</a> · <a href="{ROOT}/index.php/language/set/en/publications/show/1">English</a> · <a href="{ROOT}/index.php/language/set/nl/publications/show/1">Nederlands</a> · <a href="{ROOT}/index.php/language/set/no/publications/show/1">Norsk</a> · <a href="{ROOT}/index.php/language/choose">more...</a>    	  </div>
+    		<div class="processing_time"><a href="http://www.aigaion.nl/" class="open_extern">Aigaion</a> &middot; processing time: {T} seconds.</div>
+    	</footer>
 
     </div>
     <!-- End of main_holder -->
     
   </body>
 </html>
+
 [HTTP 200]

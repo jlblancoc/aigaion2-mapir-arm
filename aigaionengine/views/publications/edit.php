@@ -169,7 +169,7 @@ include_once('aigaionengine/helpers/my_userfields.php');
                                                                      'type' => 'hidden',
                                                                      'autocomplete' => 'off', 
                                                                      'class' => $class), 
-                                                               $publication->$key, ' style="visibility: hidden;" ')."</span>\n";
+                                                               $publication->$key, ' style="display: none;" ')."</span>\n";
           
           // 2nd) Split in fields like: "KEY=VALUE, KEY=VALUE", ...
           $userfields_map = my_parse_pub_userfields($publication);

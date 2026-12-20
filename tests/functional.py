@@ -400,8 +400,8 @@ def test_duplicates(admin):
 
 
 def logged_in_as(client):
-    """The login name shown in the menu, or None for the anonymous guest."""
-    m = re.search(r'LOGGED IN:</li>\s*<li class="mainmenu">([^<]*)</li>', client.request('topics'))
+    """The login name shown in the user menu of the header, or None for the anonymous guest."""
+    m = re.search(r'<summary class="button user_button"[^>]*>([^<]*)</summary>', client.request('topics'))
     return m.group(1) if m else None
 
 

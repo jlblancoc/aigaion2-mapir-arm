@@ -209,8 +209,7 @@ class UserLogin {
                     //some preferences must be slightly transformed here...
                     if ($key=='theme') {
                         if (!themeExists($val)) {
-                            appendErrorMessage(sprintf(__("Theme '%s' no longer exists"),$val).".<br/>");
-                            $val = "default";
+                            $val = "default";  // only the default theme is maintained
                         }
                     }
                     if ($key=='language')
@@ -892,22 +891,6 @@ class UserLogin {
             if ($this->bIsAnonymous) {
               appendMessage(sprintf(__("Dear guest, welcome to this publication database. As an anonymous user, you will probably not have edit rights. Also, the collapse status of the topic tree will not be persistent. If you like to have these and other options enabled, you might ask %s for a login account."),"<a href='mailto: \"".getConfigurationSetting("CFG_ADMIN")."\" ".'<'.getConfigurationSetting("CFG_ADMINMAIL").'>'."?subject=Access account for ".getConfigurationSetting("WINDOW_TITLE")." Aigaion database'>".getConfigurationSetting("CFG_ADMIN")."</a>"));
             }
-            appendMessage("<table>\n<tr>
-                          <td>"
-                          .__("This site is powered by Aigaion - A PHP/Web based management system for shared and annotated bibliographies.")
-                          ." "
-                          .sprintf(__("For more information visit %s"),"<a href='http://www.aigaion.nl/' class='open_extern'>www.aigaion.nl</a>.")
-                          ."</td>
-                          <td>
-                          <a href='http://sourceforge.net/projects/aigaion' class='open_extern'>
-                                <img src='http://sflogo.sourceforge.net/sflogo.php?group_id=109910&type=12' 
-                                     width='120' 
-                                     height='30' 
-                                     border='0'
-                                     alt='Get Web based bibliography management system at SourceForge.net. Fast, secure and Free Open Source software downloads' />
-                          </a>
-                          </td></tr>\n</table>
-              ");
             
 
             #SO. Here, if login was successful, we will check the database structure once.

@@ -1,54 +1,104 @@
+/* Page layout: the header across the top, the menu at the left and the content at the right. On narrow
+   screens (phones) the menu is hidden, and the menu button of the header shows it above the content. */
+*, *::before, *::after {
+  box-sizing      : border-box;
+}
 body {
-  text-align      : center;
+  margin          : 0;
 }
 
 #main_holder {
-  margin          : 10px auto 10px auto;
-  text-align      : left;
-  
-  width           : 90em;
-  min-width       : 40em;
-  max-width       : 120em;
-
-  min-height      : 60em;
+  display         : grid;
+  grid-template-columns: 15em minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "header header" "menu content" "menu footer";
+  max-width       : 110em;
+  min-height      : 100vh;
+  margin          : 0 auto;
 }
 
 #header_holder {
-  height          : 4em;  
+  grid-area       : header;
+  display         : flex;
+  align-items     : center;
+  gap             : 1em;
+  padding         : 0.55em 1.2em;
+  position        : sticky;
+  top             : 0;
+  z-index         : 20;
 }
 
 #menu_holder {
-  float           : left;
-  margin          : 1em;
-  padding         : 1em;
-
-  width           : 12em;
+  grid-area       : menu;
+  padding         : 0.8em 0.7em 2em 0.7em;
 }
-  
+
 #content_holder {
-  margin          : 1em 1em 1em 17em;
-  padding         : 1em;
-  
-  min-height      : 40em;
+  grid-area       : content;
+  display         : flow-root;
+  min-width       : 0;
+  padding         : 1.2em 2em 2em 2em;
 }
 
 #footer_holder {
-  margin          : 1em 1em 1em 17em;
-  padding         : 0.2em;
+  grid-area       : footer;
+  display         : flex;
+  flex-wrap       : wrap;
+  justify-content : space-between;
+  gap             : 0.5em 2em;
+  padding         : 0.8em 2em;
 }
 
 #quicksearch {
-  margin          : 1.2em;
-  text-align      : right;
-  float           : right;
+  flex            : 1;
+  max-width       : 34em;
+  margin-left     : auto;
+}
+#quicksearch form {
+  display         : flex;
+  gap             : 0.4em;
+}
+#quicksearch input {
+  flex            : 1;
+  min-width       : 0;
+}
+
+#menu_toggle {
+  display         : none;
 }
 
 #login_holder {
-  margin          : 10px auto 10px auto;
+  margin          : 4em auto 2em auto;
   text-align      : left;
-  
-  width           : 40em;
-  min-width       : 40em;
-  max-width       : 80em;
-  
+  width           : 30em;
+  max-width       : calc(100% - 2em);
+}
+
+@media (max-width: 800px) {
+  #main_holder {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "header" "content" "footer";
+  }
+  body.menu-open #main_holder {
+    grid-template-areas: "header" "menu" "content" "footer";
+  }
+  #menu_toggle {
+    display       : inline-flex;
+  }
+  #menu_holder {
+    display       : none;
+  }
+  body.menu-open #menu_holder {
+    display       : block;
+  }
+  #header_holder {
+    gap           : 0.6em;
+    padding       : 0.5em 0.8em;
+  }
+  #content_holder {
+    padding       : 1em 0.9em 1.5em 0.9em;
+  }
+  #footer_holder {
+    padding       : 0.8em 0.9em;
+  }
 }

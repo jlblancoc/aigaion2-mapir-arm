@@ -548,27 +548,28 @@ body {
   background-color: var(--page-bg);
   line-height     : 1.45;
 }
-#main_holder, #login_holder {
+#main_holder {
+  background-color: var(--panel-bg);
+  box-shadow      : 0 0 0 1px var(--border), 0 4px 24px rgba(16, 24, 40, 0.06);
+}
+#login_holder input[size] {
+  max-width       : 100%;
+}
+#login_holder {
   background-color: var(--panel-bg);
   border          : none;
   border-radius   : 10px;
   box-shadow      : 0 1px 3px rgba(16, 24, 40, 0.10), 0 4px 16px rgba(16, 24, 40, 0.06);
   overflow        : hidden;
 }
-#main_holder {
-  width           : 92%;
-  max-width       : 92em;
-  min-width       : 54em;
-  margin          : 16px auto;
-}
 #header_holder {
-  background-color: var(--panel-bg);
+  background-color: rgba(255, 255, 255, 0.96);
   border-bottom   : 1px solid var(--border);
+  backdrop-filter : blur(6px);
 }
 #menu_holder {
   background-color: var(--menu-bg);
-  border          : 1px solid var(--border);
-  border-radius   : 8px;
+  border-right    : 1px solid var(--border);
 }
 #content_holder {
   background-color: var(--panel-bg);
@@ -583,6 +584,168 @@ body {
 }
 #footer_holder, #footer_holder td, #footer_holder p {
   color           : var(--muted);
+}
+
+/* Header: site name, search, login or user menu */
+#page_title, #page_title:link, #page_title:visited {
+  display         : flex;
+  font-size       : 1em;
+  font-style      : normal;
+  align-items     : baseline;
+  gap             : 0.5em;
+  color           : var(--text);
+  text-decoration : none;
+  white-space     : nowrap;
+}
+.brand_name {
+  font-size       : 1.35em;
+  font-weight     : 700;
+  letter-spacing  : -0.01em;
+  color           : var(--accent);
+}
+.brand_site {
+  color           : var(--muted);
+  font-size       : 0.95em;
+}
+#quicksearch input {
+  padding         : 0.45em 0.8em;
+  border-radius   : 999px;
+  background      : var(--menu-bg);
+}
+#quicksearch button {
+  border-radius   : 999px;
+}
+#menu_toggle {
+  flex-direction  : column;
+  justify-content : center;
+  gap             : 4px;
+  width           : 2.4em;
+  height          : 2.2em;
+  padding         : 0 0.55em;
+  background      : transparent;
+  border          : 1px solid var(--border);
+}
+#menu_toggle span {
+  display         : block;
+  height          : 2px;
+  background      : var(--text);
+  border-radius   : 1px;
+}
+#menu_toggle:hover {
+  background      : var(--accent-light);
+}
+details.dropdown {
+  position        : relative;
+}
+details.dropdown > summary {
+  list-style      : none;
+  cursor          : pointer;
+  white-space     : nowrap;
+}
+details.dropdown > summary::-webkit-details-marker {
+  display         : none;
+}
+summary.button {
+  display         : inline-block;
+  padding         : 0.35em 1em;
+  border-radius   : 5px;
+  background      : var(--accent);
+  border          : 1px solid var(--accent);
+  color           : #ffffff;
+}
+summary.button:hover {
+  background      : var(--accent-dark);
+}
+summary.user_button {
+  background      : var(--accent-light);
+  border-color    : #c9dceb;
+  color           : var(--accent-dark);
+  font-weight     : 600;
+}
+summary.user_button::after {
+  content         : " \25BE";
+}
+summary.user_button:hover {
+  background      : #d7e7f3;
+}
+.dropdown_panel {
+  position        : absolute;
+  right           : 0;
+  top             : calc(100% + 6px);
+  min-width       : 14em;
+  padding         : 0.8em;
+  background      : var(--panel-bg);
+  border          : 1px solid var(--border);
+  border-radius   : 8px;
+  box-shadow      : 0 8px 24px rgba(16, 24, 40, 0.14);
+  z-index         : 30;
+}
+.dropdown_panel ul {
+  list-style      : none;
+  margin          : 0;
+  padding         : 0;
+}
+.dropdown_panel li a {
+  display         : block;
+  padding         : 0.35em 0.6em;
+  border-radius   : 5px;
+  color           : var(--text);
+}
+.dropdown_panel li a:hover {
+  background      : var(--accent-light);
+  text-decoration : none;
+}
+form.loginbox {
+  border          : none;
+  padding         : 0;
+}
+form.loginbox label {
+  display         : block;
+  margin-bottom   : 0.6em;
+  color           : var(--muted);
+  font-size       : 0.9em;
+}
+form.loginbox input[type=text], form.loginbox input[type=password] {
+  display         : block;
+  width           : 100%;
+  margin-top      : 0.2em;
+}
+form.loginbox label.checkbox {
+  display         : flex;
+  align-items     : center;
+  gap             : 0.4em;
+}
+form.loginbox button {
+  width           : 100%;
+}
+#footer_holder a {
+  color           : var(--muted);
+}
+
+@media (max-width: 800px) {
+  .brand_site, #quicksearch button {
+    display       : none;
+  }
+  #menu_holder {
+    border-right  : none;
+    border-bottom : 1px solid var(--border);
+  }
+  /* text fields take the width of the screen instead of their own size; form tables stack their cells */
+  #content_holder input[size], #content_holder input[type=text], #content_holder input[type=search],
+  #content_holder textarea {
+    width         : 100%;
+  }
+  #content_holder select {
+    max-width     : 100%;
+  }
+  table.publication_edit_form, table.publication_edit_form tbody, table.publication_edit_form tr,
+  table.publication_edit_form td {
+    display       : block;
+    width         : 100% !important;
+  }
+  table.publication_edit_form select[size] {
+    width         : 100% !important;
+  }
 }
 
 /* Menu */
@@ -761,4 +924,22 @@ form.startfrom label {
 .writerhint label {
   display         : block;
   margin-left     : 0.8em;
+}
+
+/* Printing: only the content */
+@media print {
+  #header_holder, #menu_holder, #footer_holder, form.startfrom {
+    display       : none !important;
+  }
+  #main_holder {
+    display       : block;
+    box-shadow    : none;
+    max-width     : none;
+  }
+  body {
+    background    : #ffffff;
+  }
+  #content_holder {
+    padding       : 0;
+  }
 }

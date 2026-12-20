@@ -1,18 +1,17 @@
 <?php header("Content-Type: text/html; charset=UTF-8"); ?>
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed'); ?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml">
+<!DOCTYPE html>
+<html lang="<?php echo e(substr($this->userlanguage->get(), 0, 2)); ?>">
   <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title><?php 
         echo $title; 
         if (getConfigurationSetting('WINDOW_TITLE')!='')
             echo ' - '.getConfigurationSetting('WINDOW_TITLE'); 
     ?> - Aigaion 2.0</title>
-    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/positioning.css" rel="stylesheet" type="text/css" media="screen,projection,tv" />
-    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/styling.css"     rel="stylesheet" type="text/css" media="screen,projection,tv" />
-    <link href="<?php echo getCssUrl("positioning.css"); ?>" rel="stylesheet" type="text/css" media="screen,projection,tv" />
-    <link href="<?php echo getCssUrl("styling.css"); ?>"     rel="stylesheet" type="text/css" media="screen,projection,tv" />
+    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/positioning.css" rel="stylesheet" type="text/css" />
+    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/styling.css"     rel="stylesheet" type="text/css" />
   </head>
   <body>
 <?php
@@ -42,30 +41,25 @@
     </script>
 
     <div id="main_holder">
-      <!-- Aigaion header: Logo, simple search form -->
-      <div id="header_holder">
+      <!-- Aigaion header: menu button (narrow screens), name, search, login or user menu -->
+      <header id="header_holder">
+        <button type="button" id="menu_toggle" aria-controls="menu_holder" aria-expanded="false" title="<?php echo e(__('Menu')); ?>"
+          onclick="var open = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', open);"><span></span><span></span><span></span></button>
+        <?php
+          $siteName = getConfigurationSetting('WINDOW_TITLE');
+          echo anchor('', "<span class='brand_name'>Aigaion</span>".($siteName != '' ? "<span class='brand_site'>".e($siteName)."</span>" : ''), 'id="page_title"');
+        ?>
         <div id='quicksearch'>
           <?php
-          echo form_open('search/quicksearch')."\n";
-          echo "<div>\n";
+          echo form_open('search/quicksearch', array('role' => 'search'))."\n";
           echo form_hidden('formname','simplesearch');
-          echo form_input(array('name' => 'searchstring', 'size' => '25'));
-          echo form_submit('submit_search', __('Search'));
-          echo "</div>\n";
+          echo "<input type='search' name='searchstring' aria-label='".e(__('Search'))."' placeholder='".e(__('Search publications, authors, topics...'))."' autocomplete='off' />";
+          echo "<button type='submit' name='submit_search' value='1'>".__('Search')."</button>\n";
           echo form_close();
           ?>
-        </div>  
-        <?php
-        if (getConfigurationSetting('USE_UPLOADED_LOGO')=='TRUE') {
-            //echo '<img border=0 style="height:100%;" src="'.AIGAION_ROOT_URL.'/custom_logo.jpg">';
-        }
-        ?>
-        &nbsp;<?php
-            //echo anchor('','Aigaion 2.0','id="page_title"');
-            echo anchor('',"<img border=0 src='".AIGAION_WEBCONTENT_URL."themes/".getThemeName()."/img/aigaion2.png'/>",'id="page_title"');
-        ?>
-        
-      </div>
+        </div>
+        <?php $this->load->view('usermenu'); ?>
+      </header>
       <!-- End of header -->
 
       <?php
@@ -74,10 +68,8 @@
       ?>
 
       <!-- Aigaion main content -->
-      <div id="content_holder">
+      <main id="content_holder">
       
-      
-      <!-- I think that here we want to have the (error) messages: -->
       <?php
             $err = getErrorMessage();
             $msg = getMessage();
@@ -91,4 +83,3 @@
             }      
 
         ?>
-        <!---->
