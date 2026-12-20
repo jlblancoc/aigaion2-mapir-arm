@@ -12,7 +12,7 @@
 }
 .rank_row {
   display         : grid;
-  grid-template-columns: 4.5em 1fr 2.2em;
+  grid-template-columns: 4.5em 1fr 2.2em 2.8em;
   align-items     : center;
   gap             : 0.5em;
   margin          : 0.2em 0;
@@ -42,6 +42,11 @@
 .rank_n {
   text-align      : right;
   font-variant-numeric: tabular-nums;
+}
+.rank_pct {
+  text-align      : right;
+  font-variant-numeric: tabular-nums;
+  color           : var(--muted, #5f6b7a);
 }
 
 /* Publications per year and type */

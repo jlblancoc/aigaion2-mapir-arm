@@ -354,6 +354,17 @@ async function main() {
         rows.filter(r => r.dataset.type === 'Article').length, hint ? hint.textContent : ''];
     })()`;
     const unfiltered = await page.eval(chart);
+    const bars = await page.eval(`Array.from(document.querySelectorAll('.rankingstats .rank_group')).map(g => {
+      let longest = 0;
+      let share = 0;
+      g.querySelectorAll('.rank_row').forEach(r => {
+        longest = Math.max(longest, parseInt(r.querySelector('.rank_fill').style.width, 10));
+        share += parseInt(r.querySelector('.rank_pct').textContent, 10);
+      });
+      return [longest, share];
+    })`);
+    check(bars.length === 2 && bars.every(b => b[0] === 100 && b[1] >= 98 && b[1] <= 102),
+      'the longest bar of the quartiles and terciles fills its track, and the shares add up to 100%');
     await page.eval(`(() => { const f = document.getElementById('listfilter'); f.elements.last.value = '3';
       f.elements.last.dispatchEvent(new Event('change', {bubbles: true})); })()`);
     const filtered = await page.eval(chart);

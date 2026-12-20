@@ -173,11 +173,14 @@
           var known = 0;
           counts[letter].forEach(function (n) { known += n; });
           var values = counts[letter].concat([articles - known]);
+          var max = Math.max.apply(null, values);
           var rowsOf = groups[g].querySelectorAll('.rank_row');
           for (var i = 0; i < rowsOf.length; i++) {
             var pct = articles > 0 ? Math.round(100 * values[i] / articles) : 0;
-            rowsOf[i].querySelector('.rank_fill').style.width = pct + '%';
+            // The longest bar of the group fills its track; the text gives the share of the articles
+            rowsOf[i].querySelector('.rank_fill').style.width = (max > 0 ? Math.round(100 * values[i] / max) : 0) + '%';
             rowsOf[i].querySelector('.rank_n').textContent = values[i];
+            rowsOf[i].querySelector('.rank_pct').textContent = pct + '%';
             rowsOf[i].title = rowsOf[i].querySelector('.rank_label').textContent + ': ' + values[i] + ' (' + pct + '%)';
           }
         });
