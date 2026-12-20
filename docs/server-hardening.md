@@ -60,19 +60,21 @@ what the limits of section 1 are for.
 ## 4. Apache, defense in depth
 
 The checkout's `.htaccess` hides `.git`, `tests/`, `dev/` and `docs/` and
-turns off folder listings, but only while the vhost allows `AllowOverride
-All`. The same in the vhost does not depend on that:
+turns off folder listings, but only while the site allows `AllowOverride
+All`. `docs/apache-hardening.sh` does the same in Apache's configuration,
+which does not depend on that:
 
-```apache
-<LocationMatch "^/aigaion2?/(aigaionengine|codeigniter|tests|dev|docs|\.git)(/|$)">
-    Require all denied
-</LocationMatch>
-<Directory /home/ingmec/aigaion2>
-    Options -Indexes
-</Directory>
-ServerTokens Prod
-ServerSignature Off
+```sh
+sudo sh /home/ingmec/aigaion2/docs/apache-hardening.sh
 ```
+
+It adds and enables `/etc/apache2/conf-available/aigaion-hardening.conf`
+(a `LocationMatch` that denies those paths, for `/aigaion2/` and `/aigaion/`,
+and `Options -Indexes` for `/var/www/aigaion2`), and sets `ServerTokens Prod`
+and `ServerSignature Off` in `security.conf`, after a backup. It checks the
+configuration before reloading Apache and the site afterwards, and undoes
+everything if either fails. To undo it later: `a2disconf aigaion-hardening`,
+restore `security.conf` from its `.bak-*` copy, and reload Apache.
 
 ## 5. Optional
 
