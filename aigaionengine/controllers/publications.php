@@ -819,6 +819,15 @@ class Publications extends Controller {
           $publication = $this->publication_db->add($publication);
         else
           $publication = $this->publication_db->update($publication);
+
+        //keep a local copy of the image in img_url, for the image lists
+        $this->load->helper('thumbnail');
+        include_once(APPPATH.'helpers/my_userfields.php');
+        $userfields = my_parse_pub_userfields($publication);
+        $copied = thumbnail_follow_url($publication->pub_id, isset($userfields['img_url']) ? $userfields['img_url'] : '');
+        if ($copied !== true) {
+          appendErrorMessage(sprintf(__('The image in img_url could not be copied: %s'), e($copied)).'<br/>');
+        }
               
         //show publication
         redirect('publications/show/'.$publication->pub_id);
@@ -826,6 +835,54 @@ class Publications extends Controller {
     }
   }
   
+  /** publications/thumbnail (POST pub_id, action): makes the thumbnail of a publication for the image lists
+      from the first page of its PDF ('pdf'), from an uploaded image ('upload', file 'image'), or removes the
+      uploaded or made one ('remove'). See helpers/thumbnail_helper.php. */
+  function thumbnail()
+  {
+    $this->load->helper('thumbnail');
+    $publication = $this->publication_db->getByID(intval($this->input->post('pub_id')));
+    if ($publication == null)
+    {
+      appendErrorMessage(__('Thumbnail').': '.__('non-existing id passed').'.<br/>');
+      redirect('');
+    }
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit') || !$this->accesslevels_lib->canEditObject($publication))
+    {
+      appendErrorMessage(__('Thumbnail').': '.__('insufficient rights').'.<br/>');
+      redirect('publications/show/'.$publication->pub_id);
+    }
+    $pub_id = intval($publication->pub_id);
+    switch ($this->input->post('action'))
+    {
+      case 'pdf':
+        $result = thumbnail_generate($publication);
+        break;
+      case 'upload':
+        if (!isset($_FILES['image']) || $_FILES['image']['error'] != UPLOAD_ERR_OK || !is_uploaded_file($_FILES['image']['tmp_name'])) {
+          $tooLarge = isset($_FILES['image']) && in_array($_FILES['image']['error'], array(UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE));
+          $result = $tooLarge ? __('The image is too large.') : __('No image was received.');
+        } else {
+          $result = thumbnail_from_image($_FILES['image']['tmp_name'], thumbnail_dir().'/'.$pub_id.'-upload.jpg');
+        }
+        break;
+      case 'remove':
+        $files = thumbnail_files();
+        thumbnail_remove($pub_id, isset($files[$pub_id][$pub_id.'-upload.jpg']) ? 'upload' : 'pdf');
+        $result = true;
+        break;
+      default:
+        $result = __('Unknown action.');
+    }
+    if ($result === true) {
+      appendMessage(__('The thumbnail was updated.').'<br/>');
+    } else {
+      appendErrorMessage(__('Thumbnail').': '.e($result).'<br/>');
+    }
+    redirect('publications/show/'.$pub_id);
+  }
+
   /** publications/fieldvalues: the values stored for a field of the edit form (POST 'field'), with how many
       publications use each, most used first, for its suggestions. JSON: [[value, count], ...]. */
   function fieldvalues()

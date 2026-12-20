@@ -21,8 +21,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      author page with its embed-link builder, and the filter bar of the
      publication lists.
   3. The rest of Phase 3: DONE for the duplicate-publication check on
-     save, the suggestions of journals and keywords, and the ranking
-     prefill. Next the generated thumbnails.
+     save, the suggestions of journals and keywords, the ranking prefill
+     and the thumbnails. Next the form layout.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -341,19 +341,22 @@ redirect. The surviving record uses the spelling the person prefers.
   journal, of the same year or else the closest one (and says which year),
   and shows the resulting quartile and tercile while typing. JCR data
   cannot be fetched automatically, because of its license.
-- [ ] Thumbnails:
-  - Upload an image (stored with the attachments and resized with GD) as an
-    alternative to `img_url`, with a preview in the form.
-  - When the user gave no image, generate one from the first page of the
-    publication's PDF with `pdftoppm` (installed on the server), resized
-    with GD. Many PDFs are remote links, so download them with a size limit
-    and a timeout. A user image or `img_url` always wins.
-  - A maintenance action fills in missing thumbnails for existing entries.
-  - External `img_url` images rot: in December 2026, 38 of 191 distinct
-    thumbnail URLs were broken (404/403), most of them on www2.ual.es. Keep a
-    local copy of each external image when it is saved, and let the
-    maintenance action report dead links and fall back to a generated
-    thumbnail.
+- [x] DONE (tested): thumbnails (`helpers/thumbnail_helper.php`, files in
+  `AIGAION_ATTACHMENT_DIR/thumbnails/`, served by `export/thumbnail` with a
+  long cache):
+  - Upload an image, resized with GD, from the "Thumbnail" section of the
+    publication page (the edit form is not a multipart form). It wins over
+    everything else.
+  - The first page of the first attachment (local, or downloaded with a size
+    limit and a timeout) is rendered with `pdftoppm` when the first
+    attachment is added, or with a button; the top of the page is kept.
+    `img_url` still wins over it.
+  - The maintenance page fills in what is missing, newest first, for 20
+    seconds per click, and lists the attachments that gave no thumbnail.
+  - Each external `img_url` is copied when the publication is saved (or by
+    the maintenance), and the lists show the copy. An address not found
+    (404/403/410) is reported there and on the publication page, and the
+    lists show the page of the PDF instead.
 - [ ] Form layout:
   - One page with sections: basics, authors, venue, links and files,
     ranking, topics and keywords.

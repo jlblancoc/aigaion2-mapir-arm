@@ -26,7 +26,7 @@ $filter['origin'][] = array(
 	'include', array('accesslevels/toggle,set', 'attachments/delete,setmain,unsetmain', 'authors/delete,setPrimary',
 	                 'bookmarklist/addpublication,addtopic,removepublication,removetopic,deleteall,clear',
 	                 'groups/delete,subscribe,unsubscribe', 'keywords/delete', 'notes/delete',
-	                 'publications/delete,subscribe,unsubscribe,unread', 'rightsprofiles/delete', 'site/configureold',
+	                 'publications/delete,subscribe,unsubscribe,unread', 'rightsprofiles/delete', 'site/configureold,maintenance',
 	                 'topics/delete', 'users/delete,subscribe,unsubscribe'),
 	array('get' => true)
 );

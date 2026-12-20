@@ -326,6 +326,10 @@ class Site extends Controller {
               break;
           case 'deleteunusedkeywords':
               $checkresult .= deleteUnusedKeywords();
+              break;          case 'thumbnails':
+          case 'thumbnailsretry':
+              $this->load->helper('thumbnail');
+              $checkresult .= thumbnail_maintenance(20, $maintenance == 'thumbnailsretry');
               break;
 	        case '':
 	            break;

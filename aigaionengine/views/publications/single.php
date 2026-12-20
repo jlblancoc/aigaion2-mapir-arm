@@ -450,6 +450,15 @@ $this->load->helper('translation');
 ?>
         </td>
     </tr>
+    <tr>
+      <td colspan='2' valign='top'>
+        <div class='header'><?php _e("Thumbnail");?></div>
+<?php
+    $this->load->view('publications/thumbnailbox', array('publication' => $publication,
+      'canEdit' => $userlogin->hasRights('publication_edit') && $accessLevelEdit));
+?>
+      </td>
+    </tr>
 
     <tr>
       <td colspan='2' valign='top'>

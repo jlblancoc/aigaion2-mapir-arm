@@ -80,8 +80,14 @@ Userfields (`aigaionengine/helpers/my_userfields.php`):
 
 - Stored in the publication `userfields` column as
   `key=<urlencoded value>,key=...`. A legacy value that is a bare URL is read
-  as `img_url`; without one, the image views use
-  `export_css/default_pub_icon.png`.
+  as `img_url`.
+- Thumbnails (`helpers/thumbnail_helper.php`): the image views show an
+  uploaded image, else `img_url` (its local copy once made), else the first
+  page of the first attachment (`pdftoppm`), else
+  `export_css/default_pub_icon.png`. The files live in
+  `AIGAION_ATTACHMENT_DIR/thumbnails/` and are served by `export/thumbnail`.
+  Copies of `img_url` are made on save; the maintenance page fills in the
+  rest, a part per click.
 - `$USERFIELDS_DEFINITIONS` lists the known keys (`img_url`, `rank_*`,
   `impact_factor`). Adding an entry there is enough: the edit form
   (`views/publications/edit.php`) and `getAllUserFields()` in

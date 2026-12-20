@@ -1,6 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed'); ?>
 <?php
 include_once('aigaionengine/helpers/my_userfields.php');
+$this->load->helper('thumbnail');
 
 /*
  * mapir_formatted_image_list_embed.php
@@ -101,9 +102,9 @@ if (!function_exists('embed_myPrintNewElement')) {
         echo "<div class='aigaion_publication_image'>" . "\n";
 
         $userfields_map = my_parse_pub_userfields($nonxrefs[$pub_id]);
-        if (isset($userfields_map['img_url']) && $userfields_map['img_url'] != '') {
-            $imgPath = $userfields_map['img_url'];
-        } else {
+        // An uploaded image, img_url (or its local copy), the first page of the PDF, or the default icon
+        $imgPath = thumbnail_src($pub_id, isset($userfields_map['img_url']) ? $userfields_map['img_url'] : '');
+        if ($imgPath == '') {
             $imgPath = $pathaigaion . '/export_css/default_pub_icon.png';
         }
 

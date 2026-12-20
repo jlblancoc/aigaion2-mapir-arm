@@ -27,6 +27,30 @@ class Export extends Controller {
 		return $view;
 	}
 
+	/** export/thumbnail/<pub_id>/<version>: the thumbnail of a publication (helpers/thumbnail_helper.php),
+	    for the image lists. The version (the time of the file) only renews the copies kept by browsers. */
+	function thumbnail()
+	{
+		$this->load->helper('thumbnail');
+		include_once(APPPATH.'helpers/my_userfields.php');
+		$publication = $this->publication_db->getByID(intval($this->uri->segment(3, 0)));
+		$chosen = null;
+		if ($publication != null) {
+			$userfields = my_parse_pub_userfields($publication);
+			$chosen = thumbnail_choose($publication->pub_id, isset($userfields['img_url']) ? $userfields['img_url'] : '');
+		}
+		if ($chosen === null || !isset($chosen['file'])) {
+			$this->output->set_status_header(404);
+			$this->output->set_header('Content-Type: text/plain');
+			$this->output->set_output('Not found');
+			return;
+		}
+		$this->output->set_header('Content-Type: image/jpeg');
+		$this->output->set_header('Cache-Control: public, max-age=31536000, immutable');
+		$this->output->set_header('Last-Modified: '.gmdate('D, d M Y H:i:s', $chosen['mtime']).' GMT');
+		$this->output->set_output(file_get_contents(thumbnail_dir().'/'.$chosen['file']));
+	}
+
 	/** Pass control to the export/all/ */
 	function index()
 	{

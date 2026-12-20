@@ -69,6 +69,40 @@ class Client:
         return body
 
 
+    def raw(self, path):
+        """The bytes of a response, with its Content-Type and Cache-Control."""
+        with self.opener.open(ROOT + path, timeout=60) as response:
+            return response.read(), response.headers.get('Content-Type'), response.headers.get('Cache-Control')
+
+    def upload(self, path, fields, files):
+        """Posts a multipart form; files are (field name, file name, bytes, content type)."""
+        boundary = 'aigaion-functional-test'
+        body = b''
+        for name, v in fields:
+            body += ('--%s\r\nContent-Disposition: form-data; name="%s"\r\n\r\n%s\r\n' % (boundary, name, v)).encode()
+        for name, filename, data, ctype in files:
+            body += ('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\nContent-Type: %s\r\n\r\n'
+                     % (boundary, name, filename, ctype)).encode() + data + b'\r\n'
+        body += ('--%s--\r\n' % boundary).encode()
+        request = urllib.request.Request(ROOT + path, body, {'Content-Type': 'multipart/form-data; boundary=' + boundary})
+        with self.opener.open(request, timeout=60) as response:
+            page = response.read().decode('utf-8', 'replace')
+        if 'A PHP Error was encountered' in page:
+            check(False, 'no PHP error in ' + path)
+        return page
+
+
+def jpeg_size(data):
+    """Width and height of a JPEG image, or None."""
+    i = 2
+    while data[:2] == b'\xff\xd8' and i + 9 < len(data):
+        marker, length = data[i + 1], int.from_bytes(data[i + 2:i + 4], 'big')
+        if marker in (0xc0, 0xc1, 0xc2):
+            return int.from_bytes(data[i + 7:i + 9], 'big'), int.from_bytes(data[i + 5:i + 7], 'big')
+        i += 2 + length
+    return None
+
+
 class Form(html.parser.HTMLParser):
     """The fields that a browser would submit for the form of a page whose action ends with `action`.
     `options` keeps the option values of each select, `fields` is a list of [name, value]."""
@@ -359,6 +393,46 @@ def test_ranking_for(admin):
           'nor to users who cannot edit')
 
 
+def test_thumbnails(admin):
+    print('Thumbnails of the image lists')
+    fixtures = 'http://localhost/aigaion2/tests/fixtures/'  # as the web server sees them
+    export = 'export/byid/5/1/aigaion_pubs_for_joomlawrapper_images.css/mapir_formatted_image_list'
+
+    def thumbnail():
+        m = re.search(r"<img src='[^']*/index.php/(export/thumbnail/5/[0-9]+)'", admin.request(export))
+        return jpeg_size(admin.raw(m.group(1))[0]) if m else None
+
+    check('default_pub_icon.png' in admin.request(export), 'without image or attachment, the default icon')
+    admin.request('attachments/commit', [('formname', 'attachment'), ('action', 'add'), ('pub_id', '5'), ('isremote', '1'),
+                                         ('ismain', ''), ('user_id', '1'), ('location', fixtures + 'thumbnail.pdf'),
+                                         ('name', 'paper.pdf'), ('note', '')])
+    check(thumbnail() == (240, 180), 'adding a PDF attachment makes the thumbnail from its first page')
+    m = re.search(r"/index.php/(export/thumbnail/5/[0-9]+)", admin.request(export))
+    data, ctype, cache = Client().raw(m.group(1))
+    check(data[:2] == b'\xff\xd8' and ctype == 'image/jpeg' and 'immutable' in cache, 'it is served to visitors, cached for long')
+    check('The first page of the PDF.' in admin.request('publications/show/5'), 'the publication page says where it comes from')
+
+    png = open(os.path.join(os.path.dirname(__file__), 'fixtures', 'thumbnail.png'), 'rb').read()
+    admin.upload('publications/thumbnail', [('pub_id', '5'), ('action', 'upload')], [('image', 'cover.png', png, 'image/png')])
+    check(thumbnail() == (240, 150), 'an uploaded image wins')
+    page = admin.upload('publications/thumbnail', [('pub_id', '5'), ('action', 'upload')], [('image', 'x.png', b'not an image', 'image/png')])
+    check('This is not an image' in page and thumbnail() == (240, 150), 'other files are refused')
+    admin.request('publications/thumbnail', [('pub_id', '5'), ('action', 'remove')])
+    check(thumbnail() == (240, 180), 'removing it shows the page of the PDF again')
+
+    form = publication_form(admin, 5)
+    form.set('userfields', 'img_url=' + urllib.parse.quote(fixtures + 'thumbnail.png', safe=''))
+    admin.request('publications/commit', form.fields)
+    check(thumbnail() == (240, 150), 'an img_url is copied when saved, and the copy is shown')
+    form = publication_form(admin, 5)
+    form.set('userfields', 'img_url=' + urllib.parse.quote(fixtures + 'missing.png', safe=''))
+    page = admin.request('publications/commit', form.fields)
+    check('could not be copied' in page and thumbnail() == (240, 180),
+          'an img_url that is not found is reported, and the page of the PDF takes its place')
+    check('not found any more' in admin.request('publications/show/5'), 'the publication page tells')
+    check(Client().status('export/thumbnail/999999/1') == 404, 'unknown publications have no thumbnail')
+
+
 def test_suggest(admin):
     print('Suggestions of the header search')
     import json
@@ -609,6 +683,7 @@ def main():
     test_duplicate_on_save(admin)
     test_field_values(admin)
     test_ranking_for(admin)
+    test_thumbnails(admin)
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)

@@ -1031,6 +1031,54 @@ button.link {
   margin-left     : 0.3em;
 }
 
+/* Thumbnail of a publication */
+.thumbnailbox {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 1em;
+  align-items     : flex-start;
+  margin          : 0.3em 0 1em 0;
+}
+.thumbnailbox img.thumbnail {
+  width           : 120px;
+  height          : auto;
+  border          : 1px solid var(--border);
+  border-radius   : 6px;
+  background      : #ffffff;
+}
+.thumbnail_about {
+  flex            : 1;
+  min-width       : 14em;
+}
+.thumbnail_actions {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.4em;
+  margin-top      : 0.6em;
+}
+form.inline {
+  display         : inline;
+  margin          : 0;
+}
+.thumbnail_upload input[type=file] {
+  display         : none;
+}
+label.button {
+  display         : inline-block;
+  padding         : 0.3em 0.9em;
+  border-radius   : 5px;
+  cursor          : pointer;
+}
+label.button.secondary {
+  background      : var(--panel-bg);
+  border          : 1px solid #c3ccd6;
+  color           : var(--text);
+}
+label.button.secondary:hover, label.button.secondary:focus-within {
+  background      : var(--accent-light);
+  border-color    : var(--accent);
+}
+
 /* Filter bar of the publication lists, and compact rows */
 form.listfilter {
   position        : sticky;

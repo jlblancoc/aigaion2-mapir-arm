@@ -270,6 +270,16 @@ class Attachments extends Controller {
             appendErrorMessage(__("Commit attachment").": ".__("an error occurred").". ".__("Please contact your Aigaion administrator.")."<br/>"); 
             redirect('publications/show/'.$attachment->pub_id);
         }
+        //the first attachment of a publication without image gives its thumbnail for the image lists
+        if ($this->input->post('action') != 'edit') {
+            $this->load->helper('thumbnail');
+            include_once(APPPATH.'helpers/my_userfields.php');
+            $publication = $this->publication_db->getByID($attachment->pub_id);
+            $userfields = ($publication != null) ? my_parse_pub_userfields($publication) : array();
+            if ($publication != null && thumbnail_choose($publication->pub_id, isset($userfields['img_url']) ? $userfields['img_url'] : '') === null) {
+                thumbnail_generate($publication);
+            }
+        }
         //redirect somewhere if commit was successfull
         redirect('publications/show/'.$attachment->pub_id);
 
