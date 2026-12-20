@@ -1069,6 +1069,18 @@ def test_custom_html(admin):
         os.rmdir(folder)
 
 
+def test_languages(admin):
+    print('Languages of the interface')
+    try:
+        page = admin.request('language/set/de/topics')
+        check('Alle Publikationen' in page and 'A PHP Error' not in page, 'German translates the menu')
+        page = admin.request('language/choose')
+        check('A PHP Error' not in page and 'Sprache' in page, 'and the page to choose one works')
+    finally:
+        page = admin.request('language/set/en/topics')
+    check('All Publications' in page, 'back to English')
+
+
 def test_admin_link():
     print('The administrator in the welcome of guests')
     page = Client().request('topics')  # the first page of a guest session welcomes them
@@ -1118,6 +1130,7 @@ def main():
     test_thesis_note(admin)
     test_custom_html(admin)
     test_admin_link()
+    test_languages(admin)
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0

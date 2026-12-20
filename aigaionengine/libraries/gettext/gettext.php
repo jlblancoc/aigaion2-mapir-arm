@@ -61,13 +61,9 @@ class gettext_reader {
    * @return Integer from the Stream
    */
   function readint() {
-      if ($this->BYTEORDER == 0) {
-        // low endian
-        return array_shift(unpack('V', $this->STREAM->read(4)));
-      } else {
-        // big endian
-        return array_shift(unpack('N', $this->STREAM->read(4)));
-      }
+      // 'V' low endian, 'N' big endian
+      $data = unpack($this->BYTEORDER == 0 ? 'V' : 'N', $this->STREAM->read(4));
+      return $data[1];
     }
 
   /**
@@ -102,13 +98,12 @@ class gettext_reader {
     // Caching can be turned off
     $this->enable_cache = $enable_cache;
 
-    // $MAGIC1 = (int)0x950412de; //bug in PHP 5
-    $MAGIC1 = (int) - 1794895138;
-    // $MAGIC2 = (int)0xde120495; //bug
-    $MAGIC2 = (int) - 569244523;
+    // unpack() gives the magic number unsigned with 64-bit integers
+    $MAGIC1 = 0x950412de;
+    $MAGIC2 = 0xde120495;
 
     $this->STREAM = $Reader;
-    $magic = $this->readint();
+    $magic = $this->readint() & 0xFFFFFFFF;
     if ($magic == $MAGIC1) {
       $this->BYTEORDER = 0;
     } elseif ($magic == $MAGIC2) {
