@@ -1194,6 +1194,31 @@ class Publication_db {
     }
 
 
+  /** The accessible publications with the given ids, as a map (id=>publication) in the order given, for export */
+  function getForIDsAsMap($ids)
+  {
+    $CI = &get_instance();
+    $ids = array_values(array_unique(array_filter(array_map('intval', $ids))));
+    $result = array();
+    if (count($ids) == 0) {
+      return $result;
+    }
+    $rows = array();
+    $Q = $CI->db->query("SELECT * FROM ".AIGAION_DB_PREFIX."publication WHERE pub_id IN (".implode(',', $ids).")");
+    foreach ($Q->result() as $row) {
+      $rows[$row->pub_id] = $row;
+    }
+    foreach ($ids as $id) {
+      if (isset($rows[$id])) {
+        $next = $this->getFromRow($rows[$id]);
+        if ($next != null) {
+          $result[$next->pub_id] = $next;
+        }
+      }
+    }
+    return $result;
+  }
+
   /** Return a list of publications for the bookmark list of the logged user, as a map (id=>publication), for export purposes  */
   function getForBookmarkListAsMap()
   {

@@ -510,6 +510,14 @@ function mapir_export_typenames()
                  'Booklet'       => 'Booklets');
 }
 
+/** A short name for a style of references (OSBib), for the menus. */
+function export_style_label($key, $description)
+{
+    $labels = array('IEEE' => 'IEEE', 'IEEETRANS' => 'IEEEtran', 'APA' => 'APA', 'MLA' => 'MLA', 'CHICAGO' => 'Chicago',
+                    'HARVARD' => 'Harvard', 'TURABIAN' => 'Turabian', 'BRITISHMEDICALJOURNAL' => 'BMJ');
+    return isset($labels[$key]) ? $labels[$key] : $description;
+}
+
 /** Short form of an author's name in the embedded publication lists: the initials of the
     first names, then the rest of the name, as in "A.M. Ruiz Moreno" or "J. Smith Jr.".
     Returned HTML-escaped. */

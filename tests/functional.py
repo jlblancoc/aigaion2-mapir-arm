@@ -669,6 +669,32 @@ def test_research_groups(admin):
           and value("SELECT COUNT(*) FROM researchgroupmember WHERE group_id = %s" % short) == '0', 'a group can be deleted')
 
 
+def test_list_export(admin):
+    print('Export of a list')
+    guest = Client()
+    page = guest.request('authors/show/1')
+    shown = re.search(r"name='pub_ids' value='([0-9,]+)'", page)
+    check(shown is not None, 'the lists offer an export of what they show')
+    ids = shown.group(1).split(',') if shown else []
+    picked = ','.join(reversed(ids[:2]))
+    bib = guest.request('export/selected/bibtex', [('pub_ids', picked + ',99999,x'), ('list_title', 'Two of them')])
+    keys = [value("SELECT bibtex_id FROM publication WHERE pub_id = %s" % i) for i in ids[:2]]
+    check(all(k in bib for k in keys) and bib.count('@') == 2, 'BibTeX of the publications chosen, ignoring unknown ids')
+    cites = guest.request('export/selected/citations', [('pub_ids', picked), ('list_title', 'Two of them'), ('style', 'APA')])
+    items = re.findall(r'<li>(.*?)</li>', cites, re.S)
+    titles = [value("SELECT title FROM publication WHERE pub_id = %s" % i) for i in reversed(ids[:2])]
+    check(len(items) == 2 and all(t.split()[0].lower() in items[n].lower() for n, t in enumerate(titles)),
+          'references to copy into a document, in the order given')
+    check("<option value=\"APA\" title=" in cites and 'selected>APA<' in cites.replace('"', ''), 'in the style chosen')
+    ris = guest.request('export/selected/ris', [('pub_ids', picked)])
+    check(ris.count('TY  -') == 2, 'and RIS')
+    try:
+        guest.request('export/selected/other', [('pub_ids', picked)])
+        check(False, 'other formats are not found')
+    except urllib.error.HTTPError as e:
+        check(e.code == 404, 'other formats are not found')
+
+
 def test_merge_authors(admin):
     print('Merging authors')
     # Author 9 ("Nunez-del Campo, P.") also edits publication 3, where author 8 ("Nunez del Campo, Pilar") is an author
@@ -895,6 +921,7 @@ def main():
     test_import_openalex(admin)
     test_projects(admin)
     test_research_groups(admin)
+    test_list_export(admin)
     test_merge_authors(admin)
     test_guest_rights(admin)
     test_logins()

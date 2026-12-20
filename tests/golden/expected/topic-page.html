@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Topic: Robotics - A Web Based Annotated Bibliography - Aigaion 2.0</title>
+    <title>Topic: Robotics - A Web Based Annotated Bibliography - Aigaion</title>
     <link href="{ROOT}/webcontent/themes/default/css/positioning.css?v={MTIME}" rel="stylesheet" type="text/css" />
     <link href="{ROOT}/webcontent/themes/default/css/styling.css?v={MTIME}"     rel="stylesheet" type="text/css" />
     <link href="{ROOT}/webcontent/themes/default/css/stats.css?v={MTIME}"       rel="stylesheet" type="text/css" />
@@ -289,6 +289,32 @@
 </div>
 <div class='publication_list'>
   <div class='header'>Publications for topic "Robotics"</div>
+<details class='listexport'>
+  <summary class='button'>Export</summary>
+  <form method='post' action='{ROOT}/index.php/export/selected/citations' target='_blank' class='listexport_form'>
+    <input type='hidden' name='pub_ids' value='1,6,9,13,8' />
+    <input type='hidden' name='list_title' value='Publications for topic &quot;Robotics&quot;' />
+    <p class='muted'>The publications shown, after the filter, in their order.</p>
+    <div class='listexport_row'>
+      <button type='submit' formaction='{ROOT}/index.php/export/selected/citations'>Text for Word</button>
+      <select name='style' aria-label='Style'>
+        <option value='APA' title='American Psychological Association (APA)'>APA</option>
+        <option value='BRITISHMEDICALJOURNAL' title='British Medical Journal (BMJ)'>BMJ</option>
+        <option value='CHICAGO' title='Chicago'>Chicago</option>
+        <option value='HARVARD' title='Harvard'>Harvard</option>
+        <option value='IEEE' title='Institute of Electrical and Electronics Engineers (IEEE)' selected>IEEE</option>
+        <option value='IEEETRANS' title='IEEE Transactions'>IEEEtran</option>
+        <option value='MLA' title='Modern Language Association (MLA)'>MLA</option>
+        <option value='TURABIAN' title='Turabian'>Turabian</option>
+      </select>
+    </div>
+    <div class='listexport_row'>
+      <button type='submit' formaction='{ROOT}/index.php/export/selected/bibtex'>BibTeX</button>
+      <button type='submit' formaction='{ROOT}/index.php/export/selected/ris' title='For EndNote, Zotero or Mendeley'>RIS</button>
+    </div>
+  </form>
+</details>
+<script type="text/javascript" src="{ROOT}/webcontent/javascript/listexport.js?v={MTIME}" defer></script>
 <form class='listfilter' id='listfilter' role='search' onsubmit='return false;'
   data-text='{&quot;count&quot;:&quot;%d publications&quot;,&quot;some&quot;:&quot;%d of %d publications&quot;,&quot;page&quot;:&quot;on this page&quot;}'>
   <input type='search' name='q' placeholder='Filter by title, author, journal...' aria-label='Filter by title, author, journal...' />

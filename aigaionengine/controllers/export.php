@@ -635,6 +635,41 @@ class Export extends Controller {
         $this->output->set_output($output);        
 
     }       
+    /** export/selected/<bibtex|ris|formatted|citations> (POST): the publications of a list as the page shows
+        them, after its filter and in its order. Fields: pub_ids (separated by commas), list_title, and the
+        style of formatted entries and citations (OSBib), with the format (html, rtf or plain) of formatted
+        ones. Citations are a page to copy into a word processor. */
+    function selected() {
+        $type = $this->uri->segment(3, '');
+        if (!in_array($type, array('bibtex', 'ris', 'formatted', 'citations'))) {
+            show_404('export/selected/'.$type);
+        }
+        $this->load->helper('osbib');
+        $styles = LOADSTYLE::loadDir(APPPATH.'include/OSBib/styles/bibliography');
+        $style = strtoupper((string) $this->input->post('style'));
+        if (!isset($styles[$style])) {
+            $style = 'IEEE';
+        }
+        $format = (string) $this->input->post('format');
+        if (!in_array($format, array('html', 'rtf', 'plain'))) {
+            $format = 'html';
+        }
+        // For export, bibtex should NOT merge crossrefs; the others SHOULD merge them
+        if ($type == 'bibtex') {
+            $this->publication_db->suppressMerge = True;
+        } else {
+            $this->publication_db->enforceMerge = True;
+        }
+        $ids = array_slice(preg_split('/[\s,]+/', (string) $this->input->post('pub_ids'), -1, PREG_SPLIT_NO_EMPTY), 0, 5000);
+        $splitpubs = $this->publication_db->resolveXref($this->publication_db->getForIDsAsMap($ids), false);
+        $title = trim(preg_replace('/\s+/', ' ', (string) $this->input->post('list_title')));
+        $exportdata = array('nonxrefs' => $splitpubs[0], 'xrefs' => $splitpubs[1], 'header' => ($title != '') ? $title : 'Exported list',
+                            'format' => $format, 'style' => $style, 'sort' => 'nothing', 'styles' => $styles,
+                            'pub_ids' => implode(',', array_keys($splitpubs[0])), 'list_title' => $title);
+        $this->output->set_header('X-Robots-Tag: noindex');
+        $this->output->set_output($this->load->view('export/'.$type, $exportdata, true));
+    }
+
     /** 
     export/bookmarklist
     

@@ -96,6 +96,8 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
   if (isset($header) && ($header != '')) {
     echo "  <div class='header'>".$header."</div>\n";
   }
+  $this->load->view('publications/listexport', array('publications' => $publications,
+    'title' => isset($header) ? trim(html_entity_decode(strip_tags($header), ENT_QUOTES, 'UTF-8')) : ''));
   $this->load->view('publications/listfilter', array('publications' => $publications, 'order' => $order,
     'sortPrefix' => isset($sortPrefix) ? $sortPrefix : ''));
   echo $multipagelinks;

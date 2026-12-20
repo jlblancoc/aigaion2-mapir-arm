@@ -507,6 +507,10 @@ URLs and CSS class names stay as they are.
   never leaves browsers with old styles and new pages.
 - [x] DONE (tested): the messages at the top of a page can be closed, and
   the login card no longer cuts its fields and button.
+- [x] DONE (tested): every publication list (searches, authors, topics,
+  groups...) has an Export menu for the rows it shows: references in a
+  style (IEEE, APA...) on a page to copy into Word or download as RTF,
+  BibTeX or RIS (`export/selected`).
 - [ ] Cache the rendered export pages, invalidated when any publication,
   author or topic changes.
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render

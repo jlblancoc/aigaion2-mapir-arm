@@ -334,6 +334,14 @@ async function main() {
     r = await counted(``);
     check(r[0] > 0 && r[0] < all && r[1].startsWith(r[0] + ' of'), 'the filter is restored from the address');
     check(await page.eval(`document.querySelector('#listfilter [name=order]').value`) === 'type', 'the order is shown');
+    const exported = await page.eval(`(() => {
+      const form = document.querySelector('form.listexport_form');
+      form.addEventListener('submit', (ev) => ev.preventDefault());
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      const shown = Array.from(document.querySelectorAll('.publication_summary')).filter(r => !r.hidden).map(r => r.id.replace(/\\D+/g, ''));
+      return [form.elements.pub_ids.value, shown.join(',')];
+    })()`);
+    check(exported[1] !== '' && exported[0] === exported[1], 'the export menu sends the rows shown by the filter');
 
     console.log('Charts that follow the filter');
     await page.goto('authors/show/1');

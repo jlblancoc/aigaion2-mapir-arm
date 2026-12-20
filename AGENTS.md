@@ -43,9 +43,15 @@ parameters as URL segments after `index.php/export/`:
 | `byid` | `<pub_id>/<withlinks>/<css>/<view>` |
 | `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` | `<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>` |
 | `summary` | `<author\|topic\|group>/<id>/<all\|years\|ranking>/<maxyearsfromnow>/<RRGGBB\|default>` |
+| `selected` | `<bibtex\|ris\|formatted\|citations>`, POST `pub_ids`, `list_title`, `style`, `format` |
 
 - `filtertype` and `maxyearsfromnow` use the literal `none` for "no filter";
   `orderby` is `type` or `year`.
+- `selected` exports the rows a list shows (after its filter, in its order),
+  from the Export menu of every list (`views/publications/listexport.php`,
+  `webcontent/javascript/listexport.js`). `citations` (`views/export/citations.php`)
+  is a page of numbered references in an OSBib style, to copy into Word or
+  download as RTF.
 - `summary` renders `views/export/summary.php`: the cards shown above a list
   (`views/publications/yearstats.php` and `rankingstats.php`, styled by
   `webcontent/themes/default/css/stats.css`), on their own.
