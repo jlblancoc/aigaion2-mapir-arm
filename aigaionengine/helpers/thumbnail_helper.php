@@ -272,6 +272,40 @@ function thumbnail_write_marker($name, $text)
     @file_put_contents(thumbnail_dir().'/'.$name, $text);
 }
 
+/** Makes a thumbnail from the first page of the PDF at an address. Returns true or a message. */
+function thumbnail_from_url($url, $dest, $attachment)
+{
+    $download = thumbnail_download($url, THUMBNAIL_MAX_PDF);
+    if (!is_array($download)) {
+        return $download;
+    }
+    if ($download['status'] >= 400) {
+        $result = sprintf($attachment ? __('The attachment gave HTTP status %d.') : __('It gave HTTP status %d.'), $download['status']);
+    } else {
+        $result = thumbnail_from_pdf($download['file'], $dest);
+    }
+    @unlink($download['file']);
+    return $result;
+}
+
+/** For a file of a DSpace 7 repository at its old address (.../bitstream/<handle>/<sequence>/<name>), which now
+    answers with the web application of the repository, the address of the file itself, asked to its API; or ''. */
+function thumbnail_dspace_file($url)
+{
+    if (!preg_match('#^(https?://.+?)/bitstream/([0-9]+/[^/]+)/([0-9]+)/([^/?\#]+)#i', trim($url), $m)) {
+        return '';
+    }
+    $download = thumbnail_download($m[1].'/server/api/core/bitstreams/search/byItemHandle?handle='.rawurlencode($m[2])
+                                   .'&sequence='.$m[3].'&filename='.rawurlencode(rawurldecode($m[4])), 1048576, 15);
+    if (!is_array($download)) {
+        return '';
+    }
+    $data = ($download['status'] == 200) ? json_decode((string) @file_get_contents($download['file']), true) : null;
+    @unlink($download['file']);
+    $file = isset($data['_links']['content']['href']) ? trim((string) $data['_links']['content']['href']) : '';
+    return preg_match('#^https?://#i', $file) ? $file : '';
+}
+
 /** Makes the thumbnail of a publication from the first of its PDFs that gives a page (see
     thumbnail_pdf_sources()). Returns true or a message, which is also kept (<pub_id>-pdf.fail) so that the
     maintenance does not try again. */
@@ -289,17 +323,10 @@ function thumbnail_generate($publication)
         if (isset($source['file'])) {
             $result = is_file($source['file']) ? thumbnail_from_pdf($source['file'], $dest) : __('The attachment file is missing.');
         } else {
-            $download = thumbnail_download($source['url'], THUMBNAIL_MAX_PDF);
-            if (!is_array($download)) {
-                $result = $download;
-            } else if ($download['status'] >= 400) {
-                $result = sprintf($source['attachment'] ? __('The attachment gave HTTP status %d.') : __('It gave HTTP status %d.'),
-                                  $download['status']);
-            } else {
-                $result = thumbnail_from_pdf($download['file'], $dest);
-            }
-            if (is_array($download)) {
-                @unlink($download['file']);
+            $result = thumbnail_from_url($source['url'], $dest, $source['attachment']);
+            $file = ($result !== true) ? thumbnail_dspace_file($source['url']) : '';
+            if ($file != '') {
+                $result = thumbnail_from_url($file, $dest, $source['attachment']);
             }
         }
         if ($result === true) {

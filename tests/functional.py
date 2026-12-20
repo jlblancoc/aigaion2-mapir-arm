@@ -484,8 +484,15 @@ def test_thumbnails_doi(admin):
               and 'could not be made' not in page, 'the publication page links where it comes from')
         admin.request('publications/thumbnail', [('pub_id', '8'), ('action', 'remove')])
         check("thumbnail.pdf'" not in admin.request('publications/show/8'), 'removing it forgets that too')
+        # A DSpace 7 repository answers the old address of a file with its web application; its API gives the file
+        old = 'http://localhost/aigaion2/tests/fixtures/dspace/bitstream/123/45/1/paper.pdf'
+        sql("UPDATE publication SET doi = '', url = '%s' WHERE pub_id = 8" % old)
+        page = admin.request('publications/thumbnail', make)
+        check('The thumbnail was updated.' in page and "href='%s'" % old in admin.request('publications/show/8'),
+              'a file of a DSpace repository at its old address is found through the API of the repository')
+        admin.request('publications/thumbnail', [('pub_id', '8'), ('action', 'remove')])
     finally:
-        sql("UPDATE publication SET doi = '' WHERE pub_id = 8")
+        sql("UPDATE publication SET doi = '', url = '' WHERE pub_id = 8")
 
 
 def test_attachment_upload(admin):
