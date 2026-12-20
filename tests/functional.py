@@ -1029,6 +1029,18 @@ def test_pagination():
         sql("UPDATE users SET liststyle = 50 WHERE login = 'admin'")
 
 
+def test_thesis_note(admin):
+    print('Supervisors of a thesis in the lists')
+    sql("UPDATE publication SET note = 'Supervisors: Ada Lovelace' WHERE pub_id = 12")
+    try:
+        body = admin.request('publications/showlist/year')
+        row = re.search(r"id='publicationsummary12'.*?</table>", body, re.S)
+        check(row is not None and 'Supervisors: Ada Lovelace' in row.group(0),
+              'the note of a thesis (its supervisors) is in its row, where the filter finds it')
+    finally:
+        sql("UPDATE publication SET note = '' WHERE pub_id = 12")
+
+
 def main():
     admin = Client('admin', 'admin')
     test_backup(admin)
@@ -1060,6 +1072,7 @@ def main():
     test_embeds_without_session()
     test_home(admin)
     test_pagination()
+    test_thesis_note(admin)
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0

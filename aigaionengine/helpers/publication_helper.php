@@ -539,8 +539,10 @@ function getPublicationSummaryFieldArray($type)
 	                );
 		break;
 		case "Mastersthesis":
+			// The note of a thesis holds its supervisors: shown, and found by the filter of the lists
 			return array( 'school'        => ', ' ,
-	                  'year'          => ', '
+	                  'year'          => ', ',
+	                  'note'          => '. '
                   );
 		break;
 		case "Misc":
@@ -550,7 +552,8 @@ function getPublicationSummaryFieldArray($type)
 		break;
 		case "Phdthesis":
 			return array( 'school'        => ', ',
-	                  'actualyear'    => ', '
+	                  'actualyear'    => ', ',
+	                  'note'          => '. '
                   );
 		break;
 		case "Proceedings":

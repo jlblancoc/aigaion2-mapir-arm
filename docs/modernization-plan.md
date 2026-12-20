@@ -446,7 +446,8 @@ redirect. The surviving record uses the spelling the person prefers.
   Pagination (a user preference) only shows the current page since the PHP
   8 port; a filter there moves to the page `all` of the list (an "All"
   link next to the pages), so that it and the charts cover every
-  publication. Topics are not a filter: each has its own page.
+  publication. Topics are not a filter: each has its own page. The rows
+  of theses show their note (the supervisors), so the words find them too.
 - [x] DONE: JCR rankings of 500 more articles (Dec 2026), from the JCR
   exports of each publication year (1997-2025; the latest one for newer
   articles), best category per journal and year, saved through the edit
