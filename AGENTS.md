@@ -163,7 +163,8 @@ regular expression with its symbols escaped (`search_lib->queryToKeywords()`,
 scripts of `tests/`, `dev/` and `docs/`, and folder listings; the dev stack
 reads it too. Server measures that need root: `docs/server-hardening.md`.
 The pages guests see (the export views, group, author and project pages,
-quick searches) are cached on disk (`helpers/pagecache_helper.php`, filter
+the lists of all authors, publications and topics, quick searches) are
+cached on disk (`helpers/pagecache_helper.php`, filter
 `pagecache`, files in `AIGAION_ATTACHMENT_DIR/cache/`) until a day passes or
 anything writes to the database (hooked in `DB_driver::query()`) or to the
 photos, logos and thumbnails. After changing the database by hand, delete

@@ -902,6 +902,17 @@ def test_page_cache(admin):
     check(found[1] is None and again[1] == 'hit' and again[0] == found[0], 'searches too')
     check(fetch(guest, 'search/quicksearch', [('formname', 'simplesearch'), ('searchstring', 'model')])[1] is None,
           'each search its own')
+    lists = ['authors', 'publications', 'publications/showlist/title', 'topics/all']
+    first = [fetch(guest, path) for path in lists]
+    again = [fetch(guest, path) for path in lists]
+    check([h for _, h, _ in again] == ['hit'] * len(lists) and [p for p, _, _ in again] == [p for p, _, _ in first],
+          'the lists of all authors, publications and topics too')
+    check('Ortega' in first[0][0] and 'Large-Scale Mapping' in first[1][0], 'with their entries')
+    links = sql('SELECT * FROM usertopiclink ORDER BY user_id, topic_id')
+    guest.request('topics/collapse/2/0')
+    guest.request('topics/collapse/2/1')
+    check(sql('SELECT * FROM usertopiclink ORDER BY user_id, topic_id') == links and fetch(guest, 'topics/all')[1] == 'hit',
+          'opening a topic of the tree changes nothing for the other guests')
 
     note = value('SELECT note FROM publication WHERE pub_id = 1')
     form = publication_form(admin, 1)

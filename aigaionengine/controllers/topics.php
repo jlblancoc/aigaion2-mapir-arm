@@ -599,7 +599,10 @@ class Topics extends Controller {
         $config=array();
         $topic = $this->topic_db->getByID($topic_id,$config);
         
-        if ($topic == null) {
+        if (getUserLogin()->isAnonymous()) {
+            // Guests share one account: what one of them opens is not stored for all of them
+            echo "<div/>";
+        } else if ($topic == null) {
             echo "<div class='errormessage'>".__("Collapse topic").": ".__("non-existing id passed").".</div>";
         } else {
             //do collapse

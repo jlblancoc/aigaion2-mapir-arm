@@ -68,7 +68,8 @@ $filter['login'][] = array(
    the login filter, which tells who the visitor is. */
 $filter['pagecache'][] = array(
 	'include', array('export/byauthor,bytopic,bygroup,byid,byauthor_tabbed,bytopic_tabbed,bygroup_tabbed,summary',
-	                 'researchgroups/index,show', 'authors/show', 'topics/single,projects', 'search/quicksearch')
+	                 'researchgroups/index,show', 'authors/index,show', 'topics/index,browse,all,single,projects',
+	                 'publications/index,showlist', 'search/quicksearch')
 );
 
 

@@ -1177,6 +1177,18 @@ TODO:
   }
   
   /** return true if this author is set as synonym for other authors */
+  /** The ids of the authors that have synonyms, as keys. */
+  function getSynonymHolders()
+  {
+    $CI = &get_instance();
+    $Q = $CI->db->query("SELECT DISTINCT synonym_of FROM ".AIGAION_DB_PREFIX."author WHERE synonym_of != 0");
+    $result = array();
+    foreach ($Q->result() as $R) {
+      $result[$R->synonym_of] = true;
+    }
+    return $result;
+  }
+
   function hasSynonyms($author)
   {
     $CI = &get_instance();

@@ -2,6 +2,8 @@
 <ul class='nosymbol'>
 <?php
   $initial = '';
+  // One query for all, instead of one per author
+  $synonymHolders = $this->author_db->getSynonymHolders();
   foreach ($authorlist as $author)
   {
     if ($author->cleanname!='' && strtolower($author->cleanname[0])!=$initial) {
@@ -11,7 +13,7 @@
     $name = $author->getName('vlf');
     if ($author->synonym_of=='0')
     {
-      if ($author->hasSynonyms() && $author->institute!='')
+      if (isset($synonymHolders[$author->author_id]) && $author->institute!='')
       {
         $name .= ' ('.addslashes ($author->institute).')';
       }
