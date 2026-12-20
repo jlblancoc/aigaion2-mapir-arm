@@ -20,7 +20,7 @@ if (count($byYear) > 0):
   arsort($byType);
   $typeNames = mapir_export_typenames();
 ?>
-<div class='card yearstats'>
+<div class='card yearstats' data-names='<?php echo e(json_encode($typeNames)); ?>'>
   <div class='card_title'><?php echo __('Publications per year'); ?></div>
   <div class='year_columns' role='img' aria-label='<?php echo e(__('Publications per year')); ?>'>
 <?php for ($y = $first; $y <= $last; $y++):

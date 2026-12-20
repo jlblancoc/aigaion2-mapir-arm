@@ -1,7 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
-/* "Embed this list": builds the export URL of the publications of an author or topic (see the export
-   controller and AGENTS.md for its segments) from a few choices, with a copy button, the HTML of an iframe
-   and a preview. Parameters: $kind ('author' or 'topic') and $id. webcontent/javascript/embedbuilder.js
+/* "Embed this list": builds the export URL of the publications of an author, topic or research group (see
+   the export controller and AGENTS.md for its segments) from a few choices, with a copy button, the HTML of an
+   iframe and a preview. Parameters: $kind ('author', 'topic' or 'group') and $id. webcontent/javascript/embedbuilder.js
    keeps the fields up to date; without JavaScript the URL of the default choices is shown. */
 $this->load->helper('export');
 $styles = array();
@@ -14,9 +14,7 @@ foreach (glob(dirname(FCPATH).'/export_css/*.css') as $file) {
 sort($styles);
 $defaultStyle = 'aigaion_pubs_for_joomlawrapper_images.css';
 $base = AIGAION_ROOT_URL.'index.php/export/';
-$default = ($kind == 'author')
-  ? $base.'byauthor_tabbed/'.intval($id).'/1/'.$defaultStyle.'/none/mapir_formatted_image_list/50'
-  : $base.'bytopic/'.intval($id).'/1/'.$defaultStyle.'/none/mapir_formatted_image_list/type/none';
+$default = $base.'by'.$kind.'_tabbed/'.intval($id).'/1/'.$defaultStyle.'/none/mapir_formatted_image_list/50';
 $types = mapir_export_typenames();
 ?>
 <details class='card embedbuilder' id='embedbuilder' data-base='<?php echo e($base); ?>' data-kind='<?php echo e($kind); ?>' data-id='<?php echo intval($id); ?>'>
@@ -25,10 +23,8 @@ $types = mapir_export_typenames();
   <div class='embed_grid'>
     <label><?php echo __('Layout'); ?>
       <select name='embed_layout'>
-<?php if ($kind == 'author'): ?>
         <option value='tabbed' selected><?php echo __('Tabs: by type and by year, with thumbnails'); ?></option>
-<?php endif; ?>
-        <option value='mapir_formatted_image_list' <?php if ($kind != 'author') echo 'selected'; ?>><?php echo __('List with thumbnails'); ?></option>
+        <option value='mapir_formatted_image_list'><?php echo __('List with thumbnails'); ?></option>
         <option value='mapir_formatted_list'><?php echo __('Text list'); ?></option>
       </select>
     </label>

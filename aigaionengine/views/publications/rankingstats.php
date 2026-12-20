@@ -6,7 +6,7 @@ $rows = array(
   'T' => array_merge($article_stats_T, array($article_stats_count - array_sum($article_stats_T))),
 );
 ?>
-<div class='card rankingstats'>
+<div class='card rankingstats' data-hint='<?php echo e(__('Article count: %d')); ?>'>
   <div class='card_title'><?php echo __('Publication ranking (quartiles, terciles)'); ?></div>
   <div class='card_hint'><?php echo sprintf(__('Article count: %d'), $article_stats_count); ?></div>
   <div class='rank_groups'>

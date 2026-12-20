@@ -1,7 +1,8 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
-/* Filter bar of a publication list: words, type, years, with PDF or DOI, the order (when the page can sort,
-   $sortPrefix) and compact rows. webcontent/javascript/listfilter.js filters the rows of the page, which carry
-   their year, type and whether they have an attachment or a DOI. Parameters: $publications, $order, $sortPrefix. */
+/* Filter bar of a publication list: words, type, the last years or a range of years, with PDF or DOI, the
+   order (when the page can sort, $sortPrefix) and compact rows. webcontent/javascript/listfilter.js filters the
+   rows of the page, which carry their year, type, ranking and whether they have an attachment or a DOI, and
+   updates the charts above the list. Parameters: $publications, $order, $sortPrefix. */
 $this->load->helper('export');
 $years = array();
 $types = array();
@@ -30,6 +31,12 @@ $orders = array('year' => __('Year'), 'type' => __('Type/Journal'), 'title' => _
     <option value=''><?php echo __('All types'); ?></option>
 <?php foreach ($types as $type => $n): ?>
     <option value='<?php echo e($type); ?>'><?php echo e((isset($typeNames[$type]) ? $typeNames[$type] : $type).' ('.$n.')'); ?></option>
+<?php endforeach; ?>
+  </select>
+  <select name='last' aria-label='<?php echo e(__('Years')); ?>'>
+    <option value=''><?php echo __('All years'); ?></option>
+<?php foreach (array(3, 5, 10, 20) as $n): ?>
+    <option value='<?php echo $n; ?>'><?php echo sprintf(__('Last %d years'), $n); ?></option>
 <?php endforeach; ?>
   </select>
   <span class='years'>

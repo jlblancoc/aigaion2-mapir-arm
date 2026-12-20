@@ -3,12 +3,15 @@ $userlogin = getUserLogin();
 $this->load->helper('utf8');
 // A URL may have been stored with the scheme twice ("http://https://...")
 $authorUrl = ($author->url != '') ? preg_replace('#^https?://(?=https?://)#i', '', prep_url(trim($author->url))) : '';
-$initials = utf8_strtoupper(utf8_substr(trim($author->firstname), 0, 1).utf8_substr(trim($author->surname), 0, 1));
 $summary = $this->author_db->publicationSummaries(array($author->author_id));
+$this->load->helper('authorphoto');
+$CI = &get_instance();
+$CI->load->library('researchgroup_db');
+$researchgroups = $CI->researchgroup_db->getForAuthor($author->author_id);
 ?>
 <div class='author'>
   <div class='profile'>
-    <div class='avatar' aria-hidden='true'><?php echo e($initials); ?></div>
+    <?php echo author_avatar($author); ?>
     <div class='profile_main'>
       <h1 class='header profile_name'><?php echo $author->getName() ?></h1>
       <div class='profile_meta'>
@@ -32,6 +35,10 @@ $summary = $this->author_db->publicationSummaries(array($author->author_id));
       </div>
       <div class='profile_stats'><?php echo e($summary[$author->author_id]); ?>
         <span class='sep'>&middot;</span> <span class='muted'><?php echo __('Indexed as').': '.e($author->getName('lvf')); ?></span></div>
+<?php if ($researchgroups): ?>
+      <div class='profile_meta'><?php echo __('Research groups').': ';
+        echo implode(', ', array_map(function ($g) { return anchor('researchgroups/show/'.$g->group_id, e($g->name)); }, $researchgroups)); ?></div>
+<?php endif; ?>
 <?php
     $customfields = $author->getCustomFields();
     if (is_array($customfields) && count($customfields) > 0)

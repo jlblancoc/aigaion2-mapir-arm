@@ -493,6 +493,45 @@ def test_similar_authors(admin):
           'the import review offers the same variants for a new spelling')
 
 
+def test_research_groups(admin):
+    print('Research groups')
+    guest = Client()
+    check('Research groups' in guest.request('researchgroups'), 'visitors see the list of groups')
+    guest.request('researchgroups/commit', [('group_id', ''), ('name', 'Not allowed'), ('add_members', '1')])
+    check(value("SELECT COUNT(*) FROM researchgroup WHERE name = 'Not allowed'") in (None, '0'), 'and cannot make one')
+    admin.request('researchgroups/commit', [('group_id', ''), ('name', 'Test Group'), ('shortname', 'TG-1'),
+                                            ('url', 'example.org/group'), ('description', 'A group.'), ('add_members', '1,3,9,999')])
+    group = value("SELECT group_id FROM researchgroup WHERE name = 'Test Group'")
+    check(group is not None and value("SELECT url FROM researchgroup WHERE group_id = %s" % group) == 'https://example.org/group',
+          'a group is made, and its address gets a scheme')
+    check(sql("SELECT author_id FROM researchgroupmember WHERE group_id = %s ORDER BY author_id" % group) == [['1'], ['3'], ['9']],
+          'with the members chosen, and no unknown ids')
+    admin.request('researchgroups/commit', [('group_id', group), ('name', 'Test Group'), ('member_1_role', 'Principal investigator'),
+                                            ('member_3_role', 'Member'), ('member_3_until', '2015'),
+                                            ('member_9_role', 'Member'), ('member_9_since', '2018')])
+    expected = sql("""SELECT DISTINCT p.pub_id FROM publication p, publicationauthorlink l WHERE l.pub_id = p.pub_id
+                      AND (l.author_id = 1 OR (l.author_id = 3 AND p.actualyear <= 2015) OR (l.author_id = 9 AND p.actualyear >= 2018))
+                      ORDER BY p.pub_id""")
+    page = admin.request('researchgroups/show/' + group)
+    shown = sorted(set(int(i) for i in re.findall(r"id='publicationsummary([0-9]+)'", page)))
+    check(shown == [int(r[0]) for r in expected] and len(shown) > 0,
+          'the page lists the publications of the members, from their years in the group')
+    check('Former members (1)' in page and 'Principal investigator' in page, 'with the members, former ones apart')
+    check('bygroup_tabbed/' + group + '/' in page, 'and the embed builder of the group')
+    tabbed = guest.request('export/bygroup_tabbed/%s/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50' % group)
+    listed = guest.request('export/bygroup/%s/1/aigaion_pubs_for_joomlawrapper_images.css/Article/mapir_formatted_list/year/none' % group)
+    check('<title>Publications of Test Group' in tabbed and 'All publications of Test Group' in listed, 'its lists can be embedded')
+    check('Research groups: <a' in admin.request('authors/show/1'), 'the author page names the groups of the author')
+    admin.request('researchgroups/commit', [('group_id', group), ('name', 'Test Group'), ('member_3_remove', '1'), ('member_3_role', '')])
+    check(sql("SELECT author_id FROM researchgroupmember WHERE group_id = %s ORDER BY author_id" % group) == [['1'], ['9']],
+          'a member can be removed')
+    admin.request('researchgroups/commit', [('group_id', ''), ('name', 'Short-lived'), ('add_members', '1')])
+    short = value("SELECT group_id FROM researchgroup WHERE name = 'Short-lived'")
+    admin.request('researchgroups/delete', [('group_id', short)])
+    check(value("SELECT COUNT(*) FROM researchgroup WHERE group_id = %s" % short) == '0'
+          and value("SELECT COUNT(*) FROM researchgroupmember WHERE group_id = %s" % short) == '0', 'a group can be deleted')
+
+
 def test_merge_authors(admin):
     print('Merging authors')
     # Author 9 ("Nunez-del Campo, P.") also edits publication 3, where author 8 ("Nunez del Campo, Pilar") is an author
@@ -508,6 +547,9 @@ def test_merge_authors(admin):
     check(value("SELECT COUNT(*) FROM publication WHERE cleanauthor LIKE '%Nunez-del Campo, P.%'") == '0'
           and value('SELECT cleanauthor FROM publication WHERE pub_id = 4') == 'Nunez del Campo, Pilar Ortega-Vidal, Tomas',
           'cleanauthor names the kept author')
+    check(sql("SELECT m.author_id, m.since_year FROM researchgroupmember m, researchgroup g WHERE g.group_id = m.group_id"
+              " AND g.name = 'Test Group' ORDER BY m.author_id") == [['1', 'NULL'], ['8', '2018']],
+          'the kept author takes the research groups of the merged one')
 
 
 def test_guest_rights(admin):
@@ -707,6 +749,7 @@ def main():
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
+    test_research_groups(admin)
     test_merge_authors(admin)
     test_guest_rights(admin)
     test_logins()

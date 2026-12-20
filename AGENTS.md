@@ -39,9 +39,9 @@ parameters as URL segments after `index.php/export/`:
 
 | Method | Segments |
 |---|---|
-| `bytopic`, `byauthor` | `<id>/<withlinks>/<css>/<filtertype>/<view>/<orderby>/<maxyearsfromnow>` |
+| `bytopic`, `byauthor`, `bygroup` | `<id>/<withlinks>/<css>/<filtertype>/<view>/<orderby>/<maxyearsfromnow>` |
 | `byid` | `<pub_id>/<withlinks>/<css>/<view>` |
-| `byauthor_tabbed` | `<author_id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>` |
+| `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` | `<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>` |
 
 - `filtertype` and `maxyearsfromnow` use the literal `none` for "no filter";
   `orderby` is `type` or `year`.
@@ -49,7 +49,9 @@ parameters as URL segments after `index.php/export/`:
   (text) or `mapir_formatted_image_list` (thumbnail per entry). Each
   publication gets `firstattachment` (URL of its first attachment) added by
   the controller.
-- `byauthor_tabbed` renders `views/export/author_tabbed_view.php`: "By Type"
+- The lists share `_list()` and the tabbed views `_tabbed()`; each method only
+  finds its publications. `bygroup*` take a research group id.
+- `byauthor_tabbed` (and the other `*_tabbed`) renders `views/export/author_tabbed_view.php`: "By Type"
   and "By Year" tabs with collapsible type sections (inline CSS and JS). Both
   tabs use `mapir_formatted_image_list_embed.php`, the body-only twin of
   `mapir_formatted_image_list.php`; `list_type` only decides `hide_bullets`.
@@ -59,22 +61,36 @@ parameters as URL segments after `index.php/export/`:
   names (`mapir_export_short_name()`) are shared by all three list views, in
   `helpers/export_helper.php`.
 - Ordering and type filtering: `getForTopicAsOrderedMap()` and
-  `getForAuthorAsOrderedMap()` in `libraries/publication_db.php`.
+  `getForAuthorAsOrderedMap()` in `libraries/publication_db.php`, and
+  `getPublicationsAsOrderedMap()` in `libraries/researchgroup_db.php`.
 - `mapir_pub_export.php` (and the older `jafmaexport.php`): standalone scripts
   that take query-string parameters (documented in `HowTo_Use_It.md`) and
   redirect to, or iframe, the export URLs above (modes `bytopic`, `byauthor`,
-  `byid`). They do not go through `index.php`, so they derive
+  `bygroup`, `byid`). They do not go through `index.php`, so they derive
   `AIGAION_ROOT_URL` from the request, and must URL-encode and HTML-escape
   every parameter they copy into the page.
 - The export controller only accepts a `<view>` that exists in
   `views/export/` and a plain file name as `css` (`_export_view_name()`,
   `_export_css_name()`).
-- `views/publications/list.php`: on author and topic pages, adds cards with
-  the publications per year and type (`yearstats.php`), the quartiles and
-  terciles (`rankingstats.php`) and an embed-link builder that writes the
-  export URLs (`embedbuilder.php` and `webcontent/javascript/embedbuilder.js`).
-  Every list gets a filter bar (`listfilter.php`), which works on the
-  `data-*` attributes of the rows.
+- `views/publications/list.php`: on author, topic and research group pages,
+  adds cards with the publications per year and type (`yearstats.php`), the
+  quartiles and terciles (`rankingstats.php`) and an embed-link builder that
+  writes the export URLs (`embedbuilder.php` and
+  `webcontent/javascript/embedbuilder.js`). Every list gets a filter bar
+  (`listfilter.php`), which works on the `data-*` attributes of the rows
+  (year, type, quartile...) and redraws those charts for the rows shown.
+  Pages that load Prototype 1.5 get its `Array.prototype.reduce` and `map`:
+  avoid `reduce` in shared scripts.
+
+Research groups (`controllers/researchgroups.php`,
+`libraries/researchgroup_db.php`, tables `researchgroup` and
+`researchgroupmember`, created when first needed): named sets of authors
+with a role and optional years of membership. Their publications are those of
+the members from those years. Merging or deleting an author carries its
+memberships and photo along (`author_db->authorGone()`). Not to be confused
+with the user groups of the access levels (`groups`, `group_db`). Author
+photos: `helpers/authorphoto_helper.php`, files in
+`AIGAION_ATTACHMENT_DIR/authorphotos/`, served by `export/authorphoto`.
 
 Userfields (`aigaionengine/helpers/my_userfields.php`):
 

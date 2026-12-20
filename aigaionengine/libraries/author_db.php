@@ -310,6 +310,8 @@ class Author_db {
         $CI->db->delete('author',array('author_id'=>$author->author_id));
         //delete links
         $CI->db->delete('publicationauthorlink',array('author_id'=>$author->author_id));
+        // and the research groups, photo and profile of the author
+        $this->authorGone($author->author_id, 0);
         //add the information of the deleted rows to trashcan(time, data), in such a way that at least manual reconstruction will be possible
     }    
      
@@ -1019,9 +1021,24 @@ TODO:
           $this->markDistinct($author->author_id, $other_id);
         }
         $CI->db->query("DELETE FROM ".$this->distinctTable()." WHERE author_a = ".intval($simauthor_id)." OR author_b = ".intval($simauthor_id));
+        $this->authorGone($simauthor_id, $author->author_id);
     }
     //4) reassign all synonyms of old author  to new author
     $CI->db->update('author',array('synonym_of'=>$author->author_id),array('synonym_of'=>$simauthor_id));
+  }
+
+  /** An author was deleted ($to 0) or merged into author $to: its research groups and photo go to $to. */
+  function authorGone($from, $to) {
+    $CI = &get_instance();
+    $CI->load->library('researchgroup_db');
+    $CI->load->helper('authorphoto');
+    if ($to) {
+      $CI->researchgroup_db->authorMerged($from, $to);
+      authorphoto_merged($from, $to);
+    } else {
+      $CI->researchgroup_db->authorDeleted($from);
+      authorphoto_remove($from);
+    }
   }
 
   /** Rebuilds publication.cleanauthor (clean names of the authors, then of the editors, in rank order)

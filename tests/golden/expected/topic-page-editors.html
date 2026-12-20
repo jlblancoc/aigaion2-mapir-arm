@@ -54,6 +54,7 @@
         <li class="mainmenu"><a href="{ROOT}/index.php/topics/all">All Topics</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/publications">All Publications</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/authors">All Authors</a></li>
+    <li class="mainmenu"><a href="{ROOT}/index.php/researchgroups">Research groups</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/keywords">All Keywords</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/publications/unassigned">Unassigned</a></li>
     <li class="mainmenu"><a href="{ROOT}/index.php/publications/showlist/recent">Recent</a></li>
@@ -122,7 +123,7 @@ Topic: Field robots</div>
 </table>
 
 </div> <div class='list_cards'>
-<div class='card yearstats'>
+<div class='card yearstats' data-names='{&quot;Article&quot;:&quot;Journals&quot;,&quot;Book&quot;:&quot;Books&quot;,&quot;Inbook&quot;:&quot;Book Chapters&quot;,&quot;Incollection&quot;:&quot;Chapters in Edited Books&quot;,&quot;Inproceedings&quot;:&quot;Conferences&quot;,&quot;Proceedings&quot;:&quot;Edited Proceedings&quot;,&quot;Misc&quot;:&quot;Patents&quot;,&quot;Phdthesis&quot;:&quot;PhD Theses&quot;,&quot;Manual&quot;:&quot;Manuals&quot;,&quot;Mastersthesis&quot;:&quot;Master Theses&quot;,&quot;Techreport&quot;:&quot;Technical Reports&quot;,&quot;Booklet&quot;:&quot;Booklets&quot;,&quot;Unpublished&quot;:&quot;Unpublished Works&quot;}'>
   <div class='card_title'>Publications per year</div>
   <div class='year_columns' role='img' aria-label='Publications per year'>
     <div class='year_col' title='2015: 1'><span class='year_bar' style='height: 100%'></span></div>
@@ -145,7 +146,7 @@ Topic: Field robots</div>
     <span class='chip'>PhD Theses <b>1</b></span>
   </div>
 </div>
-<div class='card rankingstats'>
+<div class='card rankingstats' data-hint='Article count: %d'>
   <div class='card_title'>Publication ranking (quartiles, terciles)</div>
   <div class='card_hint'>Article count: 2</div>
   <div class='rank_groups'>
@@ -205,7 +206,8 @@ Topic: Field robots</div>
     <span class='card_hint'>Choose how it looks, then copy the link or the HTML code</span></summary>
   <div class='embed_grid'>
     <label>Layout      <select name='embed_layout'>
-        <option value='mapir_formatted_image_list' selected>List with thumbnails</option>
+        <option value='tabbed' selected>Tabs: by type and by year, with thumbnails</option>
+        <option value='mapir_formatted_image_list'>List with thumbnails</option>
         <option value='mapir_formatted_list'>Text list</option>
       </select>
     </label>
@@ -255,13 +257,13 @@ Topic: Field robots</div>
   <div class='embed_output'>
     <label for='embed_url'>Link</label>
     <div class='copyrow'>
-      <input type='text' id='embed_url' readonly value='{ROOT}/index.php/export/bytopic/3/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none' />
+      <input type='text' id='embed_url' readonly value='{ROOT}/index.php/export/bytopic_tabbed/3/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50' />
       <button type='button' class='secondary' data-copy='embed_url'>Copy</button>
-      <a class='button secondary' id='embed_open' href='{ROOT}/index.php/export/bytopic/3/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none' target='_blank' rel='noopener'>Open</a>
+      <a class='button secondary' id='embed_open' href='{ROOT}/index.php/export/bytopic_tabbed/3/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50' target='_blank' rel='noopener'>Open</a>
     </div>
     <label for='embed_html'>HTML code</label>
     <div class='copyrow'>
-      <input type='text' id='embed_html' readonly value='&lt;iframe src=&quot;{ROOT}/index.php/export/bytopic/3/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none&quot; style=&quot;width:100%;height:900px;border:0&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;' />
+      <input type='text' id='embed_html' readonly value='&lt;iframe src=&quot;{ROOT}/index.php/export/bytopic_tabbed/3/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50&quot; style=&quot;width:100%;height:900px;border:0&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;' />
       <button type='button' class='secondary' data-copy='embed_html'>Copy</button>
     </div>
   </div>
@@ -284,6 +286,13 @@ Topic: Field robots</div>
     <option value='Incollection'>Chapters in Edited Books (1)</option>
     <option value='Mastersthesis'>Master Theses (1)</option>
     <option value='Phdthesis'>PhD Theses (1)</option>
+  </select>
+  <select name='last' aria-label='Years'>
+    <option value=''>All years</option>
+    <option value='3'>Last 3 years</option>
+    <option value='5'>Last 5 years</option>
+    <option value='10'>Last 10 years</option>
+    <option value='20'>Last 20 years</option>
   </select>
   <span class='years'>
     <select name='from' aria-label='From year'>
@@ -320,7 +329,7 @@ Topic: Field robots</div>
 </form>
 <script type="text/javascript" src="{ROOT}/webcontent/javascript/listfilter.js" defer></script>
 <div class="header">2024</div>
-<div class='publication_summary odd' id='publicationsummary2' data-year='2024' data-type='Article' data-att='0' data-doi='0'>
+<div class='publication_summary odd' id='publicationsummary2' data-year='2024' data-type='Article' data-att='0' data-doi='0' data-q='3' data-t='2'>
 <table width='100%'>
   <tr>
     <td><span class='author'><a href="{ROOT}/index.php/authors/show/4" title="All information on Moreno, Ana Maria Ruiz">Ana María Ruiz Moreno</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/5" title="All information on Herrera, J.">J. Herrera</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/2" title="View publication details">Robust Odometry for Greenhouse Robots</a></span><span class='pub_details'> (2024), in: Computers and Electronics in Agriculture, 210(107901)</span>

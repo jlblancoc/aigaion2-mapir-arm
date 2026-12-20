@@ -1450,6 +1450,227 @@ h1.profile_name {
   margin-bottom   : 1em;
 }
 
+/* Photos of authors, and research groups */
+img.avatar {
+  object-fit      : cover;
+  background      : var(--row-alt);
+}
+.profile > .avatar {
+  width           : 5.2em;
+  height          : 5.2em;
+  font-size       : 1.5em;
+}
+.profile > img.avatar {
+  width           : 7.8em;
+  height          : 7.8em;
+}
+.avatar.small {
+  width           : 2.2em;
+  height          : 2.2em;
+  font-size       : 0.8em;
+}
+.group_avatar {
+  border-radius   : 14px;
+  background      : var(--accent);
+  color           : #ffffff;
+}
+.group_description {
+  margin          : 0.6em 0 0 0;
+  max-width       : 60em;
+  line-height     : 1.5;
+}
+.page_title_row {
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : center;
+  justify-content : space-between;
+  gap             : 0.6em;
+  margin-bottom   : 1em;
+}
+.page_title_row h1.header {
+  flex            : 1;
+  margin          : 0;
+}
+h2.section_heading {
+  font-size       : 1.1em;
+  font-weight     : 600;
+  margin          : 0.4em 0 0.6em 0;
+  color           : var(--accent-dark);
+}
+.member_grid {
+  display         : grid;
+  grid-template-columns: repeat(auto-fill, minmax(15em, 1fr));
+  gap             : 0.5em;
+  margin-bottom   : 1.2em;
+}
+a.member, a.member:link, a.member:visited {
+  display         : grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap      : 0.7em;
+  align-items     : center;
+  padding         : 0.45em 0.6em;
+  border          : 1px solid var(--border);
+  border-radius   : 10px;
+  background      : var(--panel-bg);
+  color           : var(--text);
+  text-decoration : none;
+}
+a.member:hover {
+  border-color    : var(--accent);
+  background      : var(--accent-light);
+}
+a.member .avatar {
+  grid-row        : 1 / 3;
+  width           : 3em;
+  height          : 3em;
+  font-size       : 1em;
+}
+.member_name {
+  font-weight     : 600;
+  align-self      : end;
+}
+.member_role {
+  color           : var(--muted);
+  font-size       : 0.88em;
+  align-self      : start;
+}
+details.former_members {
+  margin-bottom   : 1.2em;
+}
+details.former_members > summary {
+  cursor          : pointer;
+  color           : var(--accent-dark);
+  margin-bottom   : 0.6em;
+}
+.group_cards {
+  display         : grid;
+  grid-template-columns: repeat(auto-fill, minmax(20em, 1fr));
+  gap             : 1em;
+}
+a.group_card, a.group_card:link, a.group_card:visited {
+  display         : flex;
+  flex-direction  : column;
+  gap             : 0.5em;
+  color           : var(--text);
+  text-decoration : none;
+}
+a.group_card:hover {
+  border-color    : var(--accent);
+}
+.group_card_name {
+  font-size       : 1.15em;
+  font-weight     : 600;
+  color           : var(--accent-dark);
+}
+.group_card_desc, .group_card_stats {
+  color           : var(--muted);
+  font-size       : 0.92em;
+}
+.avatar_stack {
+  display         : flex;
+  flex-wrap       : wrap;
+}
+.avatar_stack .avatar {
+  margin-right    : -0.5em;
+  border          : 2px solid var(--panel-bg);
+}
+form.stacked_form {
+  max-width       : 60em;
+}
+form.stacked_form > label {
+  display         : flex;
+  flex-direction  : column;
+  gap             : 0.2em;
+  margin-bottom   : 0.8em;
+  font-weight     : 600;
+}
+form.stacked_form > label input, form.stacked_form > label textarea {
+  font-weight     : normal;
+}
+table.member_table {
+  border-collapse : collapse;
+  margin-bottom   : 0.8em;
+}
+table.member_table th {
+  text-align      : left;
+  font-weight     : 600;
+  padding         : 0.2em 0.6em 0.2em 0;
+}
+table.member_table td {
+  padding         : 0.2em 0.6em 0.2em 0;
+}
+table.member_table input[type=number] {
+  width           : 5.5em;
+}
+.add_members {
+  position        : relative;
+  max-width       : 30em;
+  margin-bottom   : 1em;
+}
+.add_members label {
+  display         : flex;
+  flex-direction  : column;
+  gap             : 0.2em;
+  font-weight     : 600;
+}
+ul.member_suggestions {
+  position        : absolute;
+  z-index         : 20;
+  left            : 0;
+  right           : 0;
+  margin          : 0.2em 0 0 0;
+  padding         : 0.3em 0;
+  list-style      : none;
+  background      : var(--panel-bg);
+  border          : 1px solid var(--border);
+  border-radius   : 8px;
+  box-shadow      : 0 6px 18px rgba(0, 0, 0, 0.12);
+}
+ul.member_suggestions button {
+  display         : block;
+  width           : 100%;
+  text-align      : left;
+  border          : 0;
+  background      : none;
+  color           : var(--text);
+  padding         : 0.35em 0.8em;
+  cursor          : pointer;
+}
+ul.member_suggestions button:hover, ul.member_suggestions button:focus {
+  background      : var(--accent-light);
+}
+ul.members_to_add {
+  list-style      : none;
+  padding         : 0;
+  margin          : 0.5em 0 0 0;
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.3em;
+}
+ul.members_to_add li {
+  background      : var(--accent-light);
+  border-radius   : 999px;
+  padding         : 0.15em 0.4em 0.15em 0.8em;
+}
+.form_buttons {
+  display         : flex;
+  gap             : 0.5em;
+  align-items     : center;
+}
+details.danger_zone {
+  margin-top      : 2em;
+  max-width       : 40em;
+}
+details.danger_zone > summary {
+  cursor          : pointer;
+  color           : var(--danger);
+}
+button.danger {
+  background      : var(--danger);
+  border-color    : var(--danger);
+}
+
 /* Quartiles and terciles as bars */
 .rankingstats .card_hint {
   margin          : 0.1em 0 0.6em 0;

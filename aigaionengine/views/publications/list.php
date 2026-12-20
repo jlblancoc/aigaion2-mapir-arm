@@ -70,6 +70,7 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
   $article_stats_count = 0;
   $article_stats_Q = [0,0,0,0];
   $article_stats_T = [0,0,0];
+  $rankOf = array();
   foreach ($publications as $pub)
   {
     if ($pub->pub_type != "Article") {
@@ -86,14 +87,15 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
     
     $quartile = $ranking_data['Q'];
     $tercile  = $ranking_data['T'];
+    $rankOf[$pub->pub_id] = array($quartile, $tercile);
     
     $article_stats_Q[$quartile-1]++;
     $article_stats_T[$tercile-1]++;
   }
   
-  // Ranking of the articles, and the builder of embedding links for author and topic pages
+  // Ranking of the articles, and the builder of embedding links for author, topic and research group pages
   echo "<div class='list_cards'>\n";
-  if (isset($author) || isset($topic)) {
+  if (isset($author) || isset($topic) || isset($researchgroup)) {
     $this->load->view('publications/yearstats', array('publications' => $publications));
   }
   if ($article_stats_count > 0) {
@@ -104,6 +106,8 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
     $this->load->view('publications/embedbuilder', array('kind' => 'author', 'id' => $author->author_id));
   } else if (isset($topic)) {
     $this->load->view('publications/embedbuilder', array('kind' => 'topic', 'id' => $topic->topic_id));
+  } else if (isset($researchgroup)) {
+    $this->load->view('publications/embedbuilder', array('kind' => 'group', 'id' => $researchgroup->group_id));
   }
   echo "</div>\n";
   
@@ -194,7 +198,7 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
     $attachments = $publication->getAttachments();
 
 echo "
-<div class='publication_summary ".$even."' id='publicationsummary".$publication->pub_id."' data-year='".e($publication->actualyear)."' data-type='".e($publication->pub_type)."' data-att='".(count($attachments) > 0 ? 1 : 0)."' data-doi='".(utf8_trim($publication->doi) != '' ? 1 : 0)."'>
+<div class='publication_summary ".$even."' id='publicationsummary".$publication->pub_id."' data-year='".e($publication->actualyear)."' data-type='".e($publication->pub_type)."' data-att='".(count($attachments) > 0 ? 1 : 0)."' data-doi='".(utf8_trim($publication->doi) != '' ? 1 : 0)."'".(isset($rankOf[$publication->pub_id]) ? " data-q='".$rankOf[$publication->pub_id][0]."' data-t='".$rankOf[$publication->pub_id][1]."'" : '').">
 <table width='100%'>
   <tr>
     <td>";

@@ -24,6 +24,9 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      save, the suggestions of journals and keywords, the ranking prefill
      and the thumbnails, the form layout except choosing topics in it,
      and attachments by drag and drop. Next the bulk import preview.
+  4. Research groups and projects (requested by the group, see its
+     section): DONE for research groups. Next projects, author photos and
+     profiles, and the import from ORCID/OpenAlex.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -437,6 +440,30 @@ redirect. The surviving record uses the spelling the person prefers.
   place once logged in. Languages moved to the footer, and the dead
   SourceForge banner shown after each login is gone.
 - [ ] New strings go through gettext (`__()`) like the existing ones.
+
+## Research groups, projects and imports (M)
+
+Requested by the group: its own pages and embeddable lists, and the
+publications of all its members loaded and deduplicated.
+
+- [x] DONE (tested): research groups (`researchgroups`, tables
+  `researchgroup` and `researchgroupmember`): members with a role and
+  optional years, a page with the members (former ones apart), the charts
+  and the embed builder, and `export/bygroup` and `bygroup_tabbed`. Merging an
+  author moves its memberships. The charts of every list follow the filter
+  bar, which can also show the last N years.
+- [x] DONE: `export/bytopic_tabbed`, and tabs as the default embed for topics.
+- [ ] Projects: in production the projects are topics (CHROMAE, CALRESI,
+  HYCO2BIO...). Mark a topic as a project, with code, title, funder, years
+  and principal investigator, and give it a page like the group one, plus a
+  list of projects.
+- [ ] Author photos (upload or from an address) and profile identifiers
+  (ORCID, Google Scholar, OpenAlex) on the author page.
+- [ ] Import from ORCID/OpenAlex with a preview table (new, already there as
+  #id, possible duplicate), which also covers the bulk import preview.
+- [ ] Production data, after the group approves the member list: the
+  group, its members and photos, author merges, imports and publication
+  dedupe.
 
 ## Phase 5: embedded export views (S)
 

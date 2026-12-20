@@ -16,9 +16,9 @@ Dicha llamada se descompone en:
 1. `<server_aigaion>/mapir_pub_export.php?` --> Página que genera el listado en html (el exportador en si proporcionado en este repo).
 2. Listado de parámetros, que se separan por (&):
 
-* **mode** = byauthor/bytopic/byid	-->indica que tipo de listado queremos generar: las de un autor, las de un topic, o una publicación en concreto.
+* **mode** = byauthor/bytopic/bygroup/byid	-->indica que tipo de listado queremos generar: las de un autor, las de un topic (o proyecto), las de un grupo de investigación, o una publicación en concreto.
 
-* **idparm** = XX -->el *ID* (sacado de Aigaion) del autor, del topic, o de la publicación que queremos listar.
+* **idparm** = XX -->el *ID* (sacado de Aigaion) del autor, del topic, del grupo o de la publicación que queremos listar.
 
 * **withlinks** = 0/1--> indica si queremos que aparezca un enlace al *bibtex* en cada publicación (0=No, 1=Yes).
 
@@ -29,3 +29,14 @@ Dicha llamada se descompone en:
 * **orderby** = type/year --> Permite establecer la forma de ordenar las  publicaciones listadas. *"type"* las ordenar primero por tipo de paper (Journal, conference, patents..)" y luego por año, mientras que "year" solo las organiza por año, mezclando todos los tipos de  publicaciones (muy útil para los que empiezan y tienen pocas publicaciones, aunque al ritmo de estos años se va a usar poco! jajaja).
 
 * **maxyearsfromnow** = XX  --> Para el caso de tener muchas publicaciones, se puede listar solo las publicaciones más recientes. Este param permite definir el número máximo de años desde la fecha actual que quieres mostrar. Así, por ejemplo, para el caso de estar en el 2015 y maxyearsfromnow=2, mostrará las publicaciones de 2015, 2014 y 2013.
+
+## Grupos de investigación, proyectos y pestañas
+
+Las páginas de un autor, un topic y un grupo de investigación (menú "Research groups") tienen un generador del enlace ("Embed this list in a web page"), con vista previa: lo más cómodo es copiar de ahí la URL o el `<iframe>`.
+
+Las URLs directas son `index.php/export/<método>/...`:
+
+* `byauthor`, `bytopic`, `bygroup`: `<id>/<withlinks>/<css>/<tipo o none>/<formattype>/<orderby>/<maxyearsfromnow o none>`
+* `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` (pestañas "por tipo" y "por año"): `<id>/<withlinks>/<css>/<tipo o none>/<formattype>/<maxyearsfromnow>`
+
+Las publicaciones de un grupo son las de sus miembros, contando solo los años en que lo fueron cuando el grupo los indica.

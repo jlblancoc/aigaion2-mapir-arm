@@ -12,7 +12,7 @@
 
 	Input data (get):
 
-	'mode' => 'bytopic', 'byauthor', 'byid'
+	'mode' => 'bytopic', 'byauthor', 'bygroup' (research group), 'byid'
 	'idparm' => id of the topic or of the author
 	['withlinks'] => '1' if we want links in each publication to the aigaion site; '0' (default) if not
 	'css' => style sheet file, that must be in /_utils/aigaion/export_css/
@@ -54,6 +54,7 @@
 	
 	if (strcmp($_GET['mode'],'bytopic')==0) $mode='bytopic';
 	else if (strcmp($_GET['mode'],'byauthor')==0) $mode='byauthor';
+	else if (strcmp($_GET['mode'],'bygroup')==0) $mode='bygroup';
 	else if (strcmp($_GET['mode'],'byid')==0) $mode='byid';
 	else errorandend('MODE invalid');
 

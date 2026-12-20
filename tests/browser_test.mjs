@@ -335,6 +335,34 @@ async function main() {
     check(r[0] > 0 && r[0] < all && r[1].startsWith(r[0] + ' of'), 'the filter is restored from the address');
     check(await page.eval(`document.querySelector('#listfilter [name=order]').value`) === 'type', 'the order is shown');
 
+    console.log('Charts that follow the filter');
+    await page.goto('authors/show/1');
+    const chart = `(() => {
+      let chips = 0;
+      document.querySelectorAll('.yearstats .chip b').forEach(b => { chips += parseInt(b.textContent, 10); });
+      const rows = Array.from(document.querySelectorAll('.publication_summary')).filter(r => !r.hidden);
+      const hint = document.querySelector('.rankingstats .card_hint');
+      return [chips, rows.length, document.querySelectorAll('.yearstats .year_col').length,
+        rows.filter(r => r.dataset.type === 'Article').length, hint ? hint.textContent : ''];
+    })()`;
+    const unfiltered = await page.eval(chart);
+    await page.eval(`(() => { const f = document.getElementById('listfilter'); f.elements.last.value = '3';
+      f.elements.last.dispatchEvent(new Event('change', {bubbles: true})); })()`);
+    const filtered = await page.eval(chart);
+    check(unfiltered[0] === unfiltered[1] && filtered[0] === filtered[1] && filtered[1] < unfiltered[1], 'the charts count the publications shown');
+    check(filtered[2] <= 3 && await page.eval(`location.hash`) === '#last=3', 'the last 3 years give at most 3 columns, kept in the address');
+    check(filtered[4] === '' || filtered[4] === 'Article count: ' + filtered[3], 'the ranking counts the articles shown');
+
+    console.log('Members of a research group');
+    await page.goto('researchgroups/add');
+    await page.eval(`document.querySelector('#researchgroup_form [name=name]').value = 'Browser Group'`);
+    await page.type('member_search', 'kowal');
+    await page.waitFor(`!document.getElementById('member_suggestions').hidden`, 'the author suggestions');
+    await page.eval(`document.querySelector('#member_suggestions button').click()`);
+    check(await page.eval(`document.getElementById('add_members').value`) === '11', 'a suggested author is added to the list');
+    await page.submit(`document.getElementById('researchgroup_form').submit()`);
+    check(await page.eval(`document.querySelector('.member_grid').textContent.includes('Jan Kowalski')`), 'and is a member once saved');
+
     console.log('Suggestions of the fields of the publication form');
     await page.goto('publications/add');
     await page.type('journal', 'agricul');

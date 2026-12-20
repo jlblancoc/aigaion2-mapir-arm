@@ -51,6 +51,24 @@ class Export extends Controller {
 		$this->output->set_output(file_get_contents(thumbnail_dir().'/'.$chosen['file']));
 	}
 
+	/** export/authorphoto/<author_id>/<time>: the photo of an author (helpers/authorphoto_helper.php). */
+	function authorphoto()
+	{
+		$this->load->helper('authorphoto');
+		$author_id = intval($this->uri->segment(3, 0));
+		$files = authorphoto_files();
+		if (!isset($files[$author_id])) {
+			$this->output->set_status_header(404);
+			$this->output->set_header('Content-Type: text/plain');
+			$this->output->set_output('Not found');
+			return;
+		}
+		$this->output->set_header('Content-Type: image/jpeg');
+		$this->output->set_header('Cache-Control: public, max-age=31536000, immutable');
+		$this->output->set_header('Last-Modified: '.gmdate('D, d M Y H:i:s', $files[$author_id]).' GMT');
+		$this->output->set_output(file_get_contents(authorphoto_dir().'/'.$author_id.'.jpg'));
+	}
+
 	/** Pass control to the export/all/ */
 	function index()
 	{
@@ -222,61 +240,61 @@ class Export extends Controller {
         A clean text page with exported publications
     */
     function bytopic() {
-	    $topic_id = $this->uri->segment(3,-1);
-	    $withlinks = $this->uri->segment(4,'0');
-	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
-		$filtertype = $this->uri->segment(6,'');		
-		$type = $this->_export_view_name($this->uri->segment(7,'mapir_formatted_list'));		
-	    $orderby = $this->uri->segment(8,'type');
-		$maxyearsfromnow = $this->uri->segment(9,'none');
-		
-		if ($filtertype == 'none'){ $filtertype = ''; }
-			    
 	    $config = array();
-	    $topic = $this->topic_db->getByID($topic_id,$config);
+	    $topic = $this->topic_db->getByID($this->uri->segment(3,-1),$config);
 	    if ($topic==null) {
 	        appendErrorMessage('Export requested for non existing topic<br/>');
 	        redirect ('');
 	    }
+	    $this->_list('All publications for topic "'.$topic->name.'"', function ($order, $type) use ($topic) {
+	        return $this->publication_db->getForTopicAsOrderedMap($topic->topic_id, $order, $type);
+	    });
+    }
+
+    /** A list of publications (bytopic, byauthor, bygroup): $orderedMap($order, $filtertype) gives them.
+        Segments from the 4th on: withlinks, css, filtertype, view, orderby, maxyearsfromnow. */
+    function _list($header, $orderedMap) {
+	    $withlinks = $this->uri->segment(4,'0');
+	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
+		$filtertype = $this->uri->segment(6,'');
+		$type = $this->_export_view_name($this->uri->segment(7,'mapir_formatted_list'));
+	    $orderby = $this->uri->segment(8,'type');
+		$maxyearsfromnow = $this->uri->segment(9,'none');
+
+		if ($filtertype == 'none'){ $filtertype = ''; }
+
 	    $exportdata = array();
+        $this->publication_db->enforceMerge = True;
+        $exportdata['format'] = 'html';
+        $exportdata['style'] = 'IEEETRANS';
+        $exportdata['withlinks'] = $withlinks;
+        $exportdata['cssfile'] = $cssfile;
+        $exportdata['sort'] = $orderby;
+        $exportdata['maxyearsfromnow'] = $maxyearsfromnow;
+        $exportdata['hide_bullets'] = ($type == 'mapir_formatted_image_list');
 
-            $this->publication_db->enforceMerge = True;
-            $exportdata['format'] = 'html';        
-            $exportdata['style'] = 'IEEETRANS';
-            $exportdata['withlinks'] = $withlinks;
-            $exportdata['cssfile'] = $cssfile;
-            $exportdata['sort'] = $orderby;
-            $exportdata['maxyearsfromnow'] = $maxyearsfromnow;
-            $exportdata['hide_bullets'] = ($type == 'mapir_formatted_image_list');
-
-            #collect to-be-exported publications 
-            $publicationMap = $this->publication_db->getForTopicAsOrderedMap($topic->topic_id,$exportdata['sort'],$filtertype);
-            #split into publications and crossreffed publications, adding crossreffed publications as needed
-            $splitpubs = $this->publication_db->resolveXref($publicationMap,false);
-            $pubs = $splitpubs[0]; // array con un objeto publicacion (con campos iguales a los de un registro de la BBDD) por cada publicacion
-            $xrefpubs = $splitpubs[1]; // Este siempre estara vacio
-        
-            #agrega el primer attachment, si hay
-            foreach ($pubs as $pub_id=>$publication) 
-            {
-                $atts=$this->attachment_db->getAttachmentsForPublication($pub_id);
-                if (count($atts) > 0) {
-                $pubs[$pub_id]->firstattachment = $atts[0]->location;
-            } else {
-                $pubs[$pub_id]->firstattachment = '';
-            }
-        }
+        #collect to-be-exported publications
+        $publicationMap = $orderedMap($exportdata['sort'], $filtertype);
+        #split into publications and crossreffed publications, adding crossreffed publications as needed
+        $splitpubs = $this->publication_db->resolveXref($publicationMap,false);
+        $pubs = $splitpubs[0]; // array con un objeto publicacion (con campos iguales a los de un registro de la BBDD) por cada publicacion
+        $xrefpubs = $splitpubs[1]; // Este siempre estara vacio
+        $this->_add_first_attachments($pubs);
 
         #send to right export view
         $exportdata['nonxrefs'] = $pubs;
         $exportdata['xrefs']    = $xrefpubs;
-        $exportdata['header']   = 'All publications for topic "'.$topic->name.'"';
-        $output = $this->load->view('export/'.$type, $exportdata, True);
+        $exportdata['header']   = $header;
+        $this->output->set_output($this->load->view('export/'.$type, $exportdata, True));
+    }
 
-        //set output
-        $this->output->set_output($output);        
-
-    }         
+    /** Adds to each publication the location of its first attachment (firstattachment), or ''. */
+    function _add_first_attachments(&$pubs) {
+        foreach ($pubs as $pub_id => $publication) {
+            $atts = $this->attachment_db->getAttachmentsForPublication($pub_id);
+            $pubs[$pub_id]->firstattachment = (count($atts) > 0) ? $atts[0]->location : '';
+        }
+    }
 
 
     /** 	-------------------------   JAFMA 16/05/2008, JL 01/02/2010   ----------------------
@@ -299,62 +317,28 @@ class Export extends Controller {
         A clean text page with exported publications
     */
     function byauthor() {
-	    $author_id = $this->uri->segment(3,-1);
-	    $withlinks = $this->uri->segment(4,'0');
-	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
-		$filtertype = $this->uri->segment(6,'');
-		$type = $this->_export_view_name($this->uri->segment(7,'mapir_formatted_list'));
-		$orderby = $this->uri->segment(8,'type');
-		$maxyearsfromnow = $this->uri->segment(9,'none');
-	    
-		if ($filtertype == 'none'){ $filtertype = ''; }
-			
-	    $author = $this->author_db->getCurrentByID($author_id);
+	    $author = $this->author_db->getCurrentByID($this->uri->segment(3,-1));
 	    if ($author==null) {
 	        appendErrorMessage('Export requested for non existing author<br/>');
 	        redirect ('');
 	    }
-	    $exportdata = array();
+	    $this->_list('All publications for author '.$author->getName(), function ($order, $type) use ($author) {
+	        return $this->publication_db->getForAuthorAsOrderedMap($author->author_id, $order, $type);
+	    });
+    }
 
-        $this->publication_db->enforceMerge = True;
-        $exportdata['format'] = 'html';        
-        $exportdata['style'] = 'IEEETRANS';
-        $exportdata['withlinks'] = $withlinks;
-        $exportdata['cssfile'] = $cssfile;
-        $exportdata['sort'] = $orderby;
-        $exportdata['maxyearsfromnow'] = $maxyearsfromnow;
-        $exportdata['hide_bullets'] = ($type == 'mapir_formatted_image_list');
-
-        #collect to-be-exported publications 
-        $publicationMap = $this->publication_db->getForAuthorAsOrderedMap($author->author_id,$exportdata['sort'],$filtertype);
-        #split into publications and crossreffed publications, adding crossreffed publications as needed
-        $splitpubs = $this->publication_db->resolveXref($publicationMap,false);
-        $pubs = $splitpubs[0]; // array con un objeto publicacion (con campos iguales a los de un registro de la BBDD) por cada publicacion
-        $xrefpubs = $splitpubs[1]; // Este siempre estara vacio
-        
-        #agrega el primer attachment, si hay
-        foreach ($pubs as $pub_id=>$publication) 
-        {
-            $atts=$this->attachment_db->getAttachmentsForPublication($pub_id);
-            if (count($atts) > 0) {
-                $pubs[$pub_id]->firstattachment = $atts[0]->location;
-            } else {
-                $pubs[$pub_id]->firstattachment = '';
-            }
-        }
-
-        #send to right export view
-        $exportdata['nonxrefs'] = $pubs;
-        $exportdata['xrefs']    = $xrefpubs;
-        $exportdata['header']   = 'All publications for author '.$author->getName();
-        $output = $this->load->view('export/'.$type, $exportdata, True);
-
-        //set output
-        $this->output->set_output($output);        
-
-    }        
-
- 
+    /** export/bygroup/<group_id>/...: the publications of a research group, with the segments of bytopic. */
+    function bygroup() {
+	    $this->load->library('researchgroup_db');
+	    $group = $this->researchgroup_db->getByID($this->uri->segment(3,-1));
+	    if ($group==null) {
+	        appendErrorMessage('Export requested for non existing research group<br/>');
+	        redirect ('');
+	    }
+	    $this->_list('All publications of '.$group->name, function ($order, $type) use ($group) {
+	        return $this->researchgroup_db->getPublicationsAsOrderedMap($group->group_id, $order, $type);
+	    });
+    }
 
     /** 
     	-------------------------   JAFMA 28/05/2008, JL 01/02/2010, CGA 31/10/2012   ----------------------
@@ -437,24 +421,56 @@ class Export extends Controller {
         A clean text page with exported publications in a tabbed view
     */
     function byauthor_tabbed() {
-	    $author_id = $this->uri->segment(3,-1);
+	    $author = $this->author_db->getCurrentByID($this->uri->segment(3,-1));
+	    if ($author==null) {
+	        appendErrorMessage('Export requested for non existing author<br/>');
+	        redirect ('');
+	    }
+	    $this->_tabbed('Publications for author '.$author->getName(), function ($order, $type) use ($author) {
+	        return $this->publication_db->getForAuthorAsOrderedMap($author->author_id, $order, $type);
+	    });
+    }
+
+    /** export/bytopic_tabbed/<topic_id>/...: as byauthor_tabbed, for a topic (or research project). */
+    function bytopic_tabbed() {
+	    $config = array();
+	    $topic = $this->topic_db->getByID($this->uri->segment(3,-1), $config);
+	    if ($topic==null) {
+	        appendErrorMessage('Export requested for non existing topic<br/>');
+	        redirect ('');
+	    }
+	    $this->_tabbed('Publications of '.$topic->name, function ($order, $type) use ($topic) {
+	        return $this->publication_db->getForTopicAsOrderedMap($topic->topic_id, $order, $type);
+	    });
+    }
+
+    /** export/bygroup_tabbed/<group_id>/...: as byauthor_tabbed, for a research group. */
+    function bygroup_tabbed() {
+	    $this->load->library('researchgroup_db');
+	    $group = $this->researchgroup_db->getByID($this->uri->segment(3,-1));
+	    if ($group==null) {
+	        appendErrorMessage('Export requested for non existing research group<br/>');
+	        redirect ('');
+	    }
+	    $this->_tabbed('Publications of '.$group->name, function ($order, $type) use ($group) {
+	        return $this->researchgroup_db->getPublicationsAsOrderedMap($group->group_id, $order, $type);
+	    });
+    }
+
+    /** The tabbed view (by type and by year) of a list: $orderedMap($order, $filtertype) gives the
+        publications. Segments from the 4th on: withlinks, css, filtertype, list_type, maxyearsfromnow. */
+    function _tabbed($header, $orderedMap) {
 	    $withlinks = $this->uri->segment(4,'0');
 	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
 		$filtertype = $this->uri->segment(6,'');
 		$list_type = $this->uri->segment(7,'mapir_formatted_list'); // e.g., mapir_formatted_list
 		$maxyearsfromnow = $this->uri->segment(8,'none');
-	    
+
 		if ($filtertype == 'none'){ $filtertype = ''; }
-			
-	    $author = $this->author_db->getCurrentByID($author_id);
-	    if ($author==null) {
-	        appendErrorMessage('Export requested for non existing author<br/>');
-	        redirect ('');
-	    }
-	    
+
 	    $exportdata = array();
         $this->publication_db->enforceMerge = True;
-        $exportdata['format'] = 'html';        
+        $exportdata['format'] = 'html';
         $exportdata['style'] = 'IEEETRANS';
         $exportdata['withlinks'] = $withlinks;
         $exportdata['cssfile'] = $cssfile;
@@ -463,40 +479,17 @@ class Export extends Controller {
         // Flag to indicate list items should not have standard bullets (e.g., for image lists)
         $exportdata['hide_bullets'] = ($list_type == 'mapir_formatted_image_list');
 
-        # --- Data for 'By Type' Tab (default sort order is 'type') ---
-        $publicationMap_type = $this->publication_db->getForAuthorAsOrderedMap($author->author_id,'type',$filtertype);
-        $splitpubs_type = $this->publication_db->resolveXref($publicationMap_type,false);
+        $splitpubs_type = $this->publication_db->resolveXref($orderedMap('type', $filtertype), false);
         $pubs_type = $splitpubs_type[0];
-        
-        # --- Data for 'By Year' Tab ---
-        $publicationMap_year = $this->publication_db->getForAuthorAsOrderedMap($author->author_id,'year',$filtertype);
-        $splitpubs_year = $this->publication_db->resolveXref($publicationMap_year,false);
+        $splitpubs_year = $this->publication_db->resolveXref($orderedMap('year', $filtertype), false);
         $pubs_year = $splitpubs_year[0];
+        $this->_add_first_attachments($pubs_type);
+        $this->_add_first_attachments($pubs_year);
 
-        // Helper function to add first attachment to publications (as seen in byauthor)
-        $add_attachments = function(&$pubs) {
-            foreach ($pubs as $pub_id => &$publication) {
-                $atts = $this->attachment_db->getAttachmentsForPublication($pub_id);
-                $publication->firstattachment = (count($atts) > 0) ? $atts[0]->location : '';
-            }
-        };
-
-        $add_attachments($pubs_type);
-        $add_attachments($pubs_year);
-        
-        #send to right export view
-        $exportdata['author_name'] = $author->getName();
-        $exportdata['header']   = 'Publications for author '.$exportdata['author_name'];
-        
-        // Pass both sets of publications to the new tabbed view
+        $exportdata['header'] = $header;
         $exportdata['pubs_by_type'] = $pubs_type;
         $exportdata['pubs_by_year'] = $pubs_year;
-        
-        // The view name for the new tabbed style
-        $output = $this->load->view('export/author_tabbed_view', $exportdata, True);
-
-        //set output
-        $this->output->set_output($output);        
+        $this->output->set_output($this->load->view('export/author_tabbed_view', $exportdata, True));
     }
 
 
