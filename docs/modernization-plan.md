@@ -22,7 +22,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      publication lists.
   3. The rest of Phase 3: DONE for the duplicate-publication check on
      save, the suggestions of journals and keywords, the ranking prefill
-     and the thumbnails. Next the form layout.
+     and the thumbnails, and the form layout except choosing topics in it.
+     Next attachments by drag and drop.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -358,11 +359,19 @@ redirect. The surviving record uses the spelling the person prefers.
     (404/403/410) is reported there and on the publication page, and the
     lists show the page of the PDF instead.
 - [ ] Form layout:
-  - One page with sections: basics, authors, venue, links and files,
-    ranking, topics and keywords.
-  - The publication type shows or hides fields without reloading.
-  - Required markers, and inline validation for year, pages and DOI.
-  - Month as a select, and topics chosen in the form from a searchable tree.
+  - [x] DONE (tested): one page with sections (basics, authors and editors,
+    where it was published, identifiers and links, abstract and note, image
+    and ranking, keywords and more), `webcontent/javascript/pubform.js`.
+  - [x] DONE: the publication type shows or hides fields without reloading.
+    Every field stays in the form, so a value typed under another type is
+    kept and marked "(*)". "Show also the fields..." shows all of them.
+  - [x] DONE: required markers, and checks while typing for the year, pages
+    and DOI (a pasted doi.org address becomes the DOI). Only a missing
+    title stops the save; the rest warn.
+  - [x] DONE: month as a select (it already was; "Special" for BibTeX
+    strings). Keywords use the new suggestions instead of the old
+    Prototype autocompleter.
+  - [ ] Topics chosen in the form from a searchable tree.
 - [ ] Attachments: drag-and-drop upload inside the form, with the size limit
   shown. Detect the MIME type on the server instead of trusting the browser.
 - [ ] Bulk import preview: a table with a status per entry (new, duplicate of

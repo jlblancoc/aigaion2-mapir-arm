@@ -10,7 +10,7 @@
   function init() {
     var pos = document.getElementById('userfields_rank_pos_in_category');
     var type = document.querySelector('select[name=pub_type]');
-    if (!pos || !type || type.value !== 'Article') {
+    if (!pos || !type) {
       return;
     }
     var text = JSON.parse(script.dataset.text);
@@ -119,8 +119,16 @@
         form.elements[watched[j]].addEventListener('change', lookup);
       }
     }
+    // Only articles have a journal ranking
+    function byType() {
+      box.hidden = (type.value !== 'Article');
+      if (!box.hidden) {
+        lookup();
+      }
+    }
+    type.addEventListener('change', byType);
     showLive();
-    lookup();
+    byType();
   }
 
   if (document.readyState === 'loading') {

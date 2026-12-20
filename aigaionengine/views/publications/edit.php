@@ -68,230 +68,124 @@ include_once('aigaionengine/helpers/my_userfields.php');
   echo "<input type='hidden' name='pubform_editors' id='pubform_editors' value=''/>\n";//into this field, the selectededitors box will be parsed upon commit
   echo "</div>\n";
 ?>
-  <table class='publication_edit_form' width='100%'>
-    <tr>
-      <td><?php echo __('Type of publication');?>:</td>
-      <td><?php echo form_dropdown('pub_type', getPublicationTypes(), $publication->pub_type, "onchange=\"this.form.submit_type.value='type_change'; submitPublicationForm('publication_".$publication->pub_id."_edit');\""); ?></td>
-    </tr>
-    <tr>
-      <td><?php echo __('Publication status');?>:</td>
-      <td><?php echo form_dropdown('status', getPublicationStatusTypes(), $publication->status); ?></td>
-    </tr>
-
-    <tr>
-      <td><?php echo __('Title');?>:</td>
-      <td><?php echo form_input(array('name' => 'title', 
-                                      'id'   => 'title', 
-                                      'size' => '90',
-                                      'class'=> 'required'), $publication->title); ?></td>
-    </tr>
-    <tr>
-      <td><?php echo __('Citation');?>:</td>
-      <td><?php echo form_input(array('name' => 'bibtex_id', 'id' => 'bibtex_id', 'size' => '90'), $publication->bibtex_id); ?></td>
-    </tr>
-<!-- insert text1 -->
-<?php 
-    //collect show data for all publication fields 
-    //the HIDDEN fields are shown at the end of the form; the NOT HIDDEN ones are shown here.
-    $hiddenFields = "";
+<?php
+    // The fields of every type are in the form, in sections; webcontent/javascript/pubform.js shows those of the
+    // chosen type (data-classes: the class of the field for each type) and checks a few values while typing.
+    $classesByType = array();
+    foreach (array_keys(getPublicationTypes()) as $type) {
+      foreach (getPublicationFieldArray($type) as $key => $class) {
+        $classesByType[$key][$type] = $class;
+      }
+    }
     $capitalfields = getCapitalFieldArray();
+    $fieldRows = array();
     foreach ($publicationfields as $key => $class):
       //fields that are hidden but non empty are shown nevertheless
       if (($class == 'hidden') && ($publication->$key != '')) {
         $class = 'nonstandard';
       }
-      $fieldCol = "";
       if ($key=='namekey') {
         $fieldCol = __('Key').' <span title="'.__('This is the bibtex `key` field, used to define sorting keys').'">(?)</span>'; //stored in the databse as namekey, it is actually the bibtex field 'key'
-      } else { 
-          if (in_array($key,$capitalfields)) {
-              $fieldCol = utf8_strtoupper(translateField($key));
-          } else  {
-              $fieldCol = translateField($key,true);
-          }
-
+      } else if (in_array($key,$capitalfields)) {
+        $fieldCol = utf8_strtoupper(translateField($key));
+      } else {
+        $fieldCol = translateField($key,true);
       }
-      if ($class=='nonstandard') {
-        $fieldCol .= ' <span title="'.__('This field might not be used by BibTeX for this publication type').'">(*)</span>';
-      }
-      $fieldCol .= ':';
+      $fieldCol = "<label for='".$key."'>".$fieldCol."</label><span class='nonstandard_mark' title='".__('This field might not be used by BibTeX for this publication type')."'> (*)</span>";
       $valCol = "";
       if ($key == "month")
       {
-        
-        $month = $publication->month;          
-        if (array_key_exists($month,getMonthsInternal())) 
-        {
-          $valCol .= "
+        //note: the script must be placed outside the div. IE crashes on replacing the content of the div, when it includes the script, while the script is still running
+        $valCol .= "
             <div id='monthbox' name='monthbox'>
             </div>
-            <script language='javascript'>monthFieldSwitch(true);</script>
-            "; //note: the script must be placed outside the div. IE crashes on replacing the content of the div, when it includes the script, while the script is still running
-        } 
-        else 
-        {
-          $valCol .= "
-            <div id='monthbox' name='monthbox'>
-            </div>     
-            <script language='javascript'>monthFieldSwitch(false);</script>
-            "; //note: the script must be placed outside the div. IE crashes on replacing the content of the div, when it includes the script, while the script is still running
-        }
-      }
-      else if ($key == "pages")
-      {
-        $valCol .= "<span title='".sprintf(__('%s field'), $class)."'>".form_input(array('name' => 'pages', 
-                                                                'id' => 'pages', 
-                                                                'size' => '90', 
-                                                                'alt' => $class, 
-                                                                'autocomplete' => 'off', 
-                                                                'class' => $class), 
-                                                          $publication->pages)."</span>\n";
+            <script language='javascript'>monthFieldSwitch(".(array_key_exists($publication->month, getMonthsInternal()) ? 'true' : 'false').");</script>
+            ";
       }
       elseif ($key == "abstract")
       {
-          $valCol .= "<span title='".sprintf(__('%s field'), $class)."'>".form_textarea(array('name' => $key, 
-                                                                     'id' => $key, 
-                                                                     'cols' => '87', 
-                                                                     'rows' => '3', 
-                                                                     'alt' => $class, 
-                                                                     'autocomplete' => 'off', 
-                                                                     'class' => $class), 
-                                                               $publication->$key)."</span>\n";
+          $valCol .= form_textarea(array('name' => $key, 'id' => $key, 'cols' => '87', 'rows' => '4', 'alt' => $class,
+                                         'autocomplete' => 'off', 'class' => $class), $publication->$key)."\n";
       }
       elseif ($key == "userfields" )
       {
-          // 1st) Show the full raw content (but disabled for edit)
-          $valCol .= "<span title='".sprintf(__('%s field'), $class)."'>".form_textarea(array('name' => $key, 
-                                                                     'id' => $key, 
-                                                                     'cols' => '78', 
-                                                                     'rows' => '3', 
-                                                                     'alt' => $class, 
-                                                                     'type' => 'hidden',
-                                                                     'autocomplete' => 'off', 
-                                                                     'class' => $class), 
-                                                               $publication->$key, ' style="display: none;" ')."</span>\n";
-          
+          // 1st) The full raw content, filled in from the fields below on submit (getAllUserFields())
+          $valCol .= form_textarea(array('name' => $key, 'id' => $key, 'cols' => '78', 'rows' => '3', 'alt' => $class,
+                                         'autocomplete' => 'off', 'class' => $class), $publication->$key, ' style="display: none;" ')."\n";
+
           // 2nd) Split in fields like: "KEY=VALUE, KEY=VALUE", ...
           $userfields_map = my_parse_pub_userfields($publication);
-
-           $valCol .="<table noborder>\n";
-        foreach($USERFIELDS_DEFINITIONS as $field_def)
-        {
+          $valCol .="<table class='userfields_table'>\n";
+          foreach($USERFIELDS_DEFINITIONS as $field_def)
+          {
             $field_name = $field_def['name'];
-            $field_desc = $field_def['desc'];
-            
-          //print 'key: '.$userfield_name. ' ==> ' . $userfield_value."\n";            
-          if (array_key_exists($field_name, $userfields_map)) {
-                $field_value = $userfields_map[$field_name];
-            } else {
-                $field_value = '';
-            }
-
+            $field_value = array_key_exists($field_name, $userfields_map) ? $userfields_map[$field_name] : '';
             $valCol .= "<tr>".
-                  "<td>".
-                    "<span title='".sprintf(__('%s field'), $class)."'>".
-                    "<code>".$field_name."</code>:</span>".
-                  "</td>".
-                  "<td>".
-                    form_input(array('name' => $key.'_'.$field_name, 
-                          'id' => $key.'_'.$field_name, 
-                          'size' => '30', 
-                          'alt' => $field_name, 
-                          'autocomplete' => 'on', 
-                          'class' => $class), 
-                    $field_value).
-                  "</td>".
-                  "<td>".
-                    $field_desc.
-                  "</td>".
+                  "<td><label for='".$key.'_'.$field_name."'><code>".$field_name."</code></label></td>".
+                  "<td>".form_input(array('name' => $key.'_'.$field_name, 'id' => $key.'_'.$field_name, 'size' => '30',
+                                          'alt' => $field_name, 'autocomplete' => 'on', 'class' => $class), $field_value)."</td>".
+                  "<td class='muted'>".$field_def['desc']."</td>".
                   "</tr>\n";
-        }
-           $valCol .="</table>\n";
+          }
+          $valCol .="</table>\n";
       }
-      else 
+      else
       {
-          $onelineval = $publication->$key;
-          $valCol .= "<span title='".sprintf(__('%s field'), $class)."'>".form_input(array('name' => $key, 
-                                                                     'id' => $key, 
-                                                                     'size' => '90', 
-                                                                     'alt' => $class, 
-                                                                     'autocomplete' => 'off', 
-                                                                     'class' => $class), 
-                                                               $onelineval)."</span>\n";      
+          $valCol .= form_input(array('name' => $key, 'id' => $key, 'size' => '90', 'alt' => $class,
+                                      'autocomplete' => 'off', 'class' => $class), $publication->$key)."\n";
       }
-    
-      //at this point, $valcol and $fieldcol give the elements for the form. Now to decide:
-      //show directly (non-hidden) or postpone to the dispreferred section?
-      if ($class=='hidden') {
-        $showdata = "<tr class='hidden'>";
-      } else {
-        $showdata = "<tr>";
-      }   
-      $showdata .= "
-        <td valign='top'>
-        ".$fieldCol."
-        </td>
-        <td valign='top'>
-        ".$valCol."
-        </td>
+      $fieldRows[$key] = "<tr class='field_row field_".$class."' data-field='".$key."' data-classes='".e(json_encode($classesByType[$key]))."'>
+        <td valign='top' class='field_label'>".$fieldCol."</td>
+        <td valign='top' class='field_value'>".$valCol."</td>
       </tr>
-      ";
-      if ($class=='hidden') {
-        $hiddenFields .= $showdata;
-      } else {
-        echo $showdata;
-      }   
+";
     endforeach;
-    
-    //do the custom fields
-    $customFields = $publication->getCustomFields();
-    foreach ($customfieldkeys as $field_id => $field_name) {
-      if (array_key_exists($field_id, $customFields)) {
-        $value = $customFields[$field_id]['value'];
-      }
-      else {
-        $value = '';
-      }
-      ?>
-    <tr>
-      <td><?php echo $field_name; ?>:</td>
-      <td><?php echo form_input(array('name' => 'CUSTOM_FIELD_'.$field_id, 'id' => 'CUSTOM_FIELD_'.$field_id, 'size' => '90'), $value); ?></td>
-    </tr>
-      <?php
-    }
-    
-    $keywords = $publication->getKeywords();
-    if (is_array($keywords))
-    {
-      $keyword_string = "";
-      foreach ($keywords as $keyword)
-      {
-        $keyword_string .= $keyword->keyword.", ";
-      }
-      $keywords = substr($keyword_string, 0, -2);
-    }
-    else
-      $keywords = "";
-      
-      $key    = 'keywords';
-      $class  = 'optional';
 
-?>      
+    // The sections, and the fields in each one; fields not named here go to the last one
+    $sections = array(
+      'venue'   => array(__('Where it was published'), array('journal', 'booktitle', 'chapter', 'pages', 'volume', 'number', 'series',
+                         'edition', 'publisher', 'organization', 'institution', 'school', 'howpublished', 'type', 'address',
+                         'location', 'crossref')),
+      'links'   => array(__('Identifiers and links'), array('doi', 'url', 'issn', 'isbn', 'namekey')),
+      'content' => array(__('Abstract and note'), array('abstract', 'note')),
+      'image'   => array(__('Image and journal ranking'), array('userfields')),
+    );
+    $placed = array('year', 'month');
+    foreach ($sections as $section) {
+      $placed = array_merge($placed, $section[1]);
+    }
+    $sections['venue'][1] = array_merge($sections['venue'][1], array_diff(array_keys($fieldRows), $placed));
+    $sectionTitle = function ($title) {
+      return "    <tr class='section_title'><td colspan='2'><h3>".$title."</h3></td></tr>\n";
+    };
+?>
+  <table class='publication_edit_form' width='100%'>
+    <tbody class='form_section' data-section='basics'>
     <tr>
-      <td valign='top'><?php echo __('Keywords');?>:</td>
-      <td valign='top'><?php echo "<span title='".sprintf(__('%s field'), $class)."'>".form_input(array('name' => $key, 'id' => $key, 'size' => '90', 'alt' => $class, 'autocomplete' => 'off', 'class' => $class), $keywords);?></span>
-      <div name='keyword_autocomplete' id='keyword_autocomplete' class='autocomplete'>
-      </div>
-      <?php echo $this->ajax->auto_complete_field('keywords', $options = array('url' => base_url().'index.php/keywords/li_keywords/', 'update' => 'keyword_autocomplete', 'tokens' => array(",", ";"), 'frequency' => '0.01'))."\n";?>
-      </td>
+      <td class='field_label'><label for='pub_type'><?php echo __('Type of publication');?></label></td>
+      <td><?php echo form_dropdown('pub_type', getPublicationTypes(), $publication->pub_type, "id='pub_type'"); ?></td>
+    </tr>
+    <tr>
+      <td class='field_label'><label for='status'><?php echo __('Publication status');?></label></td>
+      <td><?php echo form_dropdown('status', getPublicationStatusTypes(), $publication->status, "id='status'"); ?></td>
+    </tr>
+    <tr class='field_row field_required'>
+      <td class='field_label'><label for='title'><?php echo __('Title');?></label></td>
+      <td class='field_value'><?php echo form_input(array('name' => 'title',
+                                      'id'   => 'title',
+                                      'size' => '90',
+                                      'class'=> 'required'), $publication->title); ?></td>
     </tr>
 <?php
-    //show dispreferred fields at the end
-    echo $hiddenFields;
-	/*a short note: the following long piece of code creates the author and editor boxes which can be 
-	filled, emptied and reordered. When the main form is committed, these boxes should be processed into 
-	two form fields using the 'getAUthors' and 'getEditors' javascript functions*/
+    echo $fieldRows['year'].$fieldRows['month'];
 ?>
+    <tr>
+      <td class='field_label'><label for='bibtex_id'><?php echo __('Citation');?></label></td>
+      <td><?php echo form_input(array('name' => 'bibtex_id', 'id' => 'bibtex_id', 'size' => '90'), $publication->bibtex_id); ?></td>
+    </tr>
+    </tbody>
+    <tbody class='form_section' data-section='authors'>
+<?php echo $sectionTitle(__('Authors and editors')); ?>
     <tr>
         <td colspan='2'>
     	<table width='100%'>
@@ -389,7 +283,56 @@ include_once('aigaionengine/helpers/my_userfields.php');
 	    <script language='JavaScript'>Init();</script>
 	    </td>
     </tr>
+    </tbody>
+<?php
+    foreach ($sections as $name => $section) {
+      echo "    <tbody class='form_section' data-section='".$name."'>\n".$sectionTitle($section[0]);
+      foreach ($section[1] as $key) {
+        if (isset($fieldRows[$key])) {
+          echo $fieldRows[$key];
+        }
+      }
+      echo "    </tbody>\n";
+    }
 
+    $keywords = $publication->getKeywords();
+    if (is_array($keywords))
+    {
+      $keyword_string = "";
+      foreach ($keywords as $keyword)
+      {
+        $keyword_string .= $keyword->keyword.", ";
+      }
+      $keywords = substr($keyword_string, 0, -2);
+    }
+    else
+      $keywords = "";
+?>
+    <tbody class='form_section' data-section='more'>
+<?php echo $sectionTitle(__('Keywords and more')); ?>
+    <tr>
+      <td valign='top' class='field_label'><label for='keywords'><?php echo __('Keywords');?></label></td>
+      <td valign='top'><?php echo form_input(array('name' => 'keywords', 'id' => 'keywords', 'size' => '90', 'alt' => 'optional', 'autocomplete' => 'off', 'class' => 'optional'), $keywords);?>
+        <div class='muted'><?php echo __('Separated by commas.'); ?></div></td>
+    </tr>
+<?php
+    //the custom fields
+    $customFields = $publication->getCustomFields();
+    foreach ($customfieldkeys as $field_id => $field_name) {
+      $value = array_key_exists($field_id, $customFields) ? $customFields[$field_id]['value'] : '';
+?>
+    <tr>
+      <td class='field_label'><label for='CUSTOM_FIELD_<?php echo $field_id; ?>'><?php echo $field_name; ?></label></td>
+      <td><?php echo form_input(array('name' => 'CUSTOM_FIELD_'.$field_id, 'id' => 'CUSTOM_FIELD_'.$field_id, 'size' => '90'), $value); ?></td>
+    </tr>
+<?php
+    }
+?>
+    <tr>
+      <td></td>
+      <td><label class='showall'><input type='checkbox' id='showallfields' /> <?php echo __('Show also the fields that BibTeX does not use for this type'); ?></label></td>
+    </tr>
+    </tbody>
   </table>
 <?php
      
@@ -411,6 +354,10 @@ if ($edit_type=='edit') {
 
 ?>
 </div>
+<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/pubform.js" defer
+  data-text='<?php echo e(json_encode(array('title' => __('The title is needed.'), 'required' => __('This field is needed for this type.'),
+    'year' => __('The year should have four digits.'), 'pages' => __('Pages are written like 12--34.'),
+    'doi' => __('A DOI looks like 10.1234/abcd.')))); ?>'></script>
 <script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/fieldsuggest.js" defer
   data-url='<?php echo e(site_url('publications/fieldvalues')); ?>'
   data-text='<?php echo e(json_encode(array('usually' => __('Usually written:'), 'one' => __('1 publication'), 'times' => __('%d publications')))); ?>'></script>

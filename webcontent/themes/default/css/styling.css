@@ -949,6 +949,57 @@ div.publication {
   display         : none !important;
 }
 
+/* Sections and checks of the publication form */
+table.publication_edit_form {
+  border-collapse : collapse;
+}
+table.publication_edit_form > tbody > tr > td {
+  padding         : 0.2em 0.4em 0.2em 0;
+}
+table.publication_edit_form td.field_label {
+  width           : 11em;
+  padding-top     : 0.45em;
+  white-space     : nowrap;
+}
+tr.section_title td {
+  padding-top     : 1.2em !important;
+}
+tr.section_title h3 {
+  margin          : 0 0 0.3em 0;
+  padding-bottom  : 0.25em;
+  font-size       : 1.05em;
+  font-weight     : 600;
+  color           : var(--accent-dark);
+  border-bottom   : 1px solid var(--border);
+}
+tr.field_required td.field_label label::after {
+  content         : " *";
+  color           : var(--danger);
+}
+.nonstandard_mark {
+  display         : none;
+  color           : var(--muted);
+  cursor          : help;
+}
+tr.field_nonstandard .nonstandard_mark, tr.field_hidden .nonstandard_mark {
+  display         : inline;
+}
+.field_msg {
+  color           : var(--danger);
+  font-size       : 0.9em;
+  margin-top      : 0.2em;
+}
+input.invalid, textarea.invalid {
+  border-color    : var(--danger) !important;
+}
+table.userfields_table td {
+  padding         : 0.1em 0.5em 0.1em 0;
+}
+label.showall {
+  color           : var(--muted);
+  font-size       : 0.92em;
+}
+
 /* Suggestions of the fields of the publication form */
 .fieldsuggest_holder {
   position        : relative;

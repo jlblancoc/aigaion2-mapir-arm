@@ -352,6 +352,27 @@ async function main() {
     check(await page.eval(`document.getElementById('journal').value`) === 'Journal of Field Robotics',
       'a known journal written differently gets its usual spelling');
 
+    console.log('Sections and checks of the publication form');
+    await page.goto('publications/add');
+    const rowState = `(name => { const r = document.querySelector('tr.field_row[data-field=' + name + ']');
+      return r.hidden ? 'hidden' : r.className.replace('field_row ', ''); })`;
+    const setType = async (t) => page.eval(`(() => { const s = document.getElementById('pub_type'); s.value = '${t}';
+      s.dispatchEvent(new Event('change')); })()`);
+    check(await page.eval(`[${rowState}('journal'), ${rowState}('school')].join()`) === 'field_required,hidden',
+      'an article asks for the journal, and hides the school');
+    await page.eval(`document.getElementById('journal').value = 'Some Journal'`);
+    await setType('Phdthesis');
+    check(await page.eval(`[${rowState}('journal'), ${rowState}('school')].join()`) === 'field_nonstandard,field_required',
+      'a thesis asks for the school, and keeps the journal already typed, marked as unusual');
+    check(await page.eval(`document.querySelector('.rankinghelper').hidden`), 'only articles show the journal ranking');
+    await page.eval(`(() => { const y = document.getElementById('year'); y.value = '20xx'; y.dispatchEvent(new Event('change')); })()`);
+    check(await page.eval(`document.getElementById('year').closest('td').querySelector('.field_msg').textContent`)
+      === 'The year should have four digits.', 'a wrong year is pointed out');
+    await page.eval(`submitPublicationForm('publication_0_edit')`);
+    await new Promise(r => setTimeout(r, 300));
+    check(await page.eval(`location.pathname.endsWith('/publications/add') && document.activeElement.id === 'title'`),
+      'saving without a title is stopped at the title');
+
     console.log('Journal ranking in the publication form');
     await page.goto('publications/add');
     await page.eval(`(() => {
