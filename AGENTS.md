@@ -291,6 +291,9 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 - Code style is legacy and mixed (tabs/spaces, Spanish/English comments). Match
   the surrounding code, write new comments in English, and avoid mass
   reformatting, which hides real changes in diffs.
+- Releases: the version is `AIGAION_RELEASE` (`config/constants.php`), shown
+  on the about page (`views/help/about.php`) next to a row of the version
+  history; the older rows come from the `changehistory` table.
 - Deployment: the server holds a plain git checkout of `master` from GitHub,
   owned by the deploy account, with its own untracked `index.php` and
   `attachments/` owned by the web server user. Deploying means pushing to

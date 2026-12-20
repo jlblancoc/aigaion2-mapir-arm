@@ -12,6 +12,7 @@
         }
         echo "Administrator of this installation: <a href='mailto: \"".getConfigurationSetting("CFG_ADMIN")."\" ".'<'.getConfigurationSetting("CFG_ADMINMAIL").'>'."?subject=About ".getConfigurationSetting("WINDOW_TITLE")." Aigaion database'>".getConfigurationSetting("CFG_ADMIN")."</a><br/>";
         echo "URL of this installation: ".AIGAION_ROOT_URL."<br/>";
+        echo "Aigaion version: ".AIGAION_RELEASE."<br/>";
         echo "PHP version: ".phpversion()."<br/>";
         echo "Aigaion Database Version: ".$version."<br/>";
         echo "Based on the <a href='http://codeigniter.com/' target=_blank>CodeIgniter</a> framework<br/>";
@@ -33,6 +34,21 @@
         <td class='tablewithborder'>layout</td>
         <td class='tablewithborder'>security</td>
         <td class='tablewithborder'>Description</td>
+    </tr>
+    <tr>
+        <td class='tablewithborder'><?php echo AIGAION_RELEASE; ?></td>
+<?php foreach (array('bugfix', 'features', 'layout', 'security') as $type) { ?>
+        <td class='tablewithborder'><img class="icon" alt="<?php echo $type; ?>" src="<?php echo getIconUrl('check.gif'); ?>"/></td>
+<?php } ?>
+        <td class='tablewithborder'>Aigaion 3, maintained by the MAPIR and ARM research groups of the University of Almería:<br/>
+            Runs on PHP 8.4 and MySQL 8.4, with a new look that also works on phones<br/>
+            Research groups and projects, with their own pages<br/>
+            Lists of publications, and cards with their figures per year, type and quartile, to embed in other web pages<br/>
+            New publications from a DOI, an arXiv id, BibTeX or OpenAlex, with warnings about possible duplicate authors and publications<br/>
+            Any list exported as BibTeX, RIS or formatted references to paste into a text editor<br/>
+            Author photos, thumbnails of publications and rankings of journals<br/>
+            Security fixes: passwords stored as hashes, checks of the requests from other sites, escaping of what pages show<br/>
+            Faster pages for visitors</td>
     </tr>
 <?php
     $this->db->orderby('version','desc');
