@@ -749,6 +749,29 @@ TODO:
     return $this->setByName($parts['firstname'], $parts['von'], $parts['surname'], $parts['jr']);
   }
 
+  /** The value of an author in the author lists of the publication form: the author_id, or for a new
+      author not stored yet, "new:" and the encoded name parts (read back by getFromFormValue()). */
+  function formValue($author) {
+    if ($author->author_id) {
+      return (string) intval($author->author_id);
+    }
+    return 'new:'.implode('|', array_map('rawurlencode', array($author->firstname, $author->von, $author->surname, $author->jr)));
+  }
+
+  /** The author for a value of formValue(): the stored one, or a new one, not stored yet. Null if unknown. */
+  function getFromFormValue($value) {
+    $value = trim((string) $value);
+    if (strncmp($value, 'new:', 4) == 0) {
+      $parts = array_map('rawurldecode', explode('|', substr($value, 4)));
+      if (count($parts) != 4) {
+        return null;
+      }
+      $author = $this->getByExactName($parts[0], $parts[1], $parts[2], $parts[3]);
+      return ($author != null) ? $author : $this->setByName($parts[0], $parts[1], $parts[2], $parts[3]);
+    }
+    return ctype_digit($value) ? $this->getByID($value) : null;
+  }
+
   /** Why author_match_score() gave this score, to show next to a possible duplicate. */
   function matchReason($score) {
     $reasons = array(

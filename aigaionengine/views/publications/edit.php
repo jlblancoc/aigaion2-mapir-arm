@@ -41,6 +41,20 @@ include_once('aigaionengine/helpers/my_userfields.php');
     </div>
 <?php
   $isAddForm = $edit_type=='add';
+  if ($isAddForm) {
+    // Prefill from a DOI, arXiv id or BibTeX entry (publications/prefill). Outside the main form, as forms cannot nest.
+    echo form_open('publications/prefill', array('class' => 'startfrom'))."\n";
+?>
+  <label for='startfrom'><?php echo __('Start from a DOI, an arXiv id or a BibTeX entry'); ?></label>
+  <div class='startfrom_row'>
+    <textarea name='startfrom' id='startfrom' rows='<?php echo (strpos($startfrom, "\n") !== false) ? 6 : 1; ?>' spellcheck='false'
+      placeholder='<?php echo e(__('For instance:').' 10.1109/LRA.2018.2852785, arXiv:1706.03762 '.__('or').' @article{...}'); ?>'><?php echo e($startfrom); ?></textarea>
+    <button type='submit'><?php echo __('Fill in the form'); ?></button>
+  </div>
+  <div class='startfrom_help'><?php echo __('The metadata is fetched from Crossref, DataCite or arXiv. Nothing is saved until you press Add below.'); ?></div>
+<?php
+    echo form_close()."\n";
+  }
   //open the edit form
   echo form_open('publications/commit', $formAttributes)."\n";
   echo "<div>\n";
@@ -291,9 +305,11 @@ include_once('aigaionengine/helpers/my_userfields.php');
 <?php
                                 if (is_array($publication->authors))
                                 {
-                                  foreach ($publication->authors as $author)
+                                  foreach ($publication->authors as $j => $author)
                                   {
-                            		echo "<option value=".intval($author->author_id).">".htmlspecialchars($author->getName('vlf'), ENT_QUOTES, 'UTF-8')."</option>\n";
+                                    // New names (not stored yet) have a text form value, see author_db->formValue()
+                                    echo "<option value='".e($this->author_db->formValue($author))."' data-key='authors_".intval($j)."'>"
+                                      .e($author->getName('vlf').($author->author_id ? '' : ' ('.__('new').')'))."</option>\n";
                             	  }
                             	}
 ?>
@@ -319,9 +335,11 @@ include_once('aigaionengine/helpers/my_userfields.php');
 <?php
                                 if (is_array($publication->editors))
                                 {
-                                  foreach ($publication->editors as $editor)
+                                  foreach ($publication->editors as $j => $editor)
                                   {
-                            		echo "<option value=".intval($editor->author_id).">".htmlspecialchars($editor->getName('vlf'), ENT_QUOTES, 'UTF-8')."</option>\n";
+                                    // New names (not stored yet) have a text form value, see author_db->formValue()
+                                    echo "<option value='".e($this->author_db->formValue($editor))."' data-key='editors_".intval($j)."'>"
+                                      .e($editor->getName('vlf').($editor->author_id ? '' : ' ('.__('new').')'))."</option>\n";
                             	  }
                             	}
 ?>
@@ -363,6 +381,11 @@ include_once('aigaionengine/helpers/my_userfields.php');
 				
 			</tr>
 		</table>
+<?php
+    if (!empty($writerhints)) {
+      $this->load->view('publications/writerhints', array('writerhints' => $writerhints));
+    }
+?>
 	    <script language='JavaScript'>Init();</script>
 	    </td>
     </tr>

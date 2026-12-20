@@ -253,6 +253,46 @@ def test_import_review_names(admin):
                                        + pub_id) == '8,%s,1,3' % laura, 'and links the chosen authors in order')
 
 
+def test_prefill(admin):
+    print('Prefilling a new publication from a BibTeX entry')
+    bibtex = ("@article{functest2025prefill, title = {Prefilled Functional Test}, journal = {Test Journal}, year = {2025},"
+              " author = {T. Ortega-Vidal and Luc{\\'\\i}a Gonz{\\'a}lez and Kowalski, J. and Zoe Newperson}}")
+    authors = value('SELECT COUNT(*) FROM author')
+    page = admin.request('publications/prefill', [('startfrom', bibtex)])
+    form = Form(page, 'publications/commit')
+    check(form.get('title') == 'Prefilled Functional Test' and form.get('journal') == 'Test Journal'
+          and form.get('edit_type') == 'add', 'the form is filled in')
+    listed = form.options.get('selectedauthors', [])
+    kowalski = value("SELECT author_id FROM author WHERE surname = 'Kowalski'")
+    lucia = value("SELECT author_id FROM author WHERE firstname = 'Lucía'")
+    check(len(listed) == 4 and listed[0].startswith('new:') and listed[1] == lucia and listed[2] == kowalski
+          and listed[3] == 'new:Zoe||Newperson|', 'known authors are listed by id, the clearly same one chosen, new names by their parts')
+    check(value('SELECT COUNT(*) FROM author') == authors, 'no author is stored before saving')
+    ortega = sql("SELECT author_id FROM author WHERE surname IN ('Ortega Vidal', 'Ortega-Vidal') ORDER BY author_id")
+    check('may be a known author' in page and all(re.search(r'ChooseWriter\(&quot;selectedauthors&quot;, &quot;authors_0&quot;, '
+                                                             r'&quot;%s&quot;' % a[0], page) for a in ortega),
+          'the likely known authors of a new name are offered')
+    check('New authors, added when the publication is saved: Newperson, Zoe' in page, 'the other new names are listed')
+
+    form.set('pubform_authors', ','.join([ortega[0][0]] + listed[1:]))
+    form.set('pubform_editors', '')
+    form.set('userfields', '')
+    admin.request('publications/commit', form.fields)
+    pub_id = value("SELECT pub_id FROM publication WHERE bibtex_id = 'functest2025prefill'")
+    zoe = value("SELECT author_id FROM author WHERE firstname = 'Zoe' AND surname = 'Newperson'")
+    check(pub_id is not None and zoe is not None and int(value('SELECT COUNT(*) FROM author')) == int(authors) + 1,
+          'saving stores the publication and only the new author')
+    check(pub_id is not None and value('SELECT GROUP_CONCAT(author_id ORDER BY `rank`) FROM publicationauthorlink WHERE pub_id = '
+                                       + pub_id) == '%s,%s,%s,%s' % (ortega[0][0], lucia, kowalski, zoe), 'with the chosen authors in order')
+
+    page = admin.request('publications/prefill', [('startfrom', bibtex)])
+    check('may already be in the database' in page and 'publications/show/%s' % pub_id in page,
+          'prefilling it again warns that it is already there')
+    page = admin.request('publications/prefill', [('startfrom', 'not a reference')])
+    check('Paste a DOI, an arXiv id or a BibTeX entry' in page and Form(page, 'publications/commit'),
+          'other text gives a message and the empty form')
+
+
 def test_rename_keyword(admin):
     print('Renaming a keyword')
     keyword_id = value("SELECT keyword_id FROM keywords WHERE keyword = 'zzfunctionalkeyword'")
@@ -482,6 +522,7 @@ def main():
     test_add_publication(admin)
     test_import_with_review(admin)
     test_import_review_names(admin)
+    test_prefill(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
     test_merge_authors(admin)

@@ -1,0 +1,49 @@
+{
+ "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+ "issue": "4",
+ "published-print": {
+  "date-parts": [
+   [
+    2018,
+    10
+   ]
+  ]
+ },
+ "DOI": "10.1109/lra.2018.2852785",
+ "type": "journal-article",
+ "page": "3316-3323",
+ "title": "Trajectory Optimization With Implicit Hard Contacts",
+ "volume": "3",
+ "author": [
+  {
+   "given": "Jan",
+   "family": "Carius"
+  },
+  {
+   "given": "Rene",
+   "family": "Ranftl"
+  },
+  {
+   "given": "Vladlen",
+   "family": "Koltun"
+  },
+  {
+   "given": "Marco",
+   "family": "Hutter"
+  }
+ ],
+ "container-title": "IEEE Robotics and Automation Letters",
+ "issued": {
+  "date-parts": [
+   [
+    2018,
+    10
+   ]
+  ]
+ },
+ "URL": "http://dx.doi.org/10.1109/LRA.2018.2852785",
+ "ISSN": [
+  "2377-3766",
+  "2377-3774"
+ ]
+}

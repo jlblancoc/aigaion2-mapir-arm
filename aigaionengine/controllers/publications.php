@@ -404,6 +404,22 @@ class Publications extends Controller {
   //edit() - Call publication edit form. When no ID is given: new publicationform
   function edit($publication = "")
   {
+    if (is_object($publication))
+    {
+      //there was a publication post, retrieve the edit type from the post.
+      $this->_editForm($publication, $this->input->post('edit_type'));
+    }
+    else
+    {
+      $this->_editForm($publication, null);
+    }
+  }
+
+  /** The edit form. $publication: an id, empty for a new publication, or a publication object, as posted
+      or prefilled. $extra: the text the form was prefilled from ('startfrom'), and the choices offered for
+      its authors and editors ('writerhints', see _writerHints()). */
+  function _editForm($publication, $edit_type, $extra = array())
+  {
     $this->publication_db->suppressMerge = True;//note: in the edit form, we should NOT see the data from the crossreferenced publication, so suppress merging
     if (is_numeric($publication))
     {
@@ -426,11 +442,6 @@ class Publications extends Controller {
       $publication = $this->publication;
       $edit_type = "add";
     }
-    else
-    {
-      //there was a publication post, retrieve the edit type from the post.
-      $edit_type = $this->input->post('edit_type');
-    }
 
     $userlogin  = getUserLogin();
     $user       = $this->user_db->getByID($userlogin->userID());
@@ -451,9 +462,18 @@ class Publications extends Controller {
         $header ['title']       = __("Edit publication");
         break;
     }        
+    if (!isset($extra['writerhints']))
+    {
+      //authors and editors posted as new names, not stored yet
+      list($publication->authors, $hints) = $this->_writerHints($publication->authors, 'authors', false);
+      list($publication->editors, $hints2) = $this->_writerHints($publication->editors, 'editors', false);
+      $extra['writerhints'] = array_merge($hints, $hints2);
+    }
     $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js' , 'publications.js','externallinks.js');
     $content['edit_type']   = $edit_type;
     $content['publication'] = $publication;
+    $content['startfrom']   = isset($extra['startfrom']) ? $extra['startfrom'] : '';
+    $content['writerhints'] = $extra['writerhints'];
     
     //get output
     $output  = $this->load->view('header',              $header,  true);
@@ -462,6 +482,175 @@ class Publications extends Controller {
     
     //set output
     $this->output->set_output($output);
+  }
+
+  /**
+    publications/prefill
+
+    The new publication form, filled in from what was posted in 'startfrom': a DOI, an arXiv id or a
+    BibTeX entry. The metadata of DOIs and arXiv ids is asked from doi.org. Nothing is stored until the
+    form is saved: authors not known by exactly the same name are shown with the known authors that are
+    likely the same person, and the best of them is chosen when it is clearly the same.
+  */
+  function prefill()
+  {
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+      appendErrorMessage(__('Add publication').': '.__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $this->load->helper('metadata_lookup');
+    $text = trim((string) $this->input->post('startfrom'));
+    $what = metadata_detect($text);
+    $publication = null;
+    if ($what == null)
+    {
+      appendErrorMessage(__('Paste a DOI, an arXiv id or a BibTeX entry.').'<br/>');
+    }
+    else if ($what[0] == 'bibtex')
+    {
+      $this->load->library('parser_import');
+      $this->load->library('parseentries');
+      $this->parser_import->loadData(getConfigurationSetting('BIBTEX_STRINGS_IN')."\n".$what[1]);
+      $this->parser_import->parse($this->parseentries);
+      $found = $this->parser_import->getPublications();
+      if (count($found) == 0)
+      {
+        appendErrorMessage(__('Could not read the BibTeX entry.').'<br/>');
+      }
+      else
+      {
+        $publication = $found[0];
+        if (count($found) > 1)
+        {
+          appendMessage(__('Only the first BibTeX entry was used. Use Import to add several publications at once.').'<br/>');
+        }
+      }
+    }
+    else
+    {
+      $doi = ($what[0] == 'arxiv') ? '10.48550/arXiv.'.$what[1] : $what[1];
+      $csl = metadata_fetch_doi($doi);
+      if (!is_array($csl))
+      {
+        appendErrorMessage(e($csl).'<br/>');
+      }
+      else
+      {
+        $record = metadata_fields($csl, ($what[0] == 'arxiv') ? $what[1] : '');
+        $publication = new Publication;
+        $publication->pub_type = $record['pub_type'];
+        foreach ($record['fields'] as $field => $value)
+        {
+          $publication->$field = $value;
+        }
+        if ($what[0] == 'doi' && isset($record['fields']['doi']) && strcasecmp($record['fields']['doi'], $doi) == 0)
+        {
+          $publication->doi = $doi;  // as typed: DOIs are case-insensitive, and agencies may lowercase them
+        }
+        $publication->authors = $this->_peopleFromRecord($record['authors']);
+        $publication->editors = $this->_peopleFromRecord($record['editors']);
+      }
+    }
+    if ($publication == null)
+    {
+      $this->_editForm('', 'add', array('startfrom' => $text));
+      return;
+    }
+    $publication->pub_id = 0;
+    foreach ($this->publication_db->findDuplicates($publication) as $other)
+    {
+      appendErrorMessage(sprintf(__('This publication may already be in the database: %s'),
+        anchor('publications/show/'.$other->pub_id, e($other->title)).' ('.e($other->year).')').'<br/>');
+    }
+    list($publication->authors, $hints) = $this->_writerHints($publication->authors, 'authors', true);
+    list($publication->editors, $hints2) = $this->_writerHints($publication->editors, 'editors', true);
+    $this->_editForm($publication, 'add', array('startfrom' => $text, 'writerhints' => array_merge($hints, $hints2)));
+  }
+
+  /** Authors for the people of a metadata record (metadata_fields()): the known ones, or new ones not
+      stored yet. Names are split as in BibTeX "Last, First", so that particles go to "von". */
+  function _peopleFromRecord($people)
+  {
+    $this->load->library('parsecreators');
+    $result = array();
+    foreach ($people as $person)
+    {
+      if (isset($person['literal']))
+      {
+        $parts = array('firstname' => '', 'von' => '', 'surname' => $person['literal'], 'jr' => '', 'comma' => true);
+      }
+      else
+      {
+        $parsed = $this->parsecreators->parse(str_replace(array('{', '}', ','), '', $person['family'])
+          .($person['given'] != '' ? ', '.str_replace(array('{', '}', ','), '', $person['given']) : ''));
+        if (!is_array($parsed) || count($parsed) != 1)
+        {
+          continue;
+        }
+        $parts = $parsed[0];
+        $parts['comma'] = true;
+      }
+      $author = $this->author_db->getOrSetByParsedName($parts);
+      if ($author != null)
+      {
+        $result[] = $author;
+      }
+    }
+    return $result;
+  }
+
+  /** For the authors (or editors) of a form that are not stored yet, the known authors that are likely
+      the same person. With $choose, the best of them replaces the new name when it shares the surnames,
+      its first names fit, and no other one is as good (as in the import review). Returns the list of
+      authors and the hints for the form: one per new name, with 'key' (that marks its option in the
+      form), 'name', 'token' (the form value of the new name, see author_db->formValue()), 'chosen' (the
+      form value used now) and 'choices' (id => description). */
+  function _writerHints($people, $list, $choose)
+  {
+    $this->load->helper('author_match');
+    $hints = array();
+    if (!is_array($people))
+    {
+      return array(array(), $hints);
+    }
+    $rows = null;
+    foreach ($people as $j => $person)
+    {
+      if ($person->author_id)
+      {
+        continue;
+      }
+      if ($rows === null)
+      {
+        $rows = $this->db->query('SELECT author_id, firstname, von, surname FROM '.AIGAION_DB_PREFIX.'author')->result();
+      }
+      $scores = array_slice($this->author_db->similarityScores($person, $rows), 0, 5, true);
+      $info = $this->author_db->publicationSummaries(array_keys($scores));
+      $choices = array();
+      foreach ($scores as $author_id => $score)
+      {
+        $other = $this->author_db->getByID($author_id);
+        if ($other != null)
+        {
+          $choices[$author_id] = array('name' => $other->getName('vlf'), 'info' => $info[$author_id],
+                                       'reason' => $this->author_db->matchReason($score));
+        }
+      }
+      $token = $this->author_db->formValue($person);
+      $hint = array('key' => $list.'_'.$j, 'name' => $person->getName('vlf'), 'token' => $token,
+                    'chosen' => $token, 'choices' => $choices);
+      $ids = array_keys($scores);
+      if ($choose && $ids && $scores[$ids[0]] >= 80 && (count($ids) == 1 || $scores[$ids[1]] < $scores[$ids[0]])
+          && isset($choices[$ids[0]]))
+      {
+        $people[$j] = $this->author_db->getByID($ids[0]);
+        $hint['chosen'] = $ids[0];
+      }
+      $hints[] = $hint;
+    }
+    return array($people, $hints);
   }
   
   //import() - Call publication import page

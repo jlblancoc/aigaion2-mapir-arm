@@ -271,7 +271,7 @@ class Publication_db {
             $author_ids = explode(',',$selectedauthors);
             foreach ($author_ids as $author_id) {
                 if ($author_id==null || trim($author_id)=='')continue;
-                $next = $CI->author_db->getByID($author_id);
+                $next = $CI->author_db->getFromFormValue($author_id);  // an id, or a new name
                 if ($next!=null)
                     $authors[] = $next;
             }
@@ -285,7 +285,7 @@ class Publication_db {
             $editor_ids = explode(',',$selectededitors);
             foreach ($editor_ids as $editor_id) {
                 if ($editor_id==null || trim($editor_id)=='')continue;
-                $next = $CI->author_db->getByID($editor_id);
+                $next = $CI->author_db->getFromFormValue($editor_id);  // an id, or a new name
                 if ($next!=null)
                     $editors[] = $next;
             }
@@ -1342,6 +1342,31 @@ class Publication_db {
         return array($finalnormal,$xref);
     }
     
+    /** Stored publications that are likely the same as $publication: the same DOI, or the same title
+        (compared as cleanTitle() does) and year. Returns rows with pub_id, title and year. */
+    function findDuplicates($publication) {
+      $CI = &get_instance();
+      $CI->load->helper('bibtexutf8');
+      $CI->load->helper('cleanname');
+      $conditions = array();
+      $doi = trim((string) $publication->doi);
+      if ($doi != '') {
+        $conditions[] = "LOWER(doi) = ".$CI->db->escape(strtolower($doi));
+      }
+      $title = cleanTitle(bibCharsToUtf8FromString($publication->title));
+      if (trim($title) != '') {
+        $conditions[] = "(cleantitle = ".$CI->db->escape($title)
+          .(trim($publication->year) != '' ? " AND year = ".$CI->db->escape(trim($publication->year)) : "").")";
+      }
+      if (!$conditions) {
+        return array();
+      }
+      $Q = $CI->db->query("SELECT pub_id, title, year FROM ".AIGAION_DB_PREFIX."publication
+                           WHERE pub_id != ".intval($publication->pub_id)." AND (".implode(" OR ", $conditions).")
+                           ORDER BY pub_id LIMIT 5");
+      return $Q->result();
+    }
+
     /*
     reviewTitle($publication) -> checks for duplicate titles.
     */

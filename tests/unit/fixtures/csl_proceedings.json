@@ -1,0 +1,48 @@
+{
+ "publisher": "IEEE",
+ "published-print": {
+  "date-parts": [
+   [
+    2018,
+    10
+   ]
+  ]
+ },
+ "DOI": "10.1109/iros.2018.8593702",
+ "type": "proceedings-article",
+ "page": "3110-3116",
+ "title": "Deep Reinforcement Learning to Acquire Navigation Skills for Wheel-Legged Robots in Complex Environments",
+ "author": [
+  {
+   "given": "Xi",
+   "family": "Chen"
+  },
+  {
+   "given": "Ali",
+   "family": "Ghadirzadeh"
+  },
+  {
+   "given": "John",
+   "family": "Folkesson"
+  },
+  {
+   "given": "Marten",
+   "family": "Bjorkman"
+  },
+  {
+   "given": "Patric",
+   "family": "Jensfelt"
+  }
+ ],
+ "event": "2018 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+ "container-title": "2018 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)",
+ "issued": {
+  "date-parts": [
+   [
+    2018,
+    10
+   ]
+  ]
+ },
+ "URL": "http://dx.doi.org/10.1109/IROS.2018.8593702"
+}

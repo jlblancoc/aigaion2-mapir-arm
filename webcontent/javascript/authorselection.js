@@ -228,21 +228,15 @@ function RemoveWriter (obj)
 	}
 }
 
+// Moves the selected author one place up or down. Whole options are moved, as new names (not stored yet)
+// have no entry in AUTHORS.
 function AuthorUp()	{  WriterUp ($('selectedauthors')); }
 function EditorUp()	{  WriterUp ($('selectededitors')); }
 function WriterUp (obj)
 {
-	oldAuthorID = obj.options [0].value;
-	for (var i = 1;  i < obj.length;  i++)  {
-		if (obj.options [i].selected)  {
-			obj.options [i-1].text	= AUTHORS [obj.options [i].value];
-			obj.options [i-1].value	= obj.options [i].value;
-			obj.options [i-1].selected = true;
-			obj.options [i].text		= AUTHORS [oldAuthorID];
-			obj.options [i].value		= oldAuthorID;
-			obj.options [i].selected	= false;
-		}
-		oldAuthorID = obj.options [i].value;
+	var i = obj.selectedIndex;
+	if (i > 0)  {
+		obj.insertBefore(obj.options [i], obj.options [i-1]);
 	}
 }
 
@@ -250,17 +244,21 @@ function AuthorDown()	{  WriterDown ($('selectedauthors')); }
 function EditorDown()	{  WriterDown ($('selectededitors')); }
 function WriterDown (obj)
 {
-	oldAuthorID = obj.options [obj.length-1].value;
-	for (var i = obj.length-2;  i >= 0;  i--)  {
-		if (obj.options [i].selected)  {
-			obj.options [i+1].text	= AUTHORS [obj.options [i].value];
-			obj.options [i+1].value 	= obj.options [i].value;
-			obj.options [i+1].selected = true;
-			obj.options [i].text		= AUTHORS [oldAuthorID];
-			obj.options [i].value		= oldAuthorID;
-			obj.options [i].selected	= false;
+	var i = obj.selectedIndex;
+	if (i >= 0 && i < obj.length-1)  {
+		obj.insertBefore(obj.options [i+1], obj.options [i]);
+	}
+}
+
+// The choice of a known author, or of a new name, for a name of a prefilled form (views/publications/writerhints.php)
+function ChooseWriter (listId, key, value, text)
+{
+	var list = $(listId);
+	for (var i = 0;  i < list.length;  i++)  {
+		if (list.options [i].getAttribute('data-key') == key)  {
+			list.options [i].value = value;
+			list.options [i].text = text;
 		}
-		oldAuthorID = obj.options [i].value;
 	}
 }
 

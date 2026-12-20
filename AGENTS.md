@@ -147,6 +147,11 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 - Upstream CodeIgniter libraries the app never loads (XML-RPC, Encrypt with
   mcrypt) were only ported as far as needed to stop fatal errors; they are
   untested.
+- New publications can start from a DOI, arXiv id or BibTeX entry
+  (`publications/prefill`, metadata from doi.org in
+  `helpers/metadata_lookup_helper.php`). In the edit form, authors not
+  stored yet travel as `new:<encoded parts>` instead of an id
+  (`author_db->formValue()` / `getFromFormValue()`) and are created on save.
 - Possible duplicate authors are found with `author_match_score()`
   (`helpers/author_match_helper.php`), used by the import review, the
   author picker, the author page and `authors/duplicates`. Names written
@@ -196,6 +201,8 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
     (`up -d --wait --force-recreate`).
   - `node tests/browser_test.mjs` drives the author picker in headless
     Chrome (Node 22 or later, no packages). It also changes the data.
+  - `node dev/screenshots.mjs <dir> <page>...` saves screenshots of pages
+    (logged in as admin, or `--guest`; `--width=390` for a phone).
   - CI runs these three on PHP 8.4 and 8.5, and the unit tests on both.
 - About 300 PHP/JS files use CRLF line endings. Keep each file's endings when
   editing: tools that rewrite whole files can silently convert them, which

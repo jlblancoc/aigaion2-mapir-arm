@@ -1,0 +1,60 @@
+{
+ "publisher": "Springer International Publishing",
+ "published-print": {
+  "date-parts": [
+   [
+    2018
+   ]
+  ]
+ },
+ "DOI": "10.1007/978-3-319-67361-5_23",
+ "type": "book-chapter",
+ "page": "351-365",
+ "title": "Boundary Wire Mapping on Autonomous Lawn Mowers",
+ "author": [
+  {
+   "given": "Nils",
+   "family": "Einecke"
+  },
+  {
+   "given": "Jörg",
+   "family": "Deigmöller"
+  },
+  {
+   "given": "Keiji",
+   "family": "Muro"
+  },
+  {
+   "given": "Mathias",
+   "family": "Franzius"
+  }
+ ],
+ "published-online": {
+  "date-parts": [
+   [
+    2017,
+    11,
+    3
+   ]
+  ]
+ },
+ "container-title": "Springer Proceedings in Advanced Robotics",
+ "issued": {
+  "date-parts": [
+   [
+    2017,
+    11,
+    3
+   ]
+  ]
+ },
+ "ISBN": [
+  "9783319673608",
+  "9783319673615"
+ ],
+ "URL": "http://dx.doi.org/10.1007/978-3-319-67361-5_23",
+ "ISSN": [
+  "2511-1256",
+  "2511-1264"
+ ]
+}

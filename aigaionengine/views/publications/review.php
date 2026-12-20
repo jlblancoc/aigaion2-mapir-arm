@@ -110,7 +110,7 @@ $formAttributes     = array('ID' => 'publication_'.$publication->pub_id.'_review
     {
       foreach ($publication->authors as $author)
       {
-        $authors[] = $author->author_id;
+        $authors[] = $this->author_db->formValue($author);  // an id, or a new name not stored yet
       }
     }
 
@@ -122,7 +122,7 @@ $formAttributes     = array('ID' => 'publication_'.$publication->pub_id.'_review
     {
       foreach ($publication->editors as $author)
       {
-        $editors[] = $author->author_id;
+        $editors[] = $this->author_db->formValue($author);
       }
     }
 

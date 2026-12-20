@@ -248,6 +248,22 @@ async function main() {
     await page.submit(`submitPublicationForm('publication_1_edit')`);
     check(sql('SELECT GROUP_CONCAT(author_id ORDER BY `rank`) FROM publicationauthorlink WHERE pub_id = 1 AND is_editor = "N"')
       === `1,2,3,${newId},11`, 'saving stores the authors in that order');
+
+    console.log('Prefilled form with new names');
+    await page.goto('publications/add');
+    const bibtex = '@article{browsertest2025, title={Browser Prefill}, journal={J}, year={2025}, author={T. Ortega-Vidal and Nora Newname}}';
+    await page.submit(`(f => { f.startfrom.value = ${JSON.stringify(bibtex)}; f.submit(); })(document.querySelector('form.startfrom'))`);
+    check(JSON.stringify((await page.eval(SELECTED)).map((o) => o[1])) === JSON.stringify(['Ortega-Vidal, T. (new)', 'Newname, Nora (new)']),
+      'the new names are listed');
+    await page.eval(`document.querySelector("input[name='writerhint_authors_0'][onclick*='Ortega Vidal, Tom']").click()`);
+    check((await page.eval(SELECTED))[0].join() === '2,Ortega Vidal, Tomás', 'choosing a known author replaces the new name');
+    await page.eval(`document.getElementById('selectedauthors').selectedIndex = 1`);
+    await page.eval(`document.querySelector("a[onclick*='AuthorUp()']").click()`);
+    check((await page.eval(SELECTED)).map((o) => o[0]).join() === 'new:Nora||Newname|,2', 'a new name can be moved up');
+    await page.submit(`submitPublicationForm('publication_0_edit')`);
+    const nora = sql("SELECT author_id FROM author WHERE surname = 'Newname'");
+    check(/^\d+$/.test(nora) && sql(`SELECT GROUP_CONCAT(l.author_id ORDER BY l.rank) FROM publicationauthorlink l, publication p
+      WHERE p.pub_id = l.pub_id AND p.bibtex_id = 'browsertest2025'`) === `${nora},2`, 'saving creates the new author and keeps the order');
   } finally {
     page.ws.close();
     await chrome.stop();

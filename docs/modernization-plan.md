@@ -15,9 +15,7 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
   - In Phase 4, a first CSS refresh of the default theme.
   - The type and accent fixes of Phase 5, and PHP 8.5 readiness in Phase 6.
 - **Next, in this order:**
-  1. Phase 3, the "Start from..." box: prefill a new publication from a
-     DOI, arXiv id or BibTeX entry (server-side fetch from Crossref and
-     arXiv, with timeouts and size limits).
+  1. DONE: Phase 3, the "Start from..." box.
   2. Phase 4 layout: HTML5 doctype, a viewport and a layout for phones, the
      login in the header, then the header search, the list filter bar and
      the embed-link builder.
@@ -308,10 +306,21 @@ redirect. The surviving record uses the spelling the person prefers.
 
 ## Phase 3: faster data entry (L)
 
-- [ ] "Start from..." box on the new-publication page. Paste a DOI, DOI URL,
-  arXiv id or BibTeX entry, and the server fetches the metadata (Crossref,
-  arXiv, DataCite as fallback) and prefills the form. Authors go through the
-  Phase 2 matcher.
+- [x] DONE (tested): "Start from..." box on the new-publication page
+  (`publications/prefill`). Paste a DOI, DOI URL, arXiv id or link, or a
+  BibTeX entry, and the form is filled in.
+  - DOIs are asked from doi.org in CSL-JSON, which answers for Crossref,
+    DataCite and the other agencies; arXiv ids through their DataCite DOI,
+    written as the group does ("arXiv preprint <id> [cs.RO]"). Timeouts, a
+    2 MB limit, and redirects only to the metadata services
+    (`helpers/metadata_lookup_helper.php`, with unit tests on saved records).
+  - Crossref and DataCite give surnames apart, so names are not guessed.
+    Authors go through the Phase 2 matcher: known names are used, the
+    clearly same person is chosen, and other likely matches are offered
+    next to the author list. New names are stored only when the form is
+    saved (`author_db->formValue()`).
+  - Warns when a publication with the same DOI, or the same title and year,
+    is already there (`publication_db->findDuplicates()`).
 - [ ] Duplicate-publication check on save: same DOI, or a similar normalized
   title in the same year. Today only import checks titles, and only for
   exact equality.
