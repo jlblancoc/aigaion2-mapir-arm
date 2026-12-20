@@ -2036,3 +2036,62 @@ details.projectbox > summary {
     padding       : 0;
   }
 }
+
+/* Start page (views/site/home.php): figures that open the lists, quick links, groups, latest publications */
+.home {
+  margin          : 0 0 1.2em 0;
+}
+.home_tiles {
+  display         : grid;
+  grid-template-columns : repeat(auto-fill, minmax(9.5em, 1fr));
+  gap             : 0.6em;
+  margin-bottom   : 0.9em;
+}
+a.home_tile, a.home_tile:link, a.home_tile:visited {
+  display         : flex;
+  flex-direction  : column;
+  padding         : 0.7em 0.9em;
+  border          : 1px solid var(--border);
+  border-radius   : 10px;
+  background      : var(--panel-bg);
+  color           : var(--text);
+  text-decoration : none;
+}
+a.home_tile:hover, a.home_tile:focus {
+  border-color    : var(--accent);
+  background      : var(--accent-light);
+}
+.home_tile_number {
+  font-size       : 1.6em;
+  font-weight     : 700;
+  line-height     : 1.2;
+  color           : var(--accent);
+}
+.home_tile_label {
+  color           : var(--muted);
+  font-size       : 0.92em;
+}
+.home_links {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.5em;
+  margin-bottom   : 1em;
+}
+.home_links a.button {
+  margin          : 0;
+}
+.home_latest {
+  list-style      : none;
+  margin          : 0.4em 0 0 0;
+  padding         : 0;
+}
+.home_latest li {
+  padding         : 0.4em 0;
+  border-top      : 1px solid var(--border);
+}
+.home_latest li:first-child {
+  border-top      : 0;
+}
+.home_latest .muted {
+  display         : block;
+}

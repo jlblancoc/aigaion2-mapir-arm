@@ -84,6 +84,9 @@ parameters as URL segments after `index.php/export/`:
 - The export controller only accepts a `<view>` that exists in
   `views/export/` and a plain file name as `css` (`_export_view_name()`,
   `_export_css_name()`).
+- The start page (`topics`, where `front` and the login lead) is
+  `views/site/home.php`: figures linking to the lists, quick links, the
+  research groups and the latest publications, above the user's topics.
 - `views/publications/list.php`: on author, topic and research group pages,
   adds cards with the publications per year and type (`yearstats.php`), the
   quartiles and terciles (`rankingstats.php`) and an embed-link builder that

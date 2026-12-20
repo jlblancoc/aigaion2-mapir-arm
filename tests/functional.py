@@ -927,6 +927,24 @@ def test_page_cache(admin):
     check(fetch(guest, 'researchgroups/show/1')[1] is None, 'on every page')
 
 
+def test_home(admin):
+    print('Start page')
+    guest = Client()
+    page = guest.request('topics')
+    tiles = re.findall(r"class='home_tile' href='[^']*index\.php/([^']+)'><span class='home_tile_number'>(\d+)<", page)
+    count = sql("SELECT COUNT(*) FROM publication")[0][0]
+    check(dict(tiles).get('publications') == count and len(tiles) == 5, 'figures that open the lists: %s' % tiles)
+    admin_page = admin.request('topics')
+    latest = re.findall(r"publications/show/(\d+)", admin_page.split("class='home_latest'")[1].split('</ul>')[0])
+    expected = [r[0] for r in sql("SELECT pub_id FROM publication WHERE pub_type NOT IN ('Mastersthesis', 'Phdthesis') "
+                                  "ORDER BY actualyear DESC, pub_id DESC LIMIT 5")]
+    check(latest == expected, 'the latest publications, theses left out: %s' % latest)
+    check('publications/add' not in page.split("class='home_links'")[1].split('</div>')[0],
+          'no editing links for guests')
+    check('publications/add' in admin_page.split("class='home_links'")[1].split('</div>')[0],
+          'editing links for editors')
+
+
 def test_embeds_without_session():
     print('Embedded lists for visitors without a session')
 
@@ -1034,6 +1052,7 @@ def main():
     test_limits()
     test_page_cache(admin)
     test_embeds_without_session()
+    test_home(admin)
     test_pagination()
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))

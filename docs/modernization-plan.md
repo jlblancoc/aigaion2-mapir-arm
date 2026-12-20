@@ -426,6 +426,12 @@ redirect. The surviving record uses the spelling the person prefers.
     (only the content is printed). A dark variant is still to do.
   - [x] DONE: one maintained theme instead of three. A user preference for
     a removed theme falls back to the default one silently.
+- [x] DONE (tested): a start page (`views/site/home.php`, on `topics`, the
+  first page after login and for guests): figures that open the lists of
+  publications, authors, groups, projects and topics, quick links (new
+  publication and import for editors), the research groups, and the latest
+  publications without theses. On phones it was nearly empty: the menu
+  hides there, and guests subscribe to no topics.
 - [x] DONE (tested): header search with instant results grouped by authors,
   publications and topics (`search/suggest`, `search_lib->suggest()`,
   `webcontent/javascript/quicksearch.js`). Every typed word must start a

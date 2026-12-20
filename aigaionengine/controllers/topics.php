@@ -40,11 +40,12 @@ class Topics extends Controller {
             appendErrorMessage( __("Browse topics").": ".__("non-existing id passed").".<br/>");
             redirect('');
         }
-        $output .= "<div style='border:1px solid black;padding:0.2em;float:right;clear:right;'>"
-                    .$this->load->view('site/stats',
-                                      array(),  
-                                      true)."</div>\n";
+        // The start page: figures, quick links, groups and the latest publications, and the user's topics
+        $output .= $this->load->view('site/home', array(), true);
         $this->load->vars(array('subviews'  => array('topics/maintreerow'=>array('useCollapseCallback'=>True))));
+        if (count($root->getChildren()) > 0) {
+          $output .= "<h2 class='header'>".__('My Topics')."</h2>\n";
+        }
         $output .= "<div id='topictree-holder'>\n<ul class='topictree-list'>\n"
                     .$this->load->view('topics/tree',
                                       array('topics'   => $root->getChildren(),
