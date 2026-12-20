@@ -148,6 +148,8 @@ Userfields (`aigaionengine/helpers/my_userfields.php`):
   `webcontent/javascript/publications.js` pick it up.
 - `pub_get_ranking()` computes Q/T from `rank_pos_in_category` /
   `rank_num_in_category`; `my_print_pub_ranking()` prints it for articles.
+  They are filled in from JCR exports with `dev/jcr/jcr.py`, yearly
+  (`docs/jcr-rankings.md`).
   In the edit form, `webcontent/javascript/rankinghelper.js` shows Q/T while
   typing and offers the ranking of another article of the same journal
   (`publications/rankingfor`).
