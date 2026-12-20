@@ -285,11 +285,53 @@ Topic: Robotics</div>
 </div>
 <div class='publication_list'>
   <div class='header'>Publications for topic "Robotics"</div>
+<form class='listfilter' id='listfilter' role='search' onsubmit='return false;'
+  data-text='{&quot;count&quot;:&quot;%d publications&quot;,&quot;some&quot;:&quot;%d of %d publications&quot;,&quot;page&quot;:&quot;on this page&quot;}'>
+  <input type='search' name='q' placeholder='Filter by title, author, journal...' aria-label='Filter by title, author, journal...' />
+  <select name='type' aria-label='Type'>
+    <option value=''>All types</option>
+    <option value='Inproceedings'>Conferences (2)</option>
+    <option value='Article'>Journals (1)</option>
+    <option value='Book'>Books (1)</option>
+    <option value='Techreport'>Technical Reports (1)</option>
+  </select>
+  <span class='years'>
+    <select name='from' aria-label='From year'>
+      <option value=''>From</option>
+      <option>2024</option>
+      <option>2023</option>
+      <option>2019</option>
+      <option>2014</option>
+      <option>2012</option>
+    </select>
+    <select name='to' aria-label='To year'>
+      <option value=''>To</option>
+      <option>2024</option>
+      <option>2023</option>
+      <option>2019</option>
+      <option>2014</option>
+      <option>2012</option>
+    </select>
+  </span>
+  <label><input type='checkbox' name='att' /> with PDF</label>
+  <label><input type='checkbox' name='doi' /> with DOI</label>
+  <select name='order' aria-label='Sort by' data-prefix='{ROOT}/index.php/topics/single/2'>
+    <option value='year' selected>Sort by: Year</option>
+    <option value='type' >Sort by: Type/Journal</option>
+    <option value='title' >Sort by: Title</option>
+    <option value='author' >Sort by: First author</option>
+    <option value='recent' >Sort by: Recently added</option>
+  </select>
+  <label class='compact'><input type='checkbox' name='compact' /> Compact</label>
+  <span class='listfilter_count' aria-live='polite'></span>
+  <button type='button' class='secondary' name='clear' hidden>Clear</button>
+</form>
+<script type="text/javascript" src="{ROOT}/webcontent/javascript/listfilter.js" defer></script>
 <div class="header">2024</div>
-<div class='publication_summary odd' id='publicationsummary1'>
+<div class='publication_summary odd' id='publicationsummary1' data-year='2024' data-type='Article' data-att='1' data-doi='1'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/1" title="All information on Ruiz Moreno, Ana Maria">Ana María Ruiz Moreno</a></span>, <span class='author'><a href="{ROOT}/index.php/authors/show/2" title="All information on Ortega Vidal, Tomas">Tomás Ortega Vidal</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/1" title="View publication details">Large-Scale Mapping & Localization with Sparse Landmarks</a></span> (2024), in: Journal of Field Robotics, 41:3(455--478)
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/1" title="All information on Ruiz Moreno, Ana Maria">Ana María Ruiz Moreno</a></span>, <span class='author'><a href="{ROOT}/index.php/authors/show/2" title="All information on Ortega Vidal, Tomas">Tomás Ortega Vidal</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/1" title="View publication details">Large-Scale Mapping & Localization with Sparse Landmarks</a></span><span class='pub_details'> (2024), in: Journal of Field Robotics, 41:3(455--478)</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_1'></span><br/><a href='http://https://example.org/papers/ruiz2024mapping.pdf' class='open_extern'><img class='large_icon' title='Download ruiz2024mapping.pdf' src='{ROOT}/webcontent/themes/default/icons/attachment_html.gif' alt='download' /></a>
@@ -300,10 +342,10 @@ Topic: Robotics</div>
 </div>
 
 <div class="header">2023</div>
-<div class='publication_summary even' id='publicationsummary6'>
+<div class='publication_summary even' id='publicationsummary6' data-year='2023' data-type='Inproceedings' data-att='1' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/14" title="All information on Gonzalez, Lucia">Lucía González</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/6" title="View publication details">A Factor-Graph Back-End for Multi-Session SLAM</a></span>, in: Proceedings of the International Conference on Robotics, pages 1201--1207, 2023
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/14" title="All information on Gonzalez, Lucia">Lucía González</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/6" title="View publication details">A Factor-Graph Back-End for Multi-Session SLAM</a></span><span class='pub_details'>, in: Proceedings of the International Conference on Robotics, pages 1201--1207, 2023</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_6'></span><br/><a href='http://https://example.org/papers/herrera2023slam.pdf' class='open_extern'><img class='large_icon' title='Download herrera2023slam.pdf' src='{ROOT}/webcontent/themes/default/icons/attachment_html.gif' alt='download' /></a>
@@ -314,10 +356,10 @@ Topic: Robotics</div>
 </div>
 
 <div class="header">2019</div>
-<div class='publication_summary odd' id='publicationsummary9'>
+<div class='publication_summary odd' id='publicationsummary9' data-year='2019' data-type='Book' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/12" title="All information on van der Berg, Lotte">Lotte van der Berg</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/9" title="View publication details">Probabilistic Methods for Mobile Robots</a></span>, Example Press, 2019
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/12" title="All information on van der Berg, Lotte">Lotte van der Berg</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/9" title="View publication details">Probabilistic Methods for Mobile Robots</a></span><span class='pub_details'>, Example Press, 2019</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_9'></span>
@@ -327,10 +369,10 @@ Topic: Robotics</div>
 </div>
 
 <div class="header">2014</div>
-<div class='publication_summary even' id='publicationsummary13'>
+<div class='publication_summary even' id='publicationsummary13' data-year='2014' data-type='Techreport' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/11" title="All information on Kowalski, Jan">Jan Kowalski</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/13" title="View publication details">Benchmark Datasets for Field Robots</a></span>, Example Research Center, number TR-2014-03, 2014
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/11" title="All information on Kowalski, Jan">Jan Kowalski</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/13" title="View publication details">Benchmark Datasets for Field Robots</a></span><span class='pub_details'>, Example Research Center, number TR-2014-03, 2014</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_13'></span>
@@ -340,10 +382,10 @@ Topic: Robotics</div>
 </div>
 
 <div class="header">2012</div>
-<div class='publication_summary odd' id='publicationsummary8'>
+<div class='publication_summary odd' id='publicationsummary8' data-year='2012' data-type='Inproceedings' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/16" title="All information on A.J., Navarro">Navarro A.J.</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/2" title="All information on Ortega Vidal, Tomas">Tomás Ortega Vidal</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/8" title="View publication details">Extrinsic Calibration of Range Sensors</a></span>, in: Workshop on Field Robotics, 2012
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/16" title="All information on A.J., Navarro">Navarro A.J.</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/2" title="All information on Ortega Vidal, Tomas">Tomás Ortega Vidal</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/8" title="View publication details">Extrinsic Calibration of Range Sensors</a></span><span class='pub_details'>, in: Workshop on Field Robotics, 2012</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_8'></span>

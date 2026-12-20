@@ -926,7 +926,7 @@ input.nonstandard, textarea.nonstandard, select.nonstandard {
 
 /* Lists of publications */
 div.publication_summary {
-  padding         : 0.5em 0.8em 0.7em 0.8em;
+  padding         : 0.5em 0.8em 0.5em 0.8em;
   border-radius   : 6px;
 }
 div.publication_summary.odd {
@@ -934,6 +934,74 @@ div.publication_summary.odd {
 }
 div.publication {
   border          : none;
+}
+.publication_list > .header {
+  margin          : 1.1em 0 0.6em 0;
+}
+.publication_list > .header:first-child {
+  margin-top      : 0.4em;
+}
+.publication_list > .header.sub {
+  font-size       : 1.1em;
+  border-bottom-width: 1px;
+}
+[hidden] {
+  display         : none !important;
+}
+
+/* Filter bar of the publication lists, and compact rows */
+form.listfilter {
+  position        : sticky;
+  top             : 4.4em;
+  z-index         : 5;
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : center;
+  gap             : 0.5em 0.8em;
+  padding         : 0.6em 0.8em;
+  margin          : 0 0 1em 0;
+  background      : rgba(255, 255, 255, 0.95);
+  border          : 1px solid var(--border);
+  border-radius   : 10px;
+  box-shadow      : 0 2px 8px rgba(16, 42, 67, 0.05);
+}
+form.listfilter input[type=search] {
+  flex            : 1 1 16em;
+  min-width       : 10em;
+  border-radius   : 999px;
+  padding         : 0.35em 0.9em;
+}
+form.listfilter .years {
+  display         : inline-flex;
+  gap             : 0.3em;
+}
+form.listfilter label {
+  display         : inline-flex;
+  align-items     : center;
+  gap             : 0.25em;
+  white-space     : nowrap;
+}
+@media (max-width: 800px) {
+  form.listfilter {
+    position      : static;
+  }
+}
+.listfilter_count {
+  margin-left     : auto;
+  color           : var(--muted);
+  font-size       : 0.9em;
+  white-space     : nowrap;
+}
+.publication_list.compact div.publication_summary {
+  padding-top     : 0.25em;
+  padding-bottom  : 0.3em;
+}
+.publication_list.compact .pub_details, .publication_list.compact .notelist,
+.publication_list.compact div.publication_summary td.alignright br {
+  display         : none;
+}
+.publication_list.compact .header {
+  margin-bottom   : 0.4em;
 }
 
 /* "Start from..." box of the new publication form, and the choices for new author names */

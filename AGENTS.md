@@ -73,6 +73,8 @@ parameters as URL segments after `index.php/export/`:
   the publications per year and type (`yearstats.php`), the quartiles and
   terciles (`rankingstats.php`) and an embed-link builder that writes the
   export URLs (`embedbuilder.php` and `webcontent/javascript/embedbuilder.js`).
+  Every list gets a filter bar (`listfilter.php`), which works on the
+  `data-*` attributes of the rows.
 
 Userfields (`aigaionengine/helpers/my_userfields.php`):
 

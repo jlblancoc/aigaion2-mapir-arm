@@ -274,11 +274,56 @@ Topic: Field robots</div>
 </div>
 <div class='publication_list'>
   <div class='header'>Publications for topic "Field robots"</div>
+<form class='listfilter' id='listfilter' role='search' onsubmit='return false;'
+  data-text='{&quot;count&quot;:&quot;%d publications&quot;,&quot;some&quot;:&quot;%d of %d publications&quot;,&quot;page&quot;:&quot;on this page&quot;}'>
+  <input type='search' name='q' placeholder='Filter by title, author, journal...' aria-label='Filter by title, author, journal...' />
+  <select name='type' aria-label='Type'>
+    <option value=''>All types</option>
+    <option value='Article'>Journals (2)</option>
+    <option value='Inproceedings'>Conferences (1)</option>
+    <option value='Incollection'>Chapters in Edited Books (1)</option>
+    <option value='Mastersthesis'>Master Theses (1)</option>
+    <option value='Phdthesis'>PhD Theses (1)</option>
+  </select>
+  <span class='years'>
+    <select name='from' aria-label='From year'>
+      <option value=''>From</option>
+      <option>2024</option>
+      <option>2023</option>
+      <option>2019</option>
+      <option>2017</option>
+      <option>2016</option>
+      <option>2015</option>
+    </select>
+    <select name='to' aria-label='To year'>
+      <option value=''>To</option>
+      <option>2024</option>
+      <option>2023</option>
+      <option>2019</option>
+      <option>2017</option>
+      <option>2016</option>
+      <option>2015</option>
+    </select>
+  </span>
+  <label><input type='checkbox' name='att' /> with PDF</label>
+  <label><input type='checkbox' name='doi' /> with DOI</label>
+  <select name='order' aria-label='Sort by' data-prefix='{ROOT}/index.php/topics/single/3'>
+    <option value='year' selected>Sort by: Year</option>
+    <option value='type' >Sort by: Type/Journal</option>
+    <option value='title' >Sort by: Title</option>
+    <option value='author' >Sort by: First author</option>
+    <option value='recent' >Sort by: Recently added</option>
+  </select>
+  <label class='compact'><input type='checkbox' name='compact' /> Compact</label>
+  <span class='listfilter_count' aria-live='polite'></span>
+  <button type='button' class='secondary' name='clear' hidden>Clear</button>
+</form>
+<script type="text/javascript" src="{ROOT}/webcontent/javascript/listfilter.js" defer></script>
 <div class="header">2024</div>
-<div class='publication_summary odd' id='publicationsummary2'>
+<div class='publication_summary odd' id='publicationsummary2' data-year='2024' data-type='Article' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/4" title="All information on Moreno, Ana Maria Ruiz">Ana María Ruiz Moreno</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/5" title="All information on Herrera, J.">J. Herrera</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/2" title="View publication details">Robust Odometry for Greenhouse Robots</a></span> (2024), in: Computers and Electronics in Agriculture, 210(107901)
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/4" title="All information on Moreno, Ana Maria Ruiz">Ana María Ruiz Moreno</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/5" title="All information on Herrera, J.">J. Herrera</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/2" title="View publication details">Robust Odometry for Greenhouse Robots</a></span><span class='pub_details'> (2024), in: Computers and Electronics in Agriculture, 210(107901)</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_2'></span>
@@ -288,10 +333,10 @@ Topic: Field robots</div>
 </div>
 
 <div class="header">2023</div>
-<div class='publication_summary even' id='publicationsummary7'>
+<div class='publication_summary even' id='publicationsummary7' data-year='2023' data-type='Inproceedings' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/15" title="All information on Gonzalez, L.">L. González</a></span>, <span class='author'><a href="{ROOT}/index.php/authors/show/5" title="All information on Herrera, J.">J. Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/11" title="All information on Kowalski, Jan">Jan Kowalski</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/7" title="View publication details">Coverage Planning for Orchard Robots</a></span>, in: European Control Conference, 2023
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/15" title="All information on Gonzalez, L.">L. González</a></span>, <span class='author'><a href="{ROOT}/index.php/authors/show/5" title="All information on Herrera, J.">J. Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/11" title="All information on Kowalski, Jan">Jan Kowalski</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/7" title="View publication details">Coverage Planning for Orchard Robots</a></span><span class='pub_details'>, in: European Control Conference, 2023</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_7'></span>
@@ -301,10 +346,10 @@ Topic: Field robots</div>
 </div>
 
 <div class="header">2019</div>
-<div class='publication_summary odd' id='publicationsummary16'>
+<div class='publication_summary odd' id='publicationsummary16' data-year='2019' data-type='Incollection' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/17" title="All information on Smith, Jr., John">John Smith, Jr.</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/16" title="View publication details">Sensor Fusion for Field Robots</a></span>, in: Advances in Field Robotics, pages 45--60, Example Press, 2019
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/3" title="All information on Herrera, Javier">Javier Herrera</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/17" title="All information on Smith, Jr., John">John Smith, Jr.</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/16" title="View publication details">Sensor Fusion for Field Robots</a></span><span class='pub_details'>, in: Advances in Field Robotics, pages 45--60, Example Press, 2019</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_16'></span>
@@ -314,10 +359,10 @@ Topic: Field robots</div>
 </div>
 
 <div class="header">2017</div>
-<div class='publication_summary even' id='publicationsummary12'>
+<div class='publication_summary even' id='publicationsummary12' data-year='2017' data-type='Mastersthesis' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/14" title="All information on Gonzalez, Lucia">Lucía González</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/12" title="View publication details">Path Planning on Uneven Terrain</a></span>, University of Example, 2017
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/14" title="All information on Gonzalez, Lucia">Lucía González</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/12" title="View publication details">Path Planning on Uneven Terrain</a></span><span class='pub_details'>, University of Example, 2017</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_12'></span>
@@ -327,10 +372,10 @@ Topic: Field robots</div>
 </div>
 
 <div class="header">2016</div>
-<div class='publication_summary odd' id='publicationsummary11'>
+<div class='publication_summary odd' id='publicationsummary11' data-year='2016' data-type='Phdthesis' data-att='1' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/1" title="All information on Ruiz Moreno, Ana Maria">Ana María Ruiz Moreno</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/11" title="View publication details">Contributions to Localization in Agricultural Environments</a></span>, University of Example, 2016
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/1" title="All information on Ruiz Moreno, Ana Maria">Ana María Ruiz Moreno</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/11" title="View publication details">Contributions to Localization in Agricultural Environments</a></span><span class='pub_details'>, University of Example, 2016</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_11'></span><br/><a href='http://https://example.org/papers/ruiz2016thesis.pdf' class='open_extern'><img class='large_icon' title='Download ruiz2016thesis.pdf' src='{ROOT}/webcontent/themes/default/icons/attachment_html.gif' alt='download' /></a>
@@ -341,10 +386,10 @@ Topic: Field robots</div>
 </div>
 
 <div class="header">2015</div>
-<div class='publication_summary even' id='publicationsummary5'>
+<div class='publication_summary even' id='publicationsummary5' data-year='2015' data-type='Article' data-att='0' data-doi='0'>
 <table width='100%'>
   <tr>
-    <td><span class='author'><a href="{ROOT}/index.php/authors/show/11" title="All information on Kowalski, Jan">Jan Kowalski</a></span>, <span class='author'><a href="{ROOT}/index.php/authors/show/12" title="All information on van der Berg, Lotte">Lotte van der Berg</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/13" title="All information on Ruiz, A. M.">A. M. Ruiz</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/5" title="View publication details">Un método para el control de invernaderos (in spanish)</a></span> (2015), in: Revista Iberoamericana de Automática, 12:2(33--41)
+    <td><span class='author'><a href="{ROOT}/index.php/authors/show/11" title="All information on Kowalski, Jan">Jan Kowalski</a></span>, <span class='author'><a href="{ROOT}/index.php/authors/show/12" title="All information on van der Berg, Lotte">Lotte van der Berg</a></span> and <span class='author'><a href="{ROOT}/index.php/authors/show/13" title="All information on Ruiz, A. M.">A. M. Ruiz</a></span>, <span class='title'><a href="{ROOT}/index.php/publications/show/5" title="View publication details">Un método para el control de invernaderos (in spanish)</a></span><span class='pub_details'> (2015), in: Revista Iberoamericana de Automática, 12:2(33--41)</span>
     </td>
     <td class='alignright aligntop fivepercentwidth'>
       <span id='bookmark_pub_5'></span>

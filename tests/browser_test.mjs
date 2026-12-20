@@ -308,6 +308,32 @@ async function main() {
       && built[3] === built[1], 'the HTML code and the open link follow');
     const shown = await page.eval(`fetch(${JSON.stringify(built[1])}).then(r => r.text())`);
     check(shown.includes('Large-Scale Mapping') && !shown.includes('Device for Cleaning'), 'the built URL lists the chosen publications');
+
+    console.log('Filter bar of the publication lists');
+    await page.goto('publications');
+    const all = await page.eval(`document.querySelectorAll('.publication_summary').length`);
+    const counted = (expr) => page.eval(`(async () => {
+      const f = document.getElementById('listfilter');
+      ${expr};
+      await new Promise(r => setTimeout(r, 300));
+      const rows = Array.from(document.querySelectorAll('.publication_summary')).filter(r => !r.hidden);
+      return [rows.length, document.querySelector('.listfilter_count').textContent, location.hash,
+        Array.from(document.querySelectorAll('.publication_list > .header.sub, .publication_list > .header')).filter(h => !h.hidden).length,
+        rows.map(r => r.dataset.type + r.dataset.year)];
+    })()`);
+    let r = await counted(`f.elements.q.value = 'nunez solar'; f.elements.q.dispatchEvent(new Event('input'))`);
+    check(r[0] === 2 && r[1] === '2 of ' + all + ' publications' && r[2] === '#q=nunez+solar',
+      'words match titles and authors, without accents, and go to the address');
+    r = await counted(`f.elements.q.value = ''; f.elements.q.dispatchEvent(new Event('input'));
+      f.elements.type.value = 'Inproceedings'; f.elements.from.value = '2019'; f.elements.type.dispatchEvent(new Event('change', {bubbles: true}))`);
+    check(r[0] > 0 && r[4].every(t => t.startsWith('Inproceedings') && parseInt(t.slice(13), 10) >= 2019),
+      'type and years filter the rows');
+    check(r[3] === new Set(r[4].map(t => t.slice(13))).size + 1, 'only the year headers with rows stay');
+    await page.goto('topics');
+    await page.goto('publications/showlist/type#doi=1');
+    r = await counted(``);
+    check(r[0] > 0 && r[0] < all && r[1].startsWith(r[0] + ' of'), 'the filter is restored from the address');
+    check(await page.eval(`document.querySelector('#listfilter [name=order]').value`) === 'type', 'the order is shown');
   } finally {
     page.ws.close();
     await chrome.stop();

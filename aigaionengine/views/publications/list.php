@@ -113,6 +113,8 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
   if (isset($header) && ($header != '')) {
     echo "  <div class='header'>".$header."</div>\n";
   }
+  $this->load->view('publications/listfilter', array('publications' => $publications, 'order' => $order,
+    'sortPrefix' => isset($sortPrefix) ? $sortPrefix : ''));
   echo $multipagelinks;
   
   $b_even = true;
@@ -149,7 +151,7 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
             $newsubheader = $publication->cleantitle[0];
         if ($newsubheader!=$subheader) {
           $subheader = $newsubheader;
-          echo '<div><br/></div><div class="header">'.strtoupper($subheader).'</div><div><br/></div>';
+          echo '<div class="header">'.strtoupper($subheader).'</div>';
         }
         break;
       case 'author':
@@ -158,7 +160,7 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
             $newsubheader = $publication->cleanauthor[0];
         if ($newsubheader!=$subheader) {
           $subheader = $newsubheader;
-          echo '<div><br/></div><div class="header">'.strtoupper($subheader).'</div><div><br/></div>';
+          echo '<div class="header">'.strtoupper($subheader).'</div>';
         }
         break;
       case 'type':
@@ -166,19 +168,19 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
         if ($newsubheader!=$subheader) {
           $subheader = $newsubheader;
           if ($publication->pub_type!='Article')
-            echo '<div><br/></div><div class="header">'.sprintf(__('Publications of type %s'),$subheader).'</div><div><br/></div>';
+            echo '<div class="header">'.sprintf(__('Publications of type %s'),$subheader).'</div>';
         }
         if ($publication->pub_type=='Article') {
             $newsubsubheader = $publication->cleanjournal;
             if ($newsubsubheader!=$subsubheader) {
               $subsubheader = $newsubsubheader;
-              echo '<div><br/></div><div class="header">'.$publication->journal.'</div><div><br/></div>';
+              echo '<div class="header sub">'.$publication->journal.'</div>';
             }
         } else {
             $newsubsubheader = $publication->actualyear;
             if ($newsubsubheader!=$subsubheader) {
               $subsubheader = $newsubsubheader;
-              echo '<div><br/></div><div class="header">'.$subsubheader.'</div><div><br/></div>';
+              echo '<div class="header sub">'.$subsubheader.'</div>';
             }
         }
         break;
@@ -189,9 +191,10 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
     }
     
     $summaryfields = getPublicationSummaryFieldArray($publication->pub_type);
+    $attachments = $publication->getAttachments();
 
 echo "
-<div class='publication_summary ".$even."' id='publicationsummary".$publication->pub_id."'>
+<div class='publication_summary ".$even."' id='publicationsummary".$publication->pub_id."' data-year='".e($publication->actualyear)."' data-type='".e($publication->pub_type)."' data-att='".(count($attachments) > 0 ? 1 : 0)."' data-doi='".(utf8_trim($publication->doi) != '' ? 1 : 0)."'>
 <table width='100%'>
   <tr>
     <td>";
@@ -232,6 +235,7 @@ if ($summarystyle == 'author') {
     echo "<span class='title'>".anchor('publications/show/'.$publication->pub_id, $displayTitle, array('title' => __('View publication details')))."</span>";
 }
 
+echo "<span class='pub_details'>";
 foreach ($summaryfields as $key => $prefix) {
   $val = utf8_trim($publication->getFieldValue($key));
 
@@ -245,6 +249,7 @@ foreach ($summaryfields as $key => $prefix) {
     echo $prefix.$val.$postfix;
   }
 }
+echo "</span>";
 
 if (!(isset($noNotes) && ($noNotes == true)))
 {
@@ -284,7 +289,6 @@ if ($useBookmarkList) {
   }
 }
 echo "</span>";
-$attachments = $publication->getAttachments();
 if (count($attachments) != 0)
 {
     if ($attachments[0]->isremote) {

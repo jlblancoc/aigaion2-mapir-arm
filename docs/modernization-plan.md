@@ -5,8 +5,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
 
 ## Where to continue (2026-12-20)
 
-- **Deployed:** production runs master `3d1315b` (Ubuntu 26.04, PHP 8.4,
-  MySQL 8.4). PHP 8.5 is planned for early 2027; CI already tests it.
+- **Deployed:** production runs master (Ubuntu 26.04, PHP 8.4, MySQL 8.4),
+  updated after each task. PHP 8.5 is planned for early 2027; CI already tests it.
 - **Done:**
   - Phases 0 and 1, except comparing the production database structure,
     and moving the data-changing GET links to forms (left for Phase 4).
@@ -17,8 +17,9 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
 - **Next, in this order:**
   1. DONE: Phase 3, the "Start from..." box.
   2. Phase 4 layout: DONE for the HTML5 doctype, a viewport and a layout
-     for phones, the login and the instant search in the header, and the
-     author page with its embed-link builder. Next the list filter bar.
+     for phones, the login and the instant search in the header, the
+     author page with its embed-link builder, and the filter bar of the
+     publication lists.
   3. The rest of Phase 3: duplicate-publication check on save,
      autocomplete for journals and keywords, generated thumbnails.
 - **Way of working:**
@@ -379,8 +380,14 @@ redirect. The surviving record uses the spelling the person prefers.
   word of the name, or of the title, authors, journal or cite id (or be the
   year); six of each at most, authors with most publications first. Arrow
   keys and Enter open one; Enter alone runs the full search as before.
-- [ ] Publication lists: a filter bar (years, type, topic, author, has PDF),
-  sorting, working pagination, and compact or detailed rows.
+- [x] DONE (tested): publication lists get a filter bar
+  (`views/publications/listfilter.php`, `webcontent/javascript/listfilter.js`):
+  words (title, authors, journal, accents ignored), type, years, with PDF,
+  with DOI, the order, and compact rows. It filters the rows of the page in
+  the browser and keeps the filter in the address (`#q=...&type=...`).
+  Pagination (a user preference) only shows the current page since the PHP
+  8 port; the filter then covers that page. Topics are not a filter: each
+  has its own page.
 - [x] DONE (tested): author page:
   - Profile header (initials, institute, email, web, publication count and
     years, actions as buttons), plus cards with the publications per year
