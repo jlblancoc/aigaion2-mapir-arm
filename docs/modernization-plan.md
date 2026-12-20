@@ -17,7 +17,7 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
 - **Next, in this order:**
   1. DONE: Phase 3, the "Start from..." box.
   2. Phase 4 layout: DONE for the HTML5 doctype, a viewport and a layout
-     for phones, and the login in the header. Next the header search, the
+     for phones, the login and the instant search in the header. Next the
      list filter bar and the embed-link builder.
   3. The rest of Phase 3: duplicate-publication check on save,
      autocomplete for journals and keywords, generated thumbnails.
@@ -373,8 +373,12 @@ redirect. The surviving record uses the spelling the person prefers.
     (only the content is printed). A dark variant is still to do.
   - [x] DONE: one maintained theme instead of three. A user preference for
     a removed theme falls back to the default one silently.
-- [ ] Header search with instant results grouped by authors, publications and
-  topics (limited and paginated).
+- [x] DONE (tested): header search with instant results grouped by authors,
+  publications and topics (`search/suggest`, `search_lib->suggest()`,
+  `webcontent/javascript/quicksearch.js`). Every typed word must start a
+  word of the name, or of the title, authors, journal or cite id (or be the
+  year); six of each at most, authors with most publications first. Arrow
+  keys and Enter open one; Enter alone runs the full search as before.
 - [ ] Publication lists: a filter bar (years, type, topic, author, has PDF),
   sorting, working pagination, and compact or detailed rows.
 - [ ] Author page:

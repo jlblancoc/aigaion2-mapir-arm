@@ -89,9 +89,25 @@ class Page {
   }
 
   async goto(path) {
+    const start = Date.now();
     const loaded = this.event('Page.loadEventFired');
     await this.send('Page.navigate', { url: path.startsWith('http') ? path : ROOT + path });
     await loaded;
+    await this.loadedSince(start);
+  }
+
+  // Waits until a document loaded after `start` is complete: a load event may still come from the previous one
+  async loadedSince(start) {
+    for (let i = 0; i < 100; i++) {
+      try {
+        if (await this.eval(`document.readyState === 'complete' && performance.timeOrigin >= ${start - 50}`)) {
+          return;
+        }
+      } catch (e) {
+        // the page is changing
+      }
+      await new Promise((r) => setTimeout(r, 100));
+    }
   }
 
   async eval(expression) {
@@ -123,7 +139,6 @@ async function main() {
     await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 700 });
     await page.goto('login');
     if (!guest) {
-      await page.goto('login');
       const loaded = page.event('Page.loadEventFired');
       await page.eval(`(f => { f.loginName.value = 'admin'; f.loginPass.value = 'admin'; f.submit(); })
                        (document.querySelector("form[action$='login/dologin']"))`);
@@ -137,11 +152,16 @@ async function main() {
       const [path, name] = target.split('=');
       await page.goto(path);
       if (navigates) {
+        const start = Date.now();
         const loaded = page.event('Page.loadEventFired');
         await page.eval(script);
         await loaded;
+        await page.loadedSince(start);
       } else if (script) {
-        await page.eval(script);
+        const value = await page.eval(script);
+        if (value !== undefined) {
+          console.log('  ' + JSON.stringify(value));
+        }
       }
       await new Promise((r) => setTimeout(r, 400));
       const shot = await page.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true,

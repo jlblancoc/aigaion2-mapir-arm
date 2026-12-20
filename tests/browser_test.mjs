@@ -266,6 +266,18 @@ async function main() {
     const nora = sql("SELECT author_id FROM author WHERE surname = 'Newname'");
     check(/^\d+$/.test(nora) && sql(`SELECT GROUP_CONCAT(l.author_id ORDER BY l.rank) FROM publicationauthorlink l, publication p
       WHERE p.pub_id = l.pub_id AND p.bibtex_id = 'browsertest2025'`) === `${nora},2`, 'saving creates the new author and keeps the order');
+
+    console.log('Suggestions of the header search');
+    await page.goto('topics');
+    await page.eval(`document.querySelector('#quicksearch input[name=searchstring]').id = 'qs_input'`);
+    await page.type('qs_input', 'solar');
+    await page.waitFor(`!document.getElementById('quicksearch_results').hidden`, 'the suggestions');
+    const groups = await page.eval(`Array.from(document.querySelectorAll('#quicksearch_results .qs_group')).map(g => g.textContent)`);
+    check(groups.join() === 'Publications,Topics', 'matching publications and topics are listed, grouped');
+    const first = await page.eval(`document.querySelector('#quicksearch_results a').href`);
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
+    await page.submit(`document.getElementById('qs_input').dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))`);
+    check(await page.eval('location.href') === first, 'the arrow keys and Enter open a suggestion');
   } finally {
     page.ws.close();
     await chrome.stop();

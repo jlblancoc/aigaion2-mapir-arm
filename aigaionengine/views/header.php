@@ -34,6 +34,7 @@
 <?php
     endforeach;
 ?>
+    <script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/quicksearch.js" defer></script>
     <script type="text/javascript">
       //<![CDATA[
       base_url = '<?php echo base_url();?>index.php/';
@@ -51,7 +52,11 @@
         ?>
         <div id='quicksearch'>
           <?php
-          echo form_open('search/quicksearch', array('role' => 'search'))."\n";
+          // The suggestions under the box come from search/suggest (webcontent/javascript/quicksearch.js)
+          echo form_open('search/quicksearch', array('role' => 'search', 'data-suggest' => e(site_url('search/suggest')),
+            'data-base' => e(site_url('').'/'), 'data-text' => e(json_encode(array('authors' => __('Authors'),
+            'publications' => __('Publications'), 'topics' => __('Topics'), 'none' => __('No quick matches.'),
+            'all' => __('All results for "%s"'))))))."\n";
           echo form_hidden('formname','simplesearch');
           echo "<input type='search' name='searchstring' aria-label='".e(__('Search'))."' placeholder='".e(__('Search publications, authors, topics...'))."' autocomplete='off' />";
           echo "<button type='submit' name='submit_search' value='1'>".__('Search')."</button>\n";

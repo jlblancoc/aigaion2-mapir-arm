@@ -293,6 +293,23 @@ def test_prefill(admin):
           'other text gives a message and the empty form')
 
 
+def test_suggest(admin):
+    print('Suggestions of the header search')
+    import json
+    found = json.loads(admin.request('search/suggest', [('q', 'ortega solar')]))
+    check([p['title'] for p in found['publications']][:1] == ['Device for Cleaning Solar Collectors']
+          and all('Ortega' in p['authors'] for p in found['publications']), 'every word must match a title or author word')
+    found = json.loads(admin.request('search/suggest', [('q', 'ruiz')]))
+    check(found['authors'] and found['authors'][0]['name'] == 'Ruiz Moreno, Ana María'
+          and re.match(r'\d+ pubs, \d{4}-\d{4}$', found['authors'][0]['info']), 'authors come with publications and years')
+    check(json.loads(admin.request('search/suggest', [('q', 'c++ (x')])) == {'authors': [], 'publications': [], 'topics': []},
+          'characters of regular expressions are only text')
+    guest = Client()
+    guest.request('topics')  # the anonymous login, as when a visitor opens any page
+    check(json.loads(guest.request('search/suggest', [('q', 'solar')]))['topics'][0]['name'] == 'Solar energy',
+          'the guest gets them too')
+
+
 def test_rename_keyword(admin):
     print('Renaming a keyword')
     keyword_id = value("SELECT keyword_id FROM keywords WHERE keyword = 'zzfunctionalkeyword'")
@@ -523,6 +540,7 @@ def main():
     test_import_with_review(admin)
     test_import_review_names(admin)
     test_prefill(admin)
+    test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
     test_merge_authors(admin)

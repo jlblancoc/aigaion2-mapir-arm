@@ -13,6 +13,7 @@
     <script type="text/javascript" src="{ROOT}/webcontent/javascript/scriptaculous.js"></script>
     <script type="text/javascript" src="{ROOT}/webcontent/javascript/builder.js"></script>
     <script type="text/javascript" src="{ROOT}/webcontent/javascript/externallinks.js"></script>
+    <script type="text/javascript" src="{ROOT}/webcontent/javascript/quicksearch.js" defer></script>
     <script type="text/javascript">
       //<![CDATA[
       base_url = '{ROOT}/index.php/';
@@ -25,7 +26,7 @@
         <button type="button" id="menu_toggle" aria-controls="menu_holder" aria-expanded="false" title="Menu"
           onclick="var open = document.body.classList.toggle('menu-open'); this.setAttribute('aria-expanded', open);"><span></span><span></span><span></span></button>
         <a href="{ROOT}/index.php" id="page_title"><span class='brand_name'>Aigaion</span><span class='brand_site'>A Web Based Annotated Bibliography</span></a>        <div id='quicksearch'>
-          <form action="{ROOT}/index.php/search/quicksearch" method="post" role="search">
+          <form action="{ROOT}/index.php/search/quicksearch" method="post" role="search" data-suggest="{ROOT}/index.php/search/suggest" data-base="{ROOT}/index.php/" data-text="{&quot;authors&quot;:&quot;Authors&quot;,&quot;publications&quot;:&quot;Publications&quot;,&quot;topics&quot;:&quot;Topics&quot;,&quot;none&quot;:&quot;No quick matches.&quot;,&quot;all&quot;:&quot;All results for \&quot;%s\&quot;&quot;}">
 
 <input type="hidden" name="formname" value="simplesearch" />
 <input type='search' name='searchstring' aria-label='Search' placeholder='Search publications, authors, topics...' autocomplete='off' /><button type='submit' name='submit_search' value='1'>Search</button>

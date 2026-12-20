@@ -362,6 +362,93 @@ class Search_lib {
   }
 
 
+  /** A few matches of a quick search, for the suggestions under the search box of the header: up to
+      $limit authors (most publications first), publications (newest first) and topics. Every word of
+      the query must start a word of the author name; or of the title, authors, journal or cite id of
+      the publication (or be its year); or of the topic name. Returns
+      array('authors' => [{id, name, info}], 'publications' => [{id, title, year, authors}],
+      'topics' => [{id, name}]), only with what the user may read. */
+  function suggest($query, $limit = 6) {
+    $CI = &get_instance();
+    $result = array('authors' => array(), 'publications' => array(), 'topics' => array());
+    $words = array_slice(array_filter($this->queryToKeywords(str_replace(array('"', "'"), ' ', $query)),
+                                      function ($w) { return trim($w) != ''; }), 0, 8);
+    if (!$words) {
+      return $result;
+    }
+    $match = function ($fields) use ($CI, $words) {
+      $all = array();
+      foreach ($words as $w) {
+        $re = $CI->db->escape('\\b'.preg_replace('/[^A-Za-z0-9 ]/', '\\\\$0', trim($w)));
+        $any = array();
+        foreach ($fields as $f) {
+          $any[] = $f.' REGEXP '.$re;
+        }
+        if (ctype_digit(trim($w)) && strlen(trim($w)) == 4 && in_array('p.cleantitle', $fields)) {
+          $any[] = 'p.actualyear = '.$CI->db->escape(trim($w));
+        }
+        $all[] = '('.implode(' OR ', $any).')';
+      }
+      return implode(' AND ', $all);
+    };
+    $limit = intval($limit);
+
+    $Q = $CI->db->query("SELECT a.author_id, a.firstname, a.von, a.surname, a.jr, COUNT(l.pub_id) AS pubs
+                           FROM ".AIGAION_DB_PREFIX."author a
+                           LEFT JOIN ".AIGAION_DB_PREFIX."publicationauthorlink l ON l.author_id = a.author_id
+                          WHERE ".$match(array('a.cleanname'))."
+                          GROUP BY a.author_id, a.firstname, a.von, a.surname, a.jr
+                          ORDER BY pubs DESC, a.cleanname LIMIT ".$limit);
+    $ids = array();
+    foreach ($Q->result() as $R) {
+      $ids[] = $R->author_id;
+    }
+    $info = $CI->author_db->publicationSummaries($ids);
+    foreach ($Q->result() as $R) {
+      $author = $CI->author_db->getFromRow($R);
+      $result['authors'][] = array('id' => intval($R->author_id), 'name' => $author->getName('vlf'),
+                                   'info' => $info[$R->author_id]);
+    }
+
+    $Q = $CI->db->query("SELECT p.* FROM ".AIGAION_DB_PREFIX."publication p
+                          WHERE ".$match(array('p.cleantitle', 'p.cleanauthor', 'p.cleanjournal', 'p.bibtex_id'))."
+                          ORDER BY p.actualyear DESC, p.cleantitle LIMIT ".($limit * 3));
+    $pubs = array();
+    foreach ($Q->result() as $R) {
+      $publication = new Publication;
+      foreach ($R as $key => $value) {
+        $publication->$key = $value;
+      }
+      if ($CI->accesslevels_lib->canReadObject($publication) && count($pubs) < $limit) {
+        $pubs[$R->pub_id] = array('id' => intval($R->pub_id), 'title' => $R->title, 'year' => $R->actualyear, 'authors' => '');
+      }
+    }
+    if ($pubs) {
+      $names = array();
+      $Q = $CI->db->query("SELECT l.pub_id, a.surname, a.von FROM ".AIGAION_DB_PREFIX."publicationauthorlink l, ".AIGAION_DB_PREFIX."author a
+                            WHERE a.author_id = l.author_id AND l.is_editor = 'N' AND l.pub_id IN (".implode(',', array_keys($pubs)).")
+                            ORDER BY l.pub_id, l.rank");
+      foreach ($Q->result() as $R) {
+        $names[$R->pub_id][] = trim($R->von.' '.$R->surname);
+      }
+      foreach ($names as $pub_id => $list) {
+        $pubs[$pub_id]['authors'] = implode(', ', array_slice($list, 0, 3)).(count($list) > 3 ? ' et al.' : '');
+      }
+    }
+    $result['publications'] = array_values($pubs);
+
+    $config = array('onlyIfUserSubscribed' => False, 'includeGroupSubscriptions' => False);
+    $Q = $CI->db->query("SELECT * FROM ".AIGAION_DB_PREFIX."topics t WHERE t.topic_id > 1 AND ".$match(array('t.cleanname'))."
+                          ORDER BY t.name LIMIT ".$limit);
+    foreach ($Q->result() as $R) {
+      $topic = $CI->topic_db->getFromRow($R, $config);
+      if ($topic != null) {
+        $result['topics'][] = array('id' => intval($R->topic_id), 'name' => $R->name);
+      }
+    }
+    return $result;
+  }
+
   /** returns a list of keyword strings from a 'quick search query'.
   Main point is that it 1) separates on space and 2) allows 'exact match phrases' using quotes and
   3) it converts the keywords to de-bibtexxed transliterated utf8_to_ascii values. */

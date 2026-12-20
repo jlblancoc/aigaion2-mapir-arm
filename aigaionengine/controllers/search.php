@@ -50,6 +50,22 @@ class Search extends Controller {
         $this->output->set_output($output);
 	}
 	
+    /**
+    search/suggest (POST q)
+
+    The first matches of a quick search, as JSON, for the suggestions under the search box of the
+    header (search_lib->suggest()). */
+	function suggest()
+	{
+        $this->load->library('search_lib');
+        $query = (string) $this->input->post('q');
+        $result = (trim($query) == '' || strlen($query) > 200) ? array('authors' => array(), 'publications' => array(), 'topics' => array())
+                                                               : $this->search_lib->suggest($query);
+        $this->output->set_header('Content-Type: application/json; charset=utf-8');
+        $this->output->set_header('Cache-Control: no-store');
+        $this->output->set_output(json_encode($result, JSON_INVALID_UTF8_SUBSTITUTE));
+	}
+
     /** 
     search/advanced
     */
