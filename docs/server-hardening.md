@@ -80,7 +80,25 @@ configuration before reloading Apache and the site afterwards, and undoes
 everything if either fails. To undo it later: `a2disconf aigaion-hardening`,
 restore `security.conf` from its `.bak-*` copy, and reload Apache.
 
-## 5. Optional
+## 5. Moving to /aigaion/
+
+`docs/apache-rename.sh` makes the site answer at `/aigaion/`, and every
+address under `/aigaion2/` (embedded lists, links) redirect there with a 301:
+
+```sh
+sudo sh /home/ingmec/aigaion2/docs/apache-rename.sh
+```
+
+The folders stay as they are: `/aigaion/` is an alias of `/var/www/aigaion2`,
+so the PHP-FPM pool and the rules of sections 2 and 4 keep applying. It adds
+and enables `/etc/apache2/conf-available/aigaion-rename.conf`, moves
+`AIGAION_ROOT_URL` and `AIGAION_WEBCONTENT_URL` in `index.php` to `/aigaion/`
+(the old file is kept in `/root`), reloads PHP-FPM and Apache, checks the
+site and the redirects, and undoes everything if something fails. To undo it
+later: `a2disconf aigaion-rename`, copy the old `index.php` back over the
+current one, and reload both.
+
+## 6. Optional
 
 - MySQL: `max_execution_time = 30000` (milliseconds, SELECT only) in
   `mysqld.cnf`, so that no query of a visitor runs for minutes.
