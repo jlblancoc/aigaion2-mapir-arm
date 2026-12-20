@@ -6,6 +6,7 @@
     <title>Ana María Ruiz Moreno - A Web Based Annotated Bibliography - Aigaion 2.0</title>
     <link href="{ROOT}/webcontent/themes/default/css/positioning.css" rel="stylesheet" type="text/css" />
     <link href="{ROOT}/webcontent/themes/default/css/styling.css"     rel="stylesheet" type="text/css" />
+    <link href="{ROOT}/webcontent/themes/default/css/stats.css"       rel="stylesheet" type="text/css" />
   </head>
   <body>
     <script type="text/javascript" src="{ROOT}/webcontent/javascript/tree.js"></script>
@@ -179,8 +180,15 @@
 </div>
 <details class='card embedbuilder' id='embedbuilder' data-base='{ROOT}/index.php/export/' data-kind='author' data-id='1'>
   <summary><span class='card_title'>Embed this list in a web page</span>
-    <span class='card_hint'>Choose how it looks, then copy the link or the HTML code</span></summary>
+    <span class='card_hint'>The list or its summary: choose how it looks, then copy the link or the HTML code</span></summary>
   <div class='embed_grid'>
+    <label>What      <select name='embed_what'>
+        <option value='list' selected>The publications</option>
+        <option value='all'>Summary: count, per year and ranking</option>
+        <option value='years'>Summary: publications per year and type</option>
+        <option value='ranking'>Summary: quartiles and terciles</option>
+      </select>
+    </label>
     <label>Layout      <select name='embed_layout'>
         <option value='tabbed' selected>Tabs: by type and by year, with thumbnails</option>
         <option value='mapir_formatted_image_list'>List with thumbnails</option>
@@ -227,6 +235,8 @@
         <option value='aigaion_pubs_for_joomlawrapper_images.css' selected>joomlawrapper_images</option>
         <option value='aigaion_pubs_for_varevalopage.css' >varevalopage</option>
       </select>
+    </label>
+    <label>Color of the bars      <input type='color' name='embed_accent' value='#1b6896' />
     </label>
     <label class='checkbox'><input type='checkbox' name='embed_links' checked /> Links to PDF, DOI and BibTeX</label>
   </div>

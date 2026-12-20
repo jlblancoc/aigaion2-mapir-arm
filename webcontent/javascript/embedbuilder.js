@@ -2,6 +2,7 @@
 // HTML of an iframe, copy buttons and a preview. The URL segments are those of the export controller:
 //   byauthor_tabbed|bytopic_tabbed|bygroup_tabbed/<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>
 //   byauthor|bytopic|bygroup/<id>/<withlinks>/<css>/<filtertype>/<view>/<orderby>/<maxyearsfromnow>
+//   summary/author|topic|group/<id>/<parts>/<maxyearsfromnow>/<accent>
 (function () {
   'use strict';
 
@@ -17,7 +18,19 @@
     var preview = box.querySelector('.embed_preview');
     var frame = preview.querySelector('iframe');
 
+    var listFields = ['embed_layout', 'embed_order', 'embed_type', 'embed_css', 'embed_links'];
+    var defaultAccent = field('embed_accent').defaultValue;
+
     function build() {
+      var what = field('embed_what').value;
+      var summary = (what !== 'list');
+      listFields.forEach(function (name) { field(name).disabled = summary; });
+      field('embed_accent').disabled = !summary;
+      if (summary) {
+        var accent = field('embed_accent').value.toLowerCase();
+        return box.dataset.base + 'summary/' + box.dataset.kind + '/' + box.dataset.id + '/' + what + '/'
+          + field('embed_years').value + '/' + (accent === defaultAccent ? 'default' : accent.replace('#', ''));
+      }
       var layout = field('embed_layout').value;
       var links = field('embed_links').checked ? '1' : '0';
       var css = field('embed_css').value;
@@ -35,9 +48,11 @@
 
     function update() {
       var u = build();
+      var height = {list: 900, all: 430, years: 230, ranking: 210}[field('embed_what').value];
       url.value = u;
       open.href = u;
-      html.value = '<iframe src="' + u + '" style="width:100%;height:900px;border:0" loading="lazy"></iframe>';
+      html.value = '<iframe src="' + u + '" style="width:100%;height:' + height + 'px;border:0" loading="lazy"></iframe>';
+      frame.style.height = height + 'px';
       if (preview.open && frame.getAttribute('src') !== u) {
         frame.setAttribute('src', u);
       }

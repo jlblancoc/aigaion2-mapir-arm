@@ -490,6 +490,10 @@ URLs and CSS class names stay as they are.
   `mapir_export_image_entry()`, and the links of the three lists another.
 - [x] DONE: responsive image list (thumbnail above the text, left-aligned,
   in pages or frames narrower than 480px).
+- [x] DONE (tested): the summary above a list (count, chart per year and
+  type, quartiles and terciles) can be embedded on its own:
+  `export/summary/<kind>/<id>/<parts>/<maxyearsfromnow>/<accent>`, offered
+  by the embed builder, with a color for the bars.
 - [ ] Cache the rendered export pages, invalidated when any publication,
   author or topic changes.
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render

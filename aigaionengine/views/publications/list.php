@@ -65,33 +65,12 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
     }
   }
   
-  // ----------------------------------
-  // JLBC: Generate user pub stats:
-  $article_stats_count = 0;
-  $article_stats_Q = [0,0,0,0];
-  $article_stats_T = [0,0,0];
-  $rankOf = array();
-  foreach ($publications as $pub)
-  {
-    if ($pub->pub_type != "Article") {
-        continue;
-    }
-    
-    $article_stats_count++;
-      
-    $userfields = my_parse_pub_userfields($pub);
-    $ranking_data = pub_get_ranking($userfields);
-    if (empty($ranking_data)){
-        continue;
-    }
-    
-    $quartile = $ranking_data['Q'];
-    $tercile  = $ranking_data['T'];
-    $rankOf[$pub->pub_id] = array($quartile, $tercile);
-    
-    $article_stats_Q[$quartile-1]++;
-    $article_stats_T[$tercile-1]++;
-  }
+  // Journal rankings of the articles (helpers/my_userfields.php)
+  $ranking = pub_ranking_counts($publications);
+  $article_stats_count = $ranking['count'];
+  $article_stats_Q = $ranking['Q'];
+  $article_stats_T = $ranking['T'];
+  $rankOf = $ranking['rankOf'];
   
   // Ranking of the articles, and the builder of embedding links for author, topic and research group pages
   echo "<div class='list_cards'>\n";

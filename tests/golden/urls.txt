@@ -25,3 +25,7 @@ topic-page              index.php/topics/single/2
 topic-page-editors      index.php/topics/single/3
 publication-page        index.php/publications/show/1
 publication-editors     index.php/publications/show/16
+summary-author          index.php/export/summary/author/1/all/none/default
+summary-author-years    index.php/export/summary/author/1/years/50/2e7d32
+summary-topic-ranking   index.php/export/summary/topic/2/ranking/none/default
+summary-unknown-kind    index.php/export/summary/nothing/1/all/none/default

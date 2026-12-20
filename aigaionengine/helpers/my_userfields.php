@@ -32,6 +32,28 @@ function my_parse_pub_userfields(&$pub)
     return $userfields_map;
 }
 
+/** The journal rankings of the articles of a list: 'count' (articles), 'Q' (4 counts), 'T' (3 counts) and
+ * 'rankOf' (pub_id => array(quartile, tercile), for the ranked ones). */
+function pub_ranking_counts($publications)
+{
+    $result = array('count' => 0, 'Q' => array(0, 0, 0, 0), 'T' => array(0, 0, 0), 'rankOf' => array());
+    foreach ($publications as $pub) {
+        if ($pub == null || $pub->pub_type != 'Article') {
+            continue;
+        }
+        $result['count']++;
+        $userfields = my_parse_pub_userfields($pub);
+        $ranking = pub_get_ranking($userfields);
+        if (empty($ranking)) {
+            continue;
+        }
+        $result['Q'][$ranking['Q'] - 1]++;
+        $result['T'][$ranking['T'] - 1]++;
+        $result['rankOf'][$pub->pub_id] = array($ranking['Q'], $ranking['T']);
+    }
+    return $result;
+}
+
 /** Returns a map with quartile & tercile as: 'Q'-> int , 'T'-> int , or an 
  * empty array if not applicable or no DB data. 
  */

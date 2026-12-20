@@ -1,7 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
-/* "Embed this list": builds the export URL of the publications of an author, topic or research group (see
-   the export controller and AGENTS.md for its segments) from a few choices, with a copy button, the HTML of an
-   iframe and a preview. Parameters: $kind ('author', 'topic' or 'group') and $id. webcontent/javascript/embedbuilder.js
+/* "Embed this list": builds the export URL of the publications of an author, topic or research group, or of
+   their summary (see the export controller and AGENTS.md for its segments) from a few choices, with a copy
+   button, the HTML of an iframe and a preview. Parameters: $kind ('author', 'topic' or 'group') and $id. webcontent/javascript/embedbuilder.js
    keeps the fields up to date; without JavaScript the URL of the default choices is shown. */
 $this->load->helper('export');
 $styles = array();
@@ -19,8 +19,16 @@ $types = mapir_export_typenames();
 ?>
 <details class='card embedbuilder' id='embedbuilder' data-base='<?php echo e($base); ?>' data-kind='<?php echo e($kind); ?>' data-id='<?php echo intval($id); ?>'>
   <summary><span class='card_title'><?php echo __('Embed this list in a web page'); ?></span>
-    <span class='card_hint'><?php echo __('Choose how it looks, then copy the link or the HTML code'); ?></span></summary>
+    <span class='card_hint'><?php echo __('The list or its summary: choose how it looks, then copy the link or the HTML code'); ?></span></summary>
   <div class='embed_grid'>
+    <label><?php echo __('What'); ?>
+      <select name='embed_what'>
+        <option value='list' selected><?php echo __('The publications'); ?></option>
+        <option value='all'><?php echo __('Summary: count, per year and ranking'); ?></option>
+        <option value='years'><?php echo __('Summary: publications per year and type'); ?></option>
+        <option value='ranking'><?php echo __('Summary: quartiles and terciles'); ?></option>
+      </select>
+    </label>
     <label><?php echo __('Layout'); ?>
       <select name='embed_layout'>
         <option value='tabbed' selected><?php echo __('Tabs: by type and by year, with thumbnails'); ?></option>
@@ -56,6 +64,9 @@ $types = mapir_export_typenames();
         <option value='<?php echo e($style); ?>' <?php if ($style == $defaultStyle) echo 'selected'; ?>><?php echo e(preg_replace('/^aigaion_pubs_for_|\.css$/', '', $style)); ?></option>
 <?php endforeach; ?>
       </select>
+    </label>
+    <label><?php echo __('Color of the bars'); ?>
+      <input type='color' name='embed_accent' value='#1b6896' />
     </label>
     <label class='checkbox'><input type='checkbox' name='embed_links' checked /> <?php echo __('Links to PDF, DOI and BibTeX'); ?></label>
   </div>

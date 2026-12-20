@@ -340,6 +340,56 @@ class Export extends Controller {
 	    });
     }
 
+    /** export/summary/<kind>/<id>/<parts>/<maxyearsfromnow>/<accent>: the summary shown above the publication
+        list of an author, topic or research group, to embed on its own: how many publications, a chart per
+        year, the count per type, and the quartiles and terciles of the articles.
+        kind: author, topic or group. parts: all, years (the chart and the counts) or ranking.
+        maxyearsfromnow: none, or only the last N years as in the lists. accent: a color as RRGGBB, or default. */
+    function summary() {
+	    $kind = $this->uri->segment(3, '');
+	    $id = $this->uri->segment(4, -1);
+	    $parts = $this->uri->segment(5, 'all');
+	    $maxyearsfromnow = $this->uri->segment(6, 'none');
+	    $accent = $this->uri->segment(7, 'default');
+	    $this->publication_db->enforceMerge = True;
+	    if ($kind == 'author') {
+	        $author = $this->author_db->getCurrentByID($id);
+	        $item = ($author == null) ? null : array($author->getName(), 'authors/show/'.$author->author_id,
+	            $this->publication_db->getForAuthorAsOrderedMap($author->author_id, 'year', ''));
+	    } else if ($kind == 'topic') {
+	        $config = array();
+	        $topic = $this->topic_db->getByID($id, $config);
+	        $item = ($topic == null) ? null : array($topic->name, 'topics/single/'.$topic->topic_id,
+	            $this->publication_db->getForTopicAsOrderedMap($topic->topic_id, 'year', ''));
+	    } else if ($kind == 'group') {
+	        $this->load->library('researchgroup_db');
+	        $group = $this->researchgroup_db->getByID($id);
+	        $item = ($group == null) ? null : array($group->name, 'researchgroups/show/'.$group->group_id,
+	            $this->researchgroup_db->getPublicationsAsOrderedMap($group->group_id, 'year', ''));
+	    } else {
+	        $item = null;
+	    }
+	    if ($item == null) {
+	        show_404('export/summary');
+	    }
+	    list($name, $page, $publications) = $item;
+	    if ($maxyearsfromnow != 'none' && intval($maxyearsfromnow) > 0) {
+	        $first = intval(date('Y')) - intval($maxyearsfromnow);
+	        $publications = array_filter($publications, function ($pub) use ($first) {
+	            return intval($pub->actualyear) >= $first;
+	        });
+	    }
+	    $data = array(
+	        'name' => $name,
+	        'page' => $page,
+	        'publications' => $publications,
+	        'parts' => in_array($parts, array('all', 'years', 'ranking')) ? $parts : 'all',
+	        'maxyearsfromnow' => ($maxyearsfromnow != 'none' && intval($maxyearsfromnow) > 0) ? intval($maxyearsfromnow) : 0,
+	        'accent' => preg_match('/^[0-9a-fA-F]{6}$/', $accent) ? '#'.strtolower($accent) : '',
+	    );
+	    $this->output->set_output($this->load->view('export/summary', $data, True));
+    }
+
     /** 
     	-------------------------   JAFMA 28/05/2008, JL 01/02/2010, CGA 31/10/2012   ----------------------
     export/byid

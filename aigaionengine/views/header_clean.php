@@ -7,6 +7,7 @@
     <title><?php echo $title; ?></title>
     <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/positioning.css" rel="stylesheet" type="text/css" />
     <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/styling.css" rel="stylesheet" type="text/css" />
+    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/stats.css" rel="stylesheet" type="text/css" />
 <?php
     //view parameter: the javascripts that should be linked
     if (!isset($javascripts))

@@ -42,9 +42,13 @@ parameters as URL segments after `index.php/export/`:
 | `bytopic`, `byauthor`, `bygroup` | `<id>/<withlinks>/<css>/<filtertype>/<view>/<orderby>/<maxyearsfromnow>` |
 | `byid` | `<pub_id>/<withlinks>/<css>/<view>` |
 | `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` | `<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>` |
+| `summary` | `<author\|topic\|group>/<id>/<all\|years\|ranking>/<maxyearsfromnow>/<RRGGBB\|default>` |
 
 - `filtertype` and `maxyearsfromnow` use the literal `none` for "no filter";
   `orderby` is `type` or `year`.
+- `summary` renders `views/export/summary.php`: the cards shown above a list
+  (`views/publications/yearstats.php` and `rankingstats.php`, styled by
+  `webcontent/themes/default/css/stats.css`), on their own.
 - `<view>` is loaded as `views/export/<view>.php`: `mapir_formatted_list`
   (text) or `mapir_formatted_image_list` (thumbnail per entry). Each
   publication gets `firstattachment` (URL of its first attachment) added by

@@ -52,3 +52,17 @@ $pub->pub_type = 'Article';
 ob_start();
 my_print_pub_ranking($pub);
 check_contains('(Q1,&nbsp;T1)', ob_get_clean(), 'ranking printed for an article');
+
+$pubs = array();
+foreach (array(array('Article', 'rank_pos_in_category=3,rank_num_in_category=40'), array('Article', ''),
+               array('Article', 'rank_pos_in_category=30,rank_num_in_category=40'), array('Inproceedings', 'rank_pos_in_category=1,rank_num_in_category=40'))
+         as $i => $row) {
+  $pub = new stdClass();
+  $pub->pub_id = $i + 1;
+  $pub->pub_type = $row[0];
+  $pub->userfields = $row[1];
+  $pubs[] = $pub;
+}
+$counts = pub_ranking_counts($pubs);
+check_same(array(3, array(1, 0, 1, 0), array(1, 0, 1), array(1 => array(1, 1), 3 => array(3, 3))),
+  array($counts['count'], $counts['Q'], $counts['T'], $counts['rankOf']), 'rankings of the articles of a list, the others left out');
