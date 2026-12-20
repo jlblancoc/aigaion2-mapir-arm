@@ -17,8 +17,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
 - **Next, in this order:**
   1. DONE: Phase 3, the "Start from..." box.
   2. Phase 4 layout: DONE for the HTML5 doctype, a viewport and a layout
-     for phones, the login and the instant search in the header. Next the
-     list filter bar and the embed-link builder.
+     for phones, the login and the instant search in the header, and the
+     author page with its embed-link builder. Next the list filter bar.
   3. The rest of Phase 3: duplicate-publication check on save,
      autocomplete for journals and keywords, generated thumbnails.
 - **Way of working:**
@@ -381,11 +381,14 @@ redirect. The surviving record uses the spelling the person prefers.
   keys and Enter open one; Enter alone runs the full search as before.
 - [ ] Publication lists: a filter bar (years, type, topic, author, has PDF),
   sorting, working pagination, and compact or detailed rows.
-- [ ] Author page:
-  - Profile header, plus counts by year and type and the quartile table as a
-    chart.
-  - An embed-link builder (layout, sort, years, style, live preview, copy
-    button) replacing the static links box.
+- [x] DONE (tested): author page:
+  - Profile header (initials, institute, email, web, publication count and
+    years, actions as buttons), plus cards with the publications per year
+    (columns) and type, and the quartiles and terciles as bars. Topic pages
+    get the same cards.
+  - An embed-link builder (layout, sort, type, years, style, links, live
+    preview, copy buttons for the URL and an iframe) replacing the static
+    links box, on author and topic pages.
 - [ ] Replace Prototype/script.aculo.us widgets one at a time (pickers, topic
   tree, AJAX links), and remove both libraries once nothing uses them. Notes:
   a textarea with Markdown preview instead of TinyMCE 3.

@@ -13,7 +13,8 @@ import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const ROOT = `http://localhost:${process.env.AIGAION_DEV_PORT || 8088}/aigaion2/index.php/`;
+// AIGAION_URL: another site than the local stack, such as the production one (with --guest)
+const ROOT = process.env.AIGAION_URL || `http://localhost:${process.env.AIGAION_DEV_PORT || 8088}/aigaion2/index.php/`;
 
 async function startChrome() {
   const profile = mkdtempSync(join(tmpdir(), 'aigaion-chrome-'));

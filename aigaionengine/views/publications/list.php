@@ -91,89 +91,21 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
     $article_stats_T[$tercile-1]++;
   }
   
-if (!function_exists('my_print_pub_share_link')) {
-function my_print_pub_share_link($desc, $url)
-{
-    echo '<li> '.$desc.' (<a href="'.$url.'" target="_blank">view</a>). Embed code:<br/>'.
-    '<div style="background-color:#dddddd;"><code>'.
-    $url.
-    '</code></div>'.
-    '</li>';
-}
-}
-
-  
-  // ========== Q & T
-  echo '<div style="overflow: auto;">';
-  echo '<div style="display: inline-block;">';
-  
-  echo "  <div class='header'>Publication ranking (quartiles, terciles)</div>\n";
-  $tb_styl = 'style="float: left; padding: 5px; margin-right: 5px;"';
-  $td_styl = 'style="border: 1px solid black; padding: 5px;"';
-  echo "<span>Article count: ".$article_stats_count."</span>\n";
-  echo '<table '.$tb_styl.'>';
-  $tot_known = 0;
-  for ($i=0;$i<4;$i++) {
-    echo '<tr><td '.$td_styl.'> Q'.($i+1).'</td>';
-    echo '<td '.$td_styl.'>'.$article_stats_Q[$i].'</td>';
-    echo '</tr>';
-    $tot_known += $article_stats_Q[$i];
+  // Ranking of the articles, and the builder of embedding links for author and topic pages
+  echo "<div class='list_cards'>\n";
+  if (isset($author) || isset($topic)) {
+    $this->load->view('publications/yearstats', array('publications' => $publications));
   }
-    echo '<tr><td '.$td_styl.'> Unknown</td>';
-    echo '<td '.$td_styl.'>'.($article_stats_count-$tot_known).'</td>';
-    echo '</tr>';
-  echo '</table>';
-
-  echo '<table '.$tb_styl.'>';
-  $tot_known = 0;
-  for ($i=0;$i<3;$i++) {
-    echo '<tr><td '.$td_styl.'> T'.($i+1).'</td>';
-    echo '<td '.$td_styl.'>'.$article_stats_T[$i].'</td>';
-    echo '</tr>';
-    $tot_known += $article_stats_T[$i];
+  if ($article_stats_count > 0) {
+    $this->load->view('publications/rankingstats', array('article_stats_count' => $article_stats_count,
+      'article_stats_Q' => $article_stats_Q, 'article_stats_T' => $article_stats_T));
   }
-    echo '<tr><td '.$td_styl.'> Unknown</td>';
-    echo '<td '.$td_styl.'>'.($article_stats_count-$tot_known).'</td>';
-    echo '</tr>';
-  echo '</table>';
-
-
-  echo '</div>';
-
-  // End of user pub stats
-  // ----------------------------------
-  
-  if (isset($author))
-  {
-    // Example links:
-    echo 
-      '<div style="float: left; margin-right: 15px;word-break: break-all; width: 60%;">'.
-      "  <div class='header'>Embed/share publication links</div>\n".
-      '<ul>';
-  
-    my_print_pub_share_link("List with images, tabbed by type", AIGAION_ROOT_URL.'index.php/export/byauthor_tabbed/'.$author->author_id.'/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50');
-    my_print_pub_share_link("List with images, sorted by type", AIGAION_ROOT_URL.'index.php/export/byauthor/'.$author->author_id.'/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none');
-    my_print_pub_share_link("List with images, sorted by year", AIGAION_ROOT_URL.'index.php/export/byauthor/'.$author->author_id.'/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/year/none');
-    my_print_pub_share_link("Text list (no images), sorted by type", AIGAION_ROOT_URL.'index.php/export/byauthor/'.$author->author_id.'/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/type/none');
-
-    echo "</ul></div>\n";
+  if (isset($author)) {
+    $this->load->view('publications/embedbuilder', array('kind' => 'author', 'id' => $author->author_id));
+  } else if (isset($topic)) {
+    $this->load->view('publications/embedbuilder', array('kind' => 'topic', 'id' => $topic->topic_id));
   }
-  
-  if (isset($topic))
-  {
-    // Example links:
-    echo 
-      '<div style="float: left; margin-right: 15px;word-break: break-all; width: 60%;">'.
-      "  <div class='header'>Embed/share publication links</div>\n".
-      '<ul>';
-  
-    my_print_pub_share_link("List with images, sorted by type", AIGAION_ROOT_URL.'index.php/export/bytopic/'.$topic->topic_id.'/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none');
-    my_print_pub_share_link("List with images, sorted by year", AIGAION_ROOT_URL.'index.php/export/bytopic/'.$topic->topic_id.'/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/year/none');
-    my_print_pub_share_link("Text list (no images), sorted by type", AIGAION_ROOT_URL.'index.php/export/bytopic/'.$topic->topic_id.'/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/type/none');
-
-    echo "</ul></div>\n";
-  }
-  echo '</div>';
+  echo "</div>\n";
   
   //here the output starts
   echo "<div class='publication_list'>\n";

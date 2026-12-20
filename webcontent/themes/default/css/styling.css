@@ -994,6 +994,272 @@ form.startfrom label {
   margin-left     : 0.8em;
 }
 
+/* Cards, link buttons and the author profile */
+.card {
+  border          : 1px solid var(--border);
+  border-radius   : 10px;
+  background      : var(--panel-bg);
+  padding         : 0.9em 1.1em;
+  margin          : 0 0 1em 0;
+}
+details.card > summary {
+  cursor          : pointer;
+  list-style      : none;
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : baseline;
+  gap             : 0.2em 0.8em;
+}
+details.card > summary::-webkit-details-marker {
+  display         : none;
+}
+details.card > summary::before {
+  content         : "\25B8";
+  color           : var(--muted);
+  width           : 0.8em;
+}
+details.card[open] > summary::before {
+  content         : "\25BE";
+}
+details.card[open] > summary {
+  margin-bottom   : 0.8em;
+}
+.card_title {
+  font-weight     : 600;
+  font-size       : 1.05em;
+}
+.card_hint, .muted, .sep {
+  color           : var(--muted);
+  font-size       : 0.9em;
+}
+.list_cards {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0 1em;
+  align-items     : flex-start;
+  margin-bottom   : 0.5em;
+}
+.list_cards > .card {
+  flex            : 1 1 22em;
+  min-width       : 0;
+}
+.list_cards > .rankingstats {
+  max-width       : 46em;
+}
+.list_cards > details.embedbuilder[open] {
+  flex-basis      : 100%;
+}
+a.button, a.button:link, a.button:visited {
+  display         : inline-block;
+  padding         : 0.3em 0.9em;
+  border-radius   : 5px;
+  background      : var(--accent);
+  border          : 1px solid var(--accent);
+  color           : #ffffff;
+  text-decoration : none;
+  white-space     : nowrap;
+}
+a.button.secondary, button.secondary {
+  background      : var(--panel-bg);
+  border          : 1px solid #c3ccd6;
+  color           : var(--text);
+}
+a.button.secondary:hover, button.secondary:hover {
+  background      : var(--accent-light);
+  border-color    : var(--accent);
+  color           : var(--accent-dark);
+}
+a.button.danger:hover {
+  background      : var(--danger-bg);
+  border-color    : var(--danger);
+  color           : var(--danger);
+}
+.profile {
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : flex-start;
+  gap             : 1em 1.2em;
+  padding         : 0.4em 0 1.2em 0;
+  margin-bottom   : 1em;
+  border-bottom   : 1px solid var(--border);
+}
+.avatar {
+  flex            : none;
+  width           : 3.6em;
+  height          : 3.6em;
+  border-radius   : 50%;
+  display         : flex;
+  align-items     : center;
+  justify-content : center;
+  background      : var(--accent-light);
+  color           : var(--accent-dark);
+  font-size       : 1.25em;
+  font-weight     : 700;
+}
+.profile_main {
+  flex            : 1;
+  min-width       : 16em;
+}
+h1.profile_name {
+  border          : none;
+  margin          : 0 0 0.15em 0;
+  padding         : 0;
+  font-size       : 1.55em;
+}
+.profile_meta, .profile_stats {
+  margin-top      : 0.2em;
+}
+.profile_actions {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.4em;
+}
+.profile_actions a.button {
+  font-size       : 0.9em;
+}
+#tagcloud {
+  margin-bottom   : 1em;
+}
+
+/* Quartiles and terciles as bars */
+.rankingstats .card_hint {
+  margin          : 0.1em 0 0.6em 0;
+}
+.rank_groups {
+  display         : grid;
+  grid-template-columns: 1fr 1fr;
+  gap             : 0.2em 1.4em;
+}
+.rank_row {
+  display         : grid;
+  grid-template-columns: 4.5em 1fr 2.2em;
+  align-items     : center;
+  gap             : 0.5em;
+  margin          : 0.2em 0;
+  font-size       : 0.92em;
+}
+.rank_label {
+  color           : var(--muted);
+}
+.rank_bar {
+  height          : 0.75em;
+  background      : var(--row-alt);
+  border-radius   : 999px;
+  overflow        : hidden;
+}
+.rank_fill {
+  display         : block;
+  height          : 100%;
+  border-radius   : 999px;
+  background      : var(--accent);
+}
+.rank_fill.rank_1 { opacity: 0.78; }
+.rank_fill.rank_2 { opacity: 0.58; }
+.rank_fill.rank_3 { opacity: 0.42; }
+.rank_fill.rank_unknown {
+  background      : #b8c2cc;
+}
+.rank_n {
+  text-align      : right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Publications per year and type */
+.year_columns {
+  display         : flex;
+  align-items     : flex-end;
+  gap             : 2px;
+  height          : 5.5em;
+  margin-top      : 0.7em;
+  border-bottom   : 1px solid var(--border);
+}
+.year_col {
+  flex            : 1;
+  height          : 100%;
+  display         : flex;
+  align-items     : flex-end;
+}
+.year_col:hover .year_bar {
+  background      : var(--accent-dark);
+}
+.year_bar {
+  width           : 100%;
+  min-height      : 1px;
+  border-radius   : 3px 3px 0 0;
+  background      : var(--accent);
+}
+.year_axis {
+  display         : flex;
+  justify-content : space-between;
+  color           : var(--muted);
+  font-size       : 0.85em;
+  margin-top      : 0.2em;
+}
+.type_counts {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.35em;
+  margin-top      : 0.7em;
+}
+.chip {
+  padding         : 0.1em 0.6em;
+  border-radius   : 999px;
+  background      : var(--row-alt);
+  font-size       : 0.88em;
+}
+
+/* Embed-link builder */
+.embed_grid {
+  display         : grid;
+  grid-template-columns: repeat(auto-fill, minmax(13em, 1fr));
+  gap             : 0.7em 1em;
+  margin-bottom   : 0.9em;
+}
+.embed_grid label, .embed_output > label {
+  display         : flex;
+  flex-direction  : column;
+  gap             : 0.25em;
+  color           : var(--muted);
+  font-size       : 0.88em;
+}
+.embed_grid label select {
+  color           : var(--text);
+  font-size       : 1.07em;
+}
+.embed_grid label.checkbox {
+  grid-column     : span 2;
+  flex-direction  : row;
+  align-items     : center;
+  align-self      : end;
+  gap             : 0.4em;
+  color           : var(--text);
+  font-size       : 1em;
+}
+.copyrow {
+  display         : flex;
+  gap             : 0.4em;
+  margin-bottom   : 0.6em;
+}
+.copyrow input {
+  flex            : 1;
+  min-width       : 0;
+  font-family     : ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size       : 0.85em;
+  background      : var(--menu-bg);
+}
+.embed_preview > summary {
+  cursor          : pointer;
+  color           : var(--accent);
+  margin          : 0.2em 0;
+}
+.embed_preview iframe {
+  width           : 100%;
+  height          : 34em;
+  border          : 1px solid var(--border);
+  border-radius   : 8px;
+  margin-top      : 0.5em;
+}
+
 /* Printing: only the content */
 @media print {
   #header_holder, #menu_holder, #footer_holder, form.startfrom {

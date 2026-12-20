@@ -278,6 +278,36 @@ async function main() {
     await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
     await page.submit(`document.getElementById('qs_input').dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))`);
     check(await page.eval('location.href') === first, 'the arrow keys and Enter open a suggestion');
+
+    console.log('Embed-link builder of the author page');
+    await page.goto('authors/show/2');
+    const built = await page.eval(`(() => {
+      const box = document.getElementById('embedbuilder');
+      box.open = true;
+      const set = (name, value) => {
+        const f = box.querySelector('[name=' + name + ']');
+        if (f.type === 'checkbox') { f.checked = value; } else { f.value = value; }
+        f.dispatchEvent(new Event('change', {bubbles: true}));
+      };
+      const urls = [document.getElementById('embed_url').value];
+      set('embed_layout', 'mapir_formatted_list');
+      set('embed_order', 'year');
+      set('embed_type', 'Article');
+      set('embed_years', '20');
+      set('embed_links', false);
+      urls.push(document.getElementById('embed_url').value, document.getElementById('embed_html').value,
+        document.getElementById('embed_open').getAttribute('href'));
+      return urls;
+    })()`);
+    const exp = 'http://localhost:8088/aigaion2/index.php/export/';
+    check(built[0] === exp + 'byauthor_tabbed/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50',
+      'the default is the tabbed list');
+    check(built[1] === exp + 'byauthor/2/0/aigaion_pubs_for_joomlawrapper_images.css/Article/mapir_formatted_list/year/20',
+      'every choice goes to its URL segment');
+    check(built[2] === '<iframe src="' + built[1] + '" style="width:100%;height:900px;border:0" loading="lazy"></iframe>'
+      && built[3] === built[1], 'the HTML code and the open link follow');
+    const shown = await page.eval(`fetch(${JSON.stringify(built[1])}).then(r => r.text())`);
+    check(shown.includes('Large-Scale Mapping') && !shown.includes('Device for Cleaning'), 'the built URL lists the chosen publications');
   } finally {
     page.ws.close();
     await chrome.stop();

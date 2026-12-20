@@ -69,9 +69,10 @@ parameters as URL segments after `index.php/export/`:
 - The export controller only accepts a `<view>` that exists in
   `views/export/` and a plain file name as `css` (`_export_view_name()`,
   `_export_css_name()`).
-- `views/publications/list.php`: on author and topic pages, adds a
-  quartile/tercile stats table and an "Embed/share publication links" box
-  with ready-made export URLs.
+- `views/publications/list.php`: on author and topic pages, adds cards with
+  the publications per year and type (`yearstats.php`), the quartiles and
+  terciles (`rankingstats.php`) and an embed-link builder that writes the
+  export URLs (`embedbuilder.php` and `webcontent/javascript/embedbuilder.js`).
 
 Userfields (`aigaionengine/helpers/my_userfields.php`):
 
@@ -99,8 +100,7 @@ better, make them forms). In views, escape with `e()` / `e_js()`
 (`helpers/escape_helper.php`).
 
 If you change the export URL segments, also update `mapir_pub_export.php`,
-`HowTo_Use_It.md`, the share links in `views/publications/list.php` and this
-file.
+`HowTo_Use_It.md`, the embed-link builder and this file.
 
 ## PHP and MySQL compatibility
 

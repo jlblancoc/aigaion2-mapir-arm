@@ -1,0 +1,73 @@
+// "Embed this list" (views/publications/embedbuilder.php): builds the export URL from the choices, with the
+// HTML of an iframe, copy buttons and a preview. The URL segments are those of the export controller:
+//   byauthor_tabbed/<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>
+//   byauthor|bytopic/<id>/<withlinks>/<css>/<filtertype>/<view>/<orderby>/<maxyearsfromnow>
+(function () {
+  'use strict';
+
+  function init() {
+    var box = document.getElementById('embedbuilder');
+    if (!box) {
+      return;
+    }
+    var field = function (name) { return box.querySelector('[name=' + name + ']'); };
+    var url = document.getElementById('embed_url');
+    var html = document.getElementById('embed_html');
+    var open = document.getElementById('embed_open');
+    var preview = box.querySelector('.embed_preview');
+    var frame = preview.querySelector('iframe');
+
+    function build() {
+      var layout = field('embed_layout').value;
+      var links = field('embed_links').checked ? '1' : '0';
+      var css = field('embed_css').value;
+      var type = field('embed_type').value;
+      var years = field('embed_years').value;
+      var tabbed = (layout === 'tabbed');
+      field('embed_order').disabled = tabbed;
+      if (tabbed) {
+        return box.dataset.base + 'byauthor_tabbed/' + box.dataset.id + '/' + links + '/' + css + '/' + type
+          + '/mapir_formatted_image_list/' + (years === 'none' ? '50' : years);
+      }
+      return box.dataset.base + 'by' + box.dataset.kind + '/' + box.dataset.id + '/' + links + '/' + css + '/' + type
+        + '/' + layout + '/' + field('embed_order').value + '/' + years;
+    }
+
+    function update() {
+      var u = build();
+      url.value = u;
+      open.href = u;
+      html.value = '<iframe src="' + u + '" style="width:100%;height:900px;border:0" loading="lazy"></iframe>';
+      if (preview.open && frame.getAttribute('src') !== u) {
+        frame.setAttribute('src', u);
+      }
+    }
+
+    box.addEventListener('change', update);
+    preview.addEventListener('toggle', update);
+    box.querySelectorAll('[data-copy]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var input = document.getElementById(button.dataset.copy);
+        var done = function () {
+          var text = button.textContent;
+          button.textContent = '\u2713';
+          setTimeout(function () { button.textContent = text; }, 1200);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(input.value).then(done);
+        } else {
+          input.select();
+          document.execCommand('copy');
+          done();
+        }
+      });
+    });
+    update();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
