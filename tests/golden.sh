@@ -30,7 +30,7 @@ normalize() {
     sed -E \
         -e "s#${root}#{ROOT}/#g" \
         -e 's/^%[A-Z][a-z]+day [0-9]+ [A-Z][a-z]+ [0-9]{4} [0-9:]+ [AP]M\r?$/%{EXPORT DATE}/' \
-        -e 's/processing time: [0-9.]+ seconds/processing time: {T} seconds/' \
+        -e 's/processing time: [0-9.,]+ [^ .<]+/processing time: {T}/' \
         -e 's/\?v=[0-9]+/?v={MTIME}/g'
 }
 

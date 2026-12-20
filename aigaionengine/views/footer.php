@@ -15,7 +15,7 @@ $links[] = anchor('language/choose/',__('more')."...");
 echo implode(' · ', $links);
 ?>
     	  </div>
-    		<div class="processing_time"><a href="http://www.aigaion.nl/" class="open_extern">Aigaion</a> &middot; <?php echo sprintf(__('processing time: %s seconds'), $this->benchmark->elapsed_time());?>.</div>
+    		<div class="processing_time"><a href="http://www.aigaion.nl/" class="open_extern">Aigaion</a> &middot; <?php echo sprintf(__('processing time: %s'), format_duration(floatval($this->benchmark->elapsed_time('total_execution_time_start', 'footer', 6))));?>.</div>
     	</footer>
 
     </div>

@@ -91,6 +91,22 @@
         return AIGAION_WEBCONTENT_URL.$path.($mtime ? '?v='.$mtime : '');
     }
 
+    /** A duration in seconds, with three significant digits, in seconds, milliseconds or microseconds ("254 ms"). */
+    function format_duration($seconds) {
+        $value = $seconds;
+        $unit = 's';
+        if ($seconds < 0.9995) {
+            $value = $seconds * 1000;
+            $unit = 'ms';
+            if ($value < 0.9995) {
+                $value *= 1000;
+                $unit = "\u{00B5}s";
+            }
+        }
+        $decimals = ($value >= 99.95) ? 0 : (($value >= 9.995) ? 1 : 2);
+        return number_format($value, $decimals).' '.$unit;
+    }
+
     /** Site-specific HTML of this install, kept out of git (analytics, for instance): the file
         custom/<name>.html of the checkout, if any. The pages of the app put 'head' at the end of their
         <head> and 'footer' at the end of their <body>; the export views, embedded by other sites, do not. */

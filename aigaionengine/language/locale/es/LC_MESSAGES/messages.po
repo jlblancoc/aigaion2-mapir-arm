@@ -4335,8 +4335,8 @@ msgstr "más"
 
 #: aigaionengine/views/footer.php:18
 #, php-format
-msgid "processing time: %s seconds"
-msgstr "tiempo de proceso: %s segundos"
+msgid "processing time: %s"
+msgstr "tiempo de proceso: %s"
 
 #: aigaionengine/views/groups/edit.php:38
 msgid "Create a new group"
