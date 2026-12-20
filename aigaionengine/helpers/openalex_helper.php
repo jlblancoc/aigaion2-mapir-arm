@@ -172,6 +172,54 @@ function openalex_doi($work)
     return strtolower(preg_replace('#^https?://(dx\.)?doi\.org/#i', '', trim((string) $work['doi'])));
 }
 
+/** The work of OpenAlex with a DOI (only its locations), null when OpenAlex does not know it, or an error
+    message. */
+function openalex_work_by_doi($doi)
+{
+    $doi = strtolower(trim($doi));
+    if (defined('AIGAION_OPENALEX_FIXTURES')) {
+        foreach (json_decode(file_get_contents(AIGAION_OPENALEX_FIXTURES), true) as $work) {
+            if ($work['doi'] != '' && openalex_doi($work) == $doi) {
+                return $work;
+            }
+        }
+        return null;
+    }
+    openalex_need('metadata_lookup', 'metadata_http_get');
+    $url = 'https://api.openalex.org/works/doi:'.rawurlencode($doi).'?select=id,doi,best_oa_location,primary_location,locations';
+    if (defined('AIGAION_OPENALEX_KEY') && AIGAION_OPENALEX_KEY != '') {
+        $url .= '&api_key='.rawurlencode(AIGAION_OPENALEX_KEY);
+    }
+    list($status, $body) = metadata_http_get($url, 'application/json', 4194304, 20);
+    if ($status == 404) {
+        return null;
+    }
+    $work = ($status == 200) ? json_decode($body, true) : null;
+    return is_array($work) ? $work : sprintf(__('OpenAlex did not answer (%s).'), $status ? 'HTTP '.$status : __('no connection'));
+}
+
+/** The addresses of the open access PDFs of a work, the best one first. */
+function openalex_pdf_urls($work)
+{
+    $locations = array();
+    foreach (array('best_oa_location', 'primary_location') as $key) {
+        if (isset($work[$key]) && is_array($work[$key])) {
+            $locations[] = $work[$key];
+        }
+    }
+    if (isset($work['locations']) && is_array($work['locations'])) {
+        $locations = array_merge($locations, $work['locations']);
+    }
+    $urls = array();
+    foreach ($locations as $location) {
+        $url = (is_array($location) && isset($location['pdf_url'])) ? trim((string) $location['pdf_url']) : '';
+        if (preg_match('#^https?://#i', $url) && !in_array($url, $urls)) {
+            $urls[] = $url;
+        }
+    }
+    return $urls;
+}
+
 /** The name of the venue of a work and its publisher. */
 function openalex_venue($work)
 {

@@ -457,6 +457,32 @@ def test_thumbnails(admin):
     check(Client().status('export/thumbnail/999999/1') == 404, 'unknown publications have no thumbnail')
 
 
+def test_thumbnails_doi(admin):
+    print('Thumbnails from the open access PDF of the DOI')
+    export = 'export/byid/8/1/aigaion_pubs_for_joomlawrapper_images.css/mapir_formatted_image_list'
+    make = [('pub_id', '8'), ('action', 'pdf')]
+    check("value='pdf'" not in admin.request('publications/show/8'), 'without attachment, DOI or PDF url, nothing to try')
+    sql("UPDATE publication SET doi = '10.1000/test.2018.002' WHERE pub_id = 8")
+    try:
+        check("value='pdf'" in admin.request('publications/show/8'), 'with a DOI it can be tried')
+        page = admin.request('publications/thumbnail', make)
+        check('No open access PDF was found for the DOI.' in page and 'default_pub_icon.png' in admin.request(export),
+              'a DOI that OpenAlex has no PDF of is reported, and the default icon stays')
+        # The fixture of OpenAlex has two copies of this DOI: the first is not found, the second is a PDF
+        sql("UPDATE publication SET doi = '10.1000/TEST.2024.001' WHERE pub_id = 8")
+        page = admin.request('publications/thumbnail', make)
+        m = re.search(r"<img src='[^']*/index.php/(export/thumbnail/8/[0-9]+)'", admin.request(export))
+        check('The thumbnail was updated.' in page and m is not None and jpeg_size(admin.raw(m.group(1))[0]) == (240, 180),
+              'it is made from the first copy that is a PDF')
+        page = admin.request('publications/show/8')
+        check('The first page of the PDF.' in page and "href='http://localhost/aigaion2/tests/fixtures/thumbnail.pdf'" in page
+              and 'could not be made' not in page, 'the publication page links where it comes from')
+        admin.request('publications/thumbnail', [('pub_id', '8'), ('action', 'remove')])
+        check("thumbnail.pdf'" not in admin.request('publications/show/8'), 'removing it forgets that too')
+    finally:
+        sql("UPDATE publication SET doi = '' WHERE pub_id = 8")
+
+
 def test_attachment_upload(admin):
     print('Uploading attachments')
     form = [('formname', 'attachment'), ('action', 'add'), ('pub_id', '7'), ('isremote', ''), ('ismain', ''),
@@ -1108,6 +1134,7 @@ def main():
     test_field_values(admin)
     test_ranking_for(admin)
     test_thumbnails(admin)
+    test_thumbnails_doi(admin)
     test_attachment_upload(admin)
     test_suggest(admin)
     test_rename_keyword(admin)

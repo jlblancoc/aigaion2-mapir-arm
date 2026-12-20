@@ -9,8 +9,10 @@
 |   <pub_id>-upload.jpg        an image uploaded by an editor
 |   <pub_id>-url-<hash>.jpg    a local copy of the img_url userfield
 |   <pub_id>-url-<hash>.dead   that img_url gave "not found"; holds the URL
-|   <pub_id>-pdf.jpg           the first page of the first attachment
-|   <pub_id>-pdf.fail          no thumbnail could be made from it; holds why
+|   <pub_id>-pdf.jpg           the first page of the first attachment, of the url of the
+|                              publication when it is a PDF, or of an open access PDF of its DOI
+|   <pub_id>-pdf.from          the address of that PDF, when it was not an attachment
+|   <pub_id>-pdf.fail          no thumbnail could be made from them; holds why
 |
 |  An uploaded image wins, then img_url (its local copy when there is one),
 |  then the page of the PDF. They are served by export/thumbnail, so that
@@ -215,19 +217,54 @@ function thumbnail_download($url, $maxBytes, $seconds = 20)
     return array('file' => $file, 'status' => $status);
 }
 
-/** The first attachment of a publication: a local file or an address, or null. */
-function thumbnail_pdf_source($publication)
+/** Whether the url of a publication is a PDF. */
+function thumbnail_is_pdf_url($url)
+{
+    return (bool) preg_match('#^https?://\S+\.pdf$#i', trim((string) $url));
+}
+
+/** Whether a publication has anything to make the page of the PDF from. */
+function thumbnail_has_pdf_source($publication)
+{
+    return count($publication->getAttachments()) > 0 || trim((string) $publication->doi) != ''
+        || thumbnail_is_pdf_url($publication->url);
+}
+
+/** Where the page of the PDF of a publication can come from, in order: its first attachment, its url when it
+    is a PDF, and the open access PDFs of its DOI, which OpenAlex is only asked for when the others gave
+    nothing. Yields array('file' => path) or array('url' => address, 'attachment' => bool), or
+    array('error' => message) for a DOI without them. */
+function thumbnail_pdf_sources($publication)
 {
     // The first remote attachment (its type is not known until downloaded) or uploaded PDF
     foreach ($publication->getAttachments() as $attachment) {
         if ($attachment->isremote) {
-            return array('url' => trim($attachment->location));
+            yield array('url' => trim($attachment->location), 'attachment' => true);
+            break;
         }
         if (strtolower($attachment->mime) == 'application/pdf' || strtolower(substr($attachment->location, -4)) == '.pdf') {
-            return array('file' => AIGAION_ATTACHMENT_DIR.'/'.$attachment->location);
+            yield array('file' => AIGAION_ATTACHMENT_DIR.'/'.$attachment->location);
+            break;
         }
     }
-    return null;
+    if (thumbnail_is_pdf_url($publication->url)) {
+        yield array('url' => trim($publication->url), 'attachment' => false);
+    }
+    $doi = trim((string) $publication->doi);
+    if ($doi != '') {
+        if (!function_exists('openalex_work_by_doi')) {
+            $CI = &get_instance();
+            $CI->load->helper('openalex');
+        }
+        $work = openalex_work_by_doi($doi);
+        $urls = is_array($work) ? array_slice(openalex_pdf_urls($work), 0, 3) : array();
+        if (count($urls) == 0) {
+            yield array('error' => is_string($work) ? $work : __('No open access PDF was found for the DOI.'));
+        }
+        foreach ($urls as $url) {
+            yield array('url' => $url, 'attachment' => false);
+        }
+    }
 }
 
 function thumbnail_write_marker($name, $text)
@@ -235,36 +272,52 @@ function thumbnail_write_marker($name, $text)
     @file_put_contents(thumbnail_dir().'/'.$name, $text);
 }
 
-/** Makes the thumbnail of a publication from its first attachment. Returns true or a message, which is
-    also kept (<pub_id>-pdf.fail) so that the maintenance does not try again. */
+/** Makes the thumbnail of a publication from the first of its PDFs that gives a page (see
+    thumbnail_pdf_sources()). Returns true or a message, which is also kept (<pub_id>-pdf.fail) so that the
+    maintenance does not try again. */
 function thumbnail_generate($publication)
 {
     $pub_id = intval($publication->pub_id);
-    $source = thumbnail_pdf_source($publication);
-    if ($source === null) {
+    $dest = thumbnail_dir().'/'.$pub_id.'-pdf.jpg';
+    $errors = array();
+    $result = null;
+    foreach (thumbnail_pdf_sources($publication) as $source) {
+        if (isset($source['error'])) {
+            $errors[] = $source['error'];
+            continue;
+        }
+        if (isset($source['file'])) {
+            $result = is_file($source['file']) ? thumbnail_from_pdf($source['file'], $dest) : __('The attachment file is missing.');
+        } else {
+            $download = thumbnail_download($source['url'], THUMBNAIL_MAX_PDF);
+            if (!is_array($download)) {
+                $result = $download;
+            } else if ($download['status'] >= 400) {
+                $result = sprintf(__('The attachment gave HTTP status %d.'), $download['status']);
+            } else {
+                $result = thumbnail_from_pdf($download['file'], $dest);
+            }
+            if (is_array($download)) {
+                @unlink($download['file']);
+            }
+        }
+        if ($result === true) {
+            @unlink(thumbnail_dir().'/'.$pub_id.'-pdf.fail');
+            if (isset($source['url']) && !$source['attachment']) {
+                thumbnail_write_marker($pub_id.'-pdf.from', $source['url']);
+            } else {
+                @unlink(thumbnail_dir().'/'.$pub_id.'-pdf.from');
+            }
+            thumbnail_files(true);
+            return true;
+        }
+        $errors[] = isset($source['url']) && !$source['attachment'] ? parse_url($source['url'], PHP_URL_HOST).': '.$result : $result;
+    }
+    if (count($errors) == 0) {
         return __('The publication has no PDF attachment.');
     }
-    $dest = thumbnail_dir().'/'.$pub_id.'-pdf.jpg';
-    if (isset($source['url'])) {
-        $download = thumbnail_download($source['url'], THUMBNAIL_MAX_PDF);
-        if (!is_array($download)) {
-            $result = $download;
-        } else if ($download['status'] >= 400) {
-            $result = sprintf(__('The attachment gave HTTP status %d.'), $download['status']);
-        } else {
-            $result = thumbnail_from_pdf($download['file'], $dest);
-        }
-        if (is_array($download)) {
-            @unlink($download['file']);
-        }
-    } else {
-        $result = is_file($source['file']) ? thumbnail_from_pdf($source['file'], $dest) : __('The attachment file is missing.');
-    }
-    if ($result === true) {
-        @unlink(thumbnail_dir().'/'.$pub_id.'-pdf.fail');
-    } else {
-        thumbnail_write_marker($pub_id.'-pdf.fail', $result);
-    }
+    $result = implode(' ', $errors);
+    thumbnail_write_marker($pub_id.'-pdf.fail', $result);
     thumbnail_files(true);
     return $result;
 }
@@ -336,11 +389,12 @@ function thumbnail_follow_url($pub_id, $url)
 /** Maintenance: copies the img_url images not copied yet and makes the missing thumbnails from the PDFs, for
     at most $seconds (newest publications first), and reports the img_url addresses not found any more.
     With $retry, the PDFs that failed before are tried again. Returns rows for the maintenance table. */
-function thumbnail_maintenance($seconds, $retry = false)
+function thumbnail_maintenance($seconds, $retry = false, $auto = false)
 {
     $CI = &get_instance();
     include_once(APPPATH.'helpers/my_userfields.php');
     $start = microtime(true);
+    @set_time_limit(120);
     thumbnail_dir();
     if ($retry) {
         foreach (glob(thumbnail_dir().'/*-pdf.fail') as $file) {
@@ -348,13 +402,13 @@ function thumbnail_maintenance($seconds, $retry = false)
         }
     }
     $files = thumbnail_files(true);
-    $withAttachments = array();
+    $withPdf = array();
     foreach ($CI->db->query("SELECT DISTINCT pub_id FROM ".AIGAION_DB_PREFIX."attachments")->result() as $row) {
-        $withAttachments[intval($row->pub_id)] = true;
+        $withPdf[intval($row->pub_id)] = true;
     }
     $copy = array();
     $make = array();
-    $rows = $CI->db->query("SELECT pub_id, title, userfields FROM ".AIGAION_DB_PREFIX."publication ORDER BY pub_id DESC")->result();
+    $rows = $CI->db->query("SELECT pub_id, title, userfields, doi, url FROM ".AIGAION_DB_PREFIX."publication ORDER BY pub_id DESC")->result();
     $titles = array();
     foreach ($rows as $row) {
         $id = intval($row->pub_id);
@@ -362,10 +416,13 @@ function thumbnail_maintenance($seconds, $retry = false)
         $map = my_parse_pub_userfields($row);
         $url = isset($map['img_url']) ? trim($map['img_url']) : '';
         $own = isset($files[$id]) ? $files[$id] : array();
+        if (trim((string) $row->doi) != '' || thumbnail_is_pdf_url($row->url)) {
+            $withPdf[$id] = true;  // also a source of the page of the PDF
+        }
         $chosen = thumbnail_choose($id, $url, $files);
         if ($chosen !== null && $chosen['kind'] == 'external') {
             $copy[] = array($id, $url);
-        } else if ($chosen === null && isset($withAttachments[$id]) && !isset($own[$id.'-pdf.fail'])) {
+        } else if ($chosen === null && isset($withPdf[$id]) && !isset($own[$id.'-pdf.fail'])) {
             $make[] = $id;
         }
     }
@@ -381,7 +438,7 @@ function thumbnail_maintenance($seconds, $retry = false)
                 continue;
             }
             // Not found any more: the page of the PDF takes its place
-            if (thumbnail_choose($id, $url) === null && isset($withAttachments[$id])) {
+            if (thumbnail_choose($id, $url) === null && isset($withPdf[$id])) {
                 $make[] = $id;
             }
         } else {
@@ -406,7 +463,13 @@ function thumbnail_maintenance($seconds, $retry = false)
     $remaining = count($copy) + count($make);
     if ($remaining > 0) {
         $html .= "<br/><b>".sprintf(__('%d publications are still to do.'), $remaining)."</b> "
-               .anchor('site/maintenance/thumbnails', __('Continue'));
+               .anchor('site/maintenance/thumbnails', __('Continue')).' &middot; '
+               .($auto ? anchor('site/maintenance', __('Stop'))
+                       : anchor('site/maintenance/thumbnailsauto', __('Continue until done')));
+        if ($auto) {
+            // The next part, after a moment to read this one
+            $html .= "<script>setTimeout(function () { location.href = ".json_encode(site_url('site/maintenance/thumbnailsauto'))."; }, 1500);</script>";
+        }
     }
     $html .= "</td><td><b>".($remaining > 0 ? __('Partial') : __('OK'))."</b></td></tr>\n";
 

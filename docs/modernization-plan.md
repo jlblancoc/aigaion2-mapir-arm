@@ -380,6 +380,11 @@ redirect. The surviving record uses the spelling the person prefers.
     `img_url` still wins over it.
   - The maintenance page fills in what is missing, newest first, for 20
     seconds per click, and lists the attachments that gave no thumbnail.
+  - [x] DONE (tested): without attachment, or when it gives no page, the
+    `url` of the publication when it is a PDF, then up to three open access
+    PDFs of its DOI (OpenAlex, asked only then). The page links the PDF used.
+    The maintenance can go on by itself until done. Publishers that refuse
+    scripts (403) are left with the default icon.
   - Each external `img_url` is copied when the publication is saved (or by
     the maintenance), and the lists show the copy. An address not found
     (404/403/410) is reported there and on the publication page, and the

@@ -57,3 +57,7 @@ foreach (openalex_classify($list, $stored) as $i => $s) {
 ksort($statuses);
 check_same(array('W1001' => 'new', 'W1002' => 'stored 1', 'W1003' => 'stored 11', 'W1004' => 'repeated', 'W1005' => 'new',
                  'W1006' => 'other', 'W1007' => 'similar 10'), $statuses, 'compared with the stored ones and with each other');
+
+check_same(array('http://localhost/aigaion2/tests/fixtures/missing.pdf', 'http://localhost/aigaion2/tests/fixtures/thumbnail.pdf'),
+           openalex_pdf_urls($works['W1002']), 'the open access PDFs of a work, the best one first and each once');
+check_same(array(), openalex_pdf_urls($works['W1001']), 'none when it has none');

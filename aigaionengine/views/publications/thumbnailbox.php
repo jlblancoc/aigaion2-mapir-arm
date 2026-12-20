@@ -15,13 +15,17 @@ $kinds = array(
   'external' => __('The image in img_url.'),
   'pdf' => __('The first page of the PDF.'),
 );
+$from = isset($own[$publication->pub_id.'-pdf.from']) ? trim(@file_get_contents(thumbnail_dir().'/'.$publication->pub_id.'-pdf.from')) : '';
 $fail = isset($own[$publication->pub_id.'-pdf.fail']) ? trim(@file_get_contents(thumbnail_dir().'/'.$publication->pub_id.'-pdf.fail')) : '';
 $dead = ($imgUrl != '' && isset($own[$publication->pub_id.'-url-'.thumbnail_url_hash($imgUrl).'.dead']));
 ?>
 <div class='thumbnailbox'>
   <img class='thumbnail' alt='' src='<?php echo e($src != '' ? $src : AIGAION_ROOT_URL.'export_css/default_pub_icon.png'); ?>' />
   <div class='thumbnail_about'>
-    <div><?php echo $chosen === null ? __('None: the image lists show the default icon.') : $kinds[$chosen['kind']]; ?></div>
+    <div><?php echo $chosen === null ? __('None: the image lists show the default icon.') : $kinds[$chosen['kind']];
+      if ($chosen !== null && $chosen['kind'] == 'pdf' && $from != '') {
+        echo ' '.sprintf(__('From %s.'), "<a href='".e($from)."' class='open_extern'>".e(parse_url($from, PHP_URL_HOST))."</a>");
+      } ?></div>
 <?php if ($dead): ?>
     <div class='errortext'><?php echo sprintf(__('The img_url address is not found any more: %s'), e($imgUrl)); ?></div>
 <?php endif; ?>
@@ -30,7 +34,7 @@ $dead = ($imgUrl != '' && isset($own[$publication->pub_id.'-url-'.thumbnail_url_
 <?php endif; ?>
 <?php if ($canEdit): ?>
     <div class='thumbnail_actions'>
-<?php if (count($publication->getAttachments()) > 0): ?>
+<?php if (thumbnail_has_pdf_source($publication)): ?>
       <?php echo form_open('publications/thumbnail', array('class' => 'inline')); ?>
         <input type='hidden' name='pub_id' value='<?php echo intval($publication->pub_id); ?>' />
         <button type='submit' name='action' value='pdf' class='secondary'><?php echo isset($own[$publication->pub_id.'-pdf.jpg']) ? __('Make it again from the PDF') : __('Make it from the PDF'); ?></button>

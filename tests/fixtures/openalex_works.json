@@ -82,7 +82,18 @@
    "first_page": null,
    "last_page": null
   },
-  "abstract_inverted_index": null
+  "abstract_inverted_index": null,
+  "best_oa_location": {
+   "pdf_url": "http://localhost/aigaion2/tests/fixtures/missing.pdf"
+  },
+  "locations": [
+   {
+    "pdf_url": "http://localhost/aigaion2/tests/fixtures/missing.pdf"
+   },
+   {
+    "pdf_url": "http://localhost/aigaion2/tests/fixtures/thumbnail.pdf"
+   }
+  ]
  },
  {
   "id": "https://openalex.org/W1003",

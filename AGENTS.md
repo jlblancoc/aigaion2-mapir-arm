@@ -136,11 +136,12 @@ Userfields (`aigaionengine/helpers/my_userfields.php`):
   as `img_url`.
 - Thumbnails (`helpers/thumbnail_helper.php`): the image views show an
   uploaded image, else `img_url` (its local copy once made), else the first
-  page of the first PDF or remote attachment (`pdftoppm`), else
-  `export_css/default_pub_icon.png`. The files live in
+  page of the first PDF or remote attachment, of the `url` when it is a
+  PDF, or of an open access PDF of the DOI that OpenAlex knows
+  (`pdftoppm`), else `export_css/default_pub_icon.png`. The files live in
   `AIGAION_ATTACHMENT_DIR/thumbnails/` and are served by `export/thumbnail`.
   Copies of `img_url` are made on save; the maintenance page fills in the
-  rest, a part per click.
+  rest, a part per click or on its own until done.
 - `$USERFIELDS_DEFINITIONS` lists the known keys (`img_url`, `rank_*`,
   `impact_factor`). Adding an entry there is enough: the edit form
   (`views/publications/edit.php`) and `getAllUserFields()` in
