@@ -386,7 +386,7 @@ redirect. The surviving record uses the spelling the person prefers.
     The maintenance can go on by itself until done. Publishers that refuse
     scripts (403) are left with the default icon. Old file addresses of DSpace 7
     repositories, which answer with their web application, are asked to their
-    API.
+    API (found in the `assets/config.json` of the application).
   - Each external `img_url` is copied when the publication is saved (or by
     the maintenance), and the lists show the copy. An address not found
     (404/403/410) is reported there and on the publication page, and the

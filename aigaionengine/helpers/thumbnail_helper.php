@@ -288,20 +288,36 @@ function thumbnail_from_url($url, $dest, $attachment)
     return $result;
 }
 
-/** For a file of a DSpace 7 repository at its old address (.../bitstream/<handle>/<sequence>/<name>), which now
-    answers with the web application of the repository, the address of the file itself, asked to its API; or ''. */
-function thumbnail_dspace_file($url)
+/** The JSON at an address, as an array, or null. */
+function thumbnail_fetch_json($url)
 {
-    if (!preg_match('#^(https?://.+?)/bitstream/([0-9]+/[^/]+)/([0-9]+)/([^/?\#]+)#i', trim($url), $m)) {
-        return '';
-    }
-    $download = thumbnail_download($m[1].'/server/api/core/bitstreams/search/byItemHandle?handle='.rawurlencode($m[2])
-                                   .'&sequence='.$m[3].'&filename='.rawurlencode(rawurldecode($m[4])), 1048576, 15);
+    $download = thumbnail_download($url, 1048576, 15);
     if (!is_array($download)) {
-        return '';
+        return null;
     }
     $data = ($download['status'] == 200) ? json_decode((string) @file_get_contents($download['file']), true) : null;
     @unlink($download['file']);
+    return is_array($data) ? $data : null;
+}
+
+/** For a file of a DSpace 7 repository at its old address (.../bitstream/<handle>/<sequence>/<name>), which now
+    answers with the web application of the repository, the address of the file itself, asked to its API; or ''.
+    The web application says where its API is in assets/config.json. */
+function thumbnail_dspace_file($url)
+{
+    if (!preg_match('#^((https?://[^/?\#]+)(?:/[^?\#]*?)?)/bitstream/([0-9]+/[^/]+)/([0-9]+)/([^/?\#]+)#i', trim($url), $m)) {
+        return '';
+    }
+    $api = $m[1].'/server';
+    foreach (array_unique(array($m[2], $m[1])) as $site) {
+        $config = thumbnail_fetch_json($site.'/assets/config.json');
+        if (isset($config['rest']['baseUrl']) && preg_match('#^https?://#i', $config['rest']['baseUrl'])) {
+            $api = rtrim($config['rest']['baseUrl'], '/');
+            break;
+        }
+    }
+    $data = thumbnail_fetch_json($api.'/api/core/bitstreams/search/byItemHandle?handle='.rawurlencode($m[3])
+                                 .'&sequence='.$m[4].'&filename='.rawurlencode(rawurldecode($m[5])));
     $file = isset($data['_links']['content']['href']) ? trim((string) $data['_links']['content']['href']) : '';
     return preg_match('#^https?://#i', $file) ? $file : '';
 }
