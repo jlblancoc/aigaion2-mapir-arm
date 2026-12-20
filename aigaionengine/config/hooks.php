@@ -8,6 +8,14 @@
 |
 */
 
+// Before anything else: the buffer of the cache of guests' pages
+$hook['pre_system'][] = array(
+                                'class'    => '',
+                                'function' => 'pagecache_buffer',
+                                'filename' => 'pagecache.php',
+                                'filepath' => 'hooks',
+                                'params'   => array()
+                                );
 $hook['post_controller_constructor'][] = array(
                                 'class'    => '',
                                 'function' => 'pre_filter',

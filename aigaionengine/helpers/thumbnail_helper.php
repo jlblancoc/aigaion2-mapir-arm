@@ -116,6 +116,7 @@ function thumbnail_save_image($image, $dest, $page = false)
     if (!$ok) {
         @unlink($tmp);
     }
+    pagecache_data_changed();
     return $ok;
 }
 
@@ -305,6 +306,7 @@ function thumbnail_remove($pub_id, $kind = '')
         }
     }
     thumbnail_files(true);
+    pagecache_data_changed();
 }
 
 /** After img_url changes: removes the copies of other addresses, and copies the new one if needed.

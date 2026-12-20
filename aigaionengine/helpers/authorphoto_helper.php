@@ -114,6 +114,7 @@ function authorphoto_store($data, $dest, $pad)
         @unlink($tmp);
         return __('The photo could not be written.');
     }
+    pagecache_data_changed();
     return true;
 }
 
@@ -170,12 +171,14 @@ function grouplogo_from_url($group_id, $url)
 function grouplogo_remove($group_id)
 {
     @unlink(grouplogo_file($group_id));
+    pagecache_data_changed();
 }
 
 function authorphoto_remove($author_id)
 {
     @unlink(authorphoto_dir().'/'.intval($author_id).'.jpg');
     authorphoto_files(true);
+    pagecache_data_changed();
 }
 
 /** After merging author $from into $to: $to keeps its own photo, or takes the one of $from. */

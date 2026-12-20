@@ -64,5 +64,12 @@ $filter['login'][] = array(
 	'include', array(), array('action'=>'fail')
 );
 
+/* The pages that guests see, kept in a cache until the data changes (helpers/pagecache_helper.php). After
+   the login filter, which tells who the visitor is. */
+$filter['pagecache'][] = array(
+	'include', array('export/byauthor,bytopic,bygroup,byid,byauthor_tabbed,bytopic_tabbed,bygroup_tabbed,summary',
+	                 'researchgroups/index,show', 'authors/show', 'topics/single,projects', 'search/quicksearch')
+);
+
 
 ?>

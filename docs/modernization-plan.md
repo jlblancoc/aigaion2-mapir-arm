@@ -247,9 +247,12 @@ Do this before adding new interactive endpoints.
   an `.htaccess` that hides `.git`, the test and development scripts, the
   docs and folder listings. What needs root (per-IP limits with mod_qos,
   PHP-FPM timeouts, robots.txt) is in `docs/server-hardening.md`.
-- [ ] Cache the export pages for the guest, and serve the public export
-  routes as the guest without a session (bots that do not keep cookies go
-  round the login redirect).
+- [x] DONE (tested): cache of the pages guests see (embedded lists,
+  summary, group, author and project pages, quick searches), on disk, until
+  the data changes or a day passes. In production the group page took 2.4 s
+  and its tabbed embed 3.1 s.
+- [ ] Serve the public export routes as the guest without a session (bots
+  that do not keep cookies go round the login redirect).
 
 ## Phase 2: authors and duplicates (L)
 

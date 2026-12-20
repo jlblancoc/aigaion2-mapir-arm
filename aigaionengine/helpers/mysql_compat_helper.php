@@ -23,7 +23,11 @@ if (!function_exists('mysql_error')) {
 if (!function_exists('mysql_query')) {
     function mysql_query($query) {
         $CI = &get_instance();
-        return mysqli_query($CI->db->conn_id, $query);
+        $result = mysqli_query($CI->db->conn_id, $query);
+        if ($result !== false && function_exists('pagecache_data_changed')) {
+            pagecache_data_changed($query);  // as the queries of the framework do
+        }
+        return $result;
     }
 }
 

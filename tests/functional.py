@@ -34,7 +34,13 @@ def sql(query):
     out = subprocess.run(COMPOSE + ['exec', '-T', 'db', 'mysql', '-uaigaion', '-paigaion', '-N', '-B',
                                     '--default-character-set=utf8mb4', 'aigaion',
                                     '-e', query], check=True, capture_output=True, text=True).stdout
+    if not query.lstrip().upper().startswith('SELECT'):
+        clear_page_cache()  # the app does not see changes made behind its back
     return [line.split('\t') for line in out.splitlines()]
+
+
+def clear_page_cache():
+    subprocess.run(COMPOSE + ['exec', '-T', 'web', 'rm', '-rf', '/var/lib/aigaion/attachments/cache'], check=True)
 
 
 def value(query):
@@ -869,6 +875,47 @@ def test_limits():
     check('Database Error' not in page and 'A PHP Error' not in page, 'a very long search is cut')
 
 
+def test_page_cache(admin):
+    print('Cache of the pages that guests see')
+    guest = Client()
+    guest.request('topics')
+
+    def fetch(client, path, fields=None):
+        data = urllib.parse.urlencode(fields).encode() if fields else None
+        with client.opener.open(urllib.request.Request(ROOT + path, data), timeout=60) as response:
+            return response.read().decode('utf-8', 'replace'), response.headers.get('X-Aigaion-Cache'), response.headers.get('Content-Type')
+
+    embed = 'export/byauthor/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none'
+    first, hit1, _ = fetch(guest, embed)
+    second, hit2, ctype = fetch(guest, embed)
+    check(hit1 is None and hit2 == 'hit' and first == second and ctype.startswith('text/html'),
+          'an embedded list is stored the first time and served from the cache afterwards')
+    other = Client()
+    other.request('topics')
+    check(fetch(other, embed)[1] == 'hit', 'for every visitor')
+    check(fetch(admin, embed)[1] is None, 'but not for users who log in')
+    group = fetch(guest, 'researchgroups/show/1')
+    check(group[1] is None and fetch(guest, 'researchgroups/show/1')[1] == 'hit', 'group pages too')
+    search = [('formname', 'simplesearch'), ('searchstring', 'control')]
+    found = fetch(guest, 'search/quicksearch', search)
+    again = fetch(guest, 'search/quicksearch', search)
+    check(found[1] is None and again[1] == 'hit' and again[0] == found[0], 'searches too')
+    check(fetch(guest, 'search/quicksearch', [('formname', 'simplesearch'), ('searchstring', 'model')])[1] is None,
+          'each search its own')
+
+    note = value('SELECT note FROM publication WHERE pub_id = 1')
+    form = publication_form(admin, 1)
+    form.set('note', 'changed after caching')
+    admin.request('publications/commit', form.fields)
+    page, hit, _ = fetch(guest, embed)
+    check(hit is None and 'changed after caching' in page, 'a change of the data shows at once')
+    form = publication_form(admin, 1)
+    form.set('note', note)
+    admin.request('publications/commit', form.fields)
+    check('changed after caching' not in fetch(guest, embed)[0], 'and so does undoing it')
+    check(fetch(guest, 'researchgroups/show/1')[1] is None, 'on every page')
+
+
 def test_cross_site_posts(admin):
     print('Form posts from other sites')
     form = publication_form(admin, 2)
@@ -948,6 +995,7 @@ def main():
     test_login_throttle()
     test_cross_site_posts(admin)
     test_limits()
+    test_page_cache(admin)
     test_pagination()
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))

@@ -343,6 +343,12 @@ class CI_DB_driver {
 		// If so we'll simply return true
 		if ($this->is_write_type($sql) === TRUE)
 		{
+			// Aigaion: the pages cached for guests are out of date now
+			if (function_exists('pagecache_data_changed'))
+			{
+				pagecache_data_changed($sql);
+			}
+
 			// If caching is enabled we'll auto-cleanup any
 			// existing files related to this particular URI
 			if ($this->cache_on == TRUE AND $this->cache_autodel == TRUE AND $this->_cache_init())
