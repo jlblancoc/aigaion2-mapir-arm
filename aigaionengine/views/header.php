@@ -13,6 +13,7 @@
     <link href="<?php echo webcontent_url('themes/default/css/positioning.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="<?php echo webcontent_url('themes/default/css/styling.css'); ?>"     rel="stylesheet" type="text/css" />
     <link href="<?php echo webcontent_url('themes/default/css/stats.css'); ?>"       rel="stylesheet" type="text/css" />
+<?php echo custom_html('head'); ?>
   </head>
   <body>
 <?php

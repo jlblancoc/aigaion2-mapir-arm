@@ -15,6 +15,10 @@ for f in /src/*; do
 done
 # The rules of the checkout, as production reads them
 ln -s /src/.htaccess /srv/aigaion/.htaccess
+# What production also reads from the checkout, even when created after the start: git (its last pull
+# renews the cached pages) and the HTML of the install (custom/)
+ln -s /src/.git /srv/aigaion/.git
+[ -L /srv/aigaion/custom ] || ln -s /src/custom /srv/aigaion/custom
 
 sed -E \
     -e "s#define\('AIGAION_ROOT_URL', *'[^']*'\)#define('AIGAION_ROOT_URL', '${AIGAION_ROOT_URL}')#" \

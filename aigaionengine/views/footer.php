@@ -21,5 +21,6 @@ echo implode(' · ', $links);
     </div>
     <!-- End of main_holder -->
     
+<?php echo custom_html('footer'); ?>
   </body>
 </html>

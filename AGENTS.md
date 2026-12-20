@@ -173,8 +173,8 @@ the lists of all authors, publications and topics, quick searches) are
 cached on disk (`helpers/pagecache_helper.php`, filter
 `pagecache`, files in `AIGAION_ATTACHMENT_DIR/cache/`) until a day passes or
 anything writes to the database (hooked in `DB_driver::query()`) or to the
-photos, logos and thumbnails. After changing the database by hand, delete
-that folder. The export routes serve visitors that are not logged in as the
+photos, logos and thumbnails, or the code is pulled (`.git/FETCH_HEAD`), or
+`custom/` changes. After changing the database by hand, delete that folder. The export routes serve visitors that are not logged in as the
 guest at once (`filters/guest.php`); without a session cookie, as in frames
 of other sites, which do not get the `SameSite=Lax` cookie, with a session of
 that request only (`guest_session()` in `hooks/filters/init.php`).
@@ -303,7 +303,10 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 - Deployment: the server holds a plain git checkout of `master` from GitHub,
   owned by the deploy account, with its own untracked `index.php` and
   `attachments/` owned by the web server user. Deploying means pushing to
-  GitHub and running `git pull --ff-only` there. `index.php` and
+  GitHub and running `git pull --ff-only` there. HTML of that install only
+  (the web analytics) goes in the untracked `custom/head.html` and
+  `custom/footer.html` (`custom_html()` in `helpers/theme_helper.php`), added
+  to the pages of the app but not to the export views. `index.php` and
   `aigaionengine/config/database.php` are mode 640 there: after any change of
   ownership or permissions, the web server must still be able to read them.
   Restart PHP-FPM before re-testing, as opcache keeps serving files it can no

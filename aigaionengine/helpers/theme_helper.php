@@ -91,4 +91,12 @@
         return AIGAION_WEBCONTENT_URL.$path.($mtime ? '?v='.$mtime : '');
     }
 
+    /** Site-specific HTML of this install, kept out of git (analytics, for instance): the file
+        custom/<name>.html of the checkout, if any. The pages of the app put 'head' at the end of their
+        <head> and 'footer' at the end of their <body>; the export views, embedded by other sites, do not. */
+    function custom_html($name) {
+        $file = dirname(FCPATH).'/custom/'.$name.'.html';
+        return is_readable($file) ? file_get_contents($file) : '';
+    }
+
 ?>

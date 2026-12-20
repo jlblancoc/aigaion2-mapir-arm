@@ -26,5 +26,6 @@
       //]]>
     </script>
 
+<?php echo custom_html('head'); ?>
   </head>
     

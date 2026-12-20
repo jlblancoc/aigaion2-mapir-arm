@@ -47,6 +47,18 @@ function pagecache_data_changed($sql = '')
     pagecache_new_generation();
 }
 
+/** Changes when the code of the site is updated (each git pull writes .git/FETCH_HEAD) and when its own
+    HTML (custom/) is edited, so that cached pages do not outlive them. */
+function pagecache_code_version()
+{
+    $root = dirname(FCPATH);
+    $times = array();
+    foreach (array('/.git/FETCH_HEAD', '/custom/head.html', '/custom/footer.html') as $file) {
+        $times[] = (int) @filemtime($root.$file);
+    }
+    return implode(',', $times);
+}
+
 function pagecache_new_generation()
 {
     $dir = pagecache_dir();
@@ -79,7 +91,7 @@ function pagecache_start()
     if ($CI->uri->segment(1) != 'export' && (getMessage() != '' || getErrorMessage() != '')) {
         return;
     }
-    $key = sha1(serialize(array(base_url(), $CI->uri->uri_string(), $userlogin->userId(), $userlogin->effectivePreferences,
+    $key = sha1(serialize(array(base_url(), pagecache_code_version(), $CI->uri->uri_string(), $userlogin->userId(), $userlogin->effectivePreferences,
                                 $search ? trim((string) $CI->input->post('searchstring')) : '')));
     $generation = pagecache_generation();
     $dir = pagecache_dir().'/pages/'.$generation;

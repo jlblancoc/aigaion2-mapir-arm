@@ -1041,6 +1041,34 @@ def test_thesis_note(admin):
         sql("UPDATE publication SET note = '' WHERE pub_id = 12")
 
 
+def test_custom_html(admin):
+    print('HTML of this install (custom/)')
+    folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'custom')
+    if os.path.exists(folder):
+        print('  skipped: the checkout has its own custom/')
+        return
+    guest = Client()
+    guest.request('authors')  # cached for guests
+    os.mkdir(folder)
+    try:
+        for name in ('head', 'footer'):
+            with open(os.path.join(folder, name + '.html'), 'w') as fh:
+                fh.write('<!-- custom %s marker -->\n' % name)
+        check('custom footer marker' in guest.request('authors'), 'the pages cached before get it too')
+        page = admin.request('topics')
+        check(page.index('custom head marker') < page.index('</head>') and
+              page.index('custom footer marker') < page.index('</body>') and
+              page.index('custom footer marker') > page.index('main_holder'),
+              'the pages of the app get custom/head.html and custom/footer.html')
+        check('custom footer marker' not in admin.request('export/byid/1/1/none/mapir_formatted_list'),
+              'the export views, embedded by other sites, do not')
+        check(admin.status('../custom/footer.html') == 404, 'and the folder is not served')
+    finally:
+        for name in ('head', 'footer'):
+            os.remove(os.path.join(folder, name + '.html'))
+        os.rmdir(folder)
+
+
 def main():
     admin = Client('admin', 'admin')
     test_backup(admin)
@@ -1073,6 +1101,7 @@ def main():
     test_home(admin)
     test_pagination()
     test_thesis_note(admin)
+    test_custom_html(admin)
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0
