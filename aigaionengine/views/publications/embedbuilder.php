@@ -52,7 +52,7 @@ $types = mapir_export_typenames();
     </label>
     <label><?php echo __('Years'); ?>
       <select name='embed_years'>
-        <option value='none'><?php echo __('All'); ?></option>
+        <option value='none'><?php echo __('All years'); ?></option>
         <option value='5'><?php echo sprintf(__('Last %d years'), 5); ?></option>
         <option value='10'><?php echo sprintf(__('Last %d years'), 10); ?></option>
         <option value='20'><?php echo sprintf(__('Last %d years'), 20); ?></option>

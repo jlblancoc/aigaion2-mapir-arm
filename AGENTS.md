@@ -295,6 +295,12 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
 - About 300 PHP/JS files use CRLF line endings. Keep each file's endings when
   editing: tools that rewrite whole files can silently convert them, which
   turns a one-line change into a whole-file diff.
+- Interface texts go through `__()` / `_e()`. Translations are
+  `aigaionengine/language/locale/<lang>/LC_MESSAGES/messages.mo`, built from
+  the `.po` next to it (Spanish has one): after changing texts, run `xgettext
+  --language=PHP --keyword=__ --keyword=_e` over `aigaionengine/`, then
+  `msgmerge` and `msgfmt --check`. The languages offered are
+  `$AIGAION_SUPPORTED_LANGUAGES` (`config/config.php`).
 - Code style is legacy and mixed (tabs/spaces, Spanish/English comments). Match
   the surrounding code, write new comments in English, and avoid mass
   reformatting, which hides real changes in diffs.

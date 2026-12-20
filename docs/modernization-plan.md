@@ -481,7 +481,9 @@ redirect. The surviving record uses the spelling the person prefers.
   (a dropdown, `views/usermenu.php`), with the user's own pages in the same
   place once logged in. Languages moved to the footer, and the dead
   SourceForge banner shown after each login is gone.
-- [ ] New strings go through gettext (`__()`) like the existing ones.
+- [x] DONE (tested): new strings go through gettext (`__()`) like the existing ones.
+  The `.mo` files load again (they never did with 64-bit PHP), and Spanish was
+  added; languages without a translation are no longer offered.
 
 ## Research groups, projects and imports (M)
 

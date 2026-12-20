@@ -16,8 +16,14 @@ if (preg_match('/^\s*([A-Za-z0-9]{2,5})\b/', $group->shortname, $m)) {
   $words = preg_split('/\s+/', trim(preg_replace('/\b(of|and|the|de|del|y|la|el)\b|[,.]/i', ' ', $group->name)));
   $initials = utf8_strtoupper(implode('', array_map(function ($w) { return utf8_substr($w, 0, 1); }, array_slice($words, 0, 3))));
 }
-// The principal investigators first, then the other roles in this order, then by surname
-$roleOrder = array_flip(array(__('Principal investigator'), __('Member'), __('Postdoctoral researcher'), __('PhD student'), __('Technician'), __('Collaborator')));
+// The principal investigators first, then the other roles in this order, then by surname. Roles are stored as
+// written: the suggested ones in English or in the language of whoever wrote them.
+$roleNames = array('Principal investigator', 'Member', 'Postdoctoral researcher', 'PhD student', 'Technician', 'Collaborator');
+$roleOrder = array();
+foreach ($roleNames as $i => $name) {
+  $roleOrder[$name] = $i;
+  $roleOrder[__($name)] = $i;
+}
 usort($members, function ($a, $b) use ($roleOrder) {
   $ra = isset($roleOrder[$a->role]) ? $roleOrder[$a->role] : count($roleOrder);
   $rb = isset($roleOrder[$b->role]) ? $roleOrder[$b->role] : count($roleOrder);
@@ -32,14 +38,14 @@ foreach ($members as $member) {
     $current[] = $member;
   }
 }
-$showMembers = function ($list) {
+$showMembers = function ($list) use ($roleNames) {
   foreach ($list as $member) {
     $years = ($member->since_year || $member->until_year)
       ? ($member->since_year ? $member->since_year : '').'&ndash;'.($member->until_year ? $member->until_year : '') : '';
     echo "    <a class='member' href='".site_url('authors/show/'.$member->author->author_id)."'>"
       .author_avatar($member->author)
       ."<span class='member_name'>".e($member->author->getName('fvl'))."</span>"
-      ."<span class='member_role'>".e($member->role).($years != '' ? ' &middot; '.$years : '')."</span></a>\n";
+      ."<span class='member_role'>".e(in_array($member->role, $roleNames) ? __($member->role) : $member->role).($years != '' ? ' &middot; '.$years : '')."</span></a>\n";
   }
 };
 ?>

@@ -1102,6 +1102,9 @@ def test_languages(admin):
         check('Alle Publikationen' in page and 'A PHP Error' not in page, 'German translates the menu')
         page = admin.request('language/choose')
         check('A PHP Error' not in page and 'Sprache' in page, 'and the page to choose one works')
+        check('Español' in page and 'Norsk' not in page, 'it offers Spanish, not languages without a translation')
+        page = admin.request('language/set/es/topics')
+        check('Todas las publicaciones' in page and '<html lang="es">' in page, 'Spanish translates the menu')
     finally:
         page = admin.request('language/set/en/topics')
     check('All Publications' in page, 'back to English')

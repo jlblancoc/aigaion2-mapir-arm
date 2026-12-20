@@ -71,7 +71,7 @@ class Userlanguage {
     "el" => array ("Greek ", "Ελληνικά"),
     "en" => array ("English ", "English"),
     "eo" => array ("Esperanto ", "Esperanto"),
-    "es" => array ("Spanish ", "español", "castellano"),
+    "es" => array ("Spanish ", "Español", "castellano"),
     "et" => array ("Estonian ", "Eesti keel"),
     "eu" => array ("Basque ", "euskara"),
     "fa" => array ("Persian ", "‫فارسی"),
