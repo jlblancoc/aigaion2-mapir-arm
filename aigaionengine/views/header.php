@@ -9,7 +9,7 @@
         echo $title; 
         if (getConfigurationSetting('WINDOW_TITLE')!='')
             echo ' - '.getConfigurationSetting('WINDOW_TITLE'); 
-    ?> - Aigaion 2.0</title>
+    ?> - Aigaion</title>
     <link href="<?php echo webcontent_url('themes/default/css/positioning.css'); ?>" rel="stylesheet" type="text/css" />
     <link href="<?php echo webcontent_url('themes/default/css/styling.css'); ?>"     rel="stylesheet" type="text/css" />
     <link href="<?php echo webcontent_url('themes/default/css/stats.css'); ?>"       rel="stylesheet" type="text/css" />
