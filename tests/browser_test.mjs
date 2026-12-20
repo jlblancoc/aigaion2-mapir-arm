@@ -253,8 +253,10 @@ async function main() {
     await page.goto('publications/add');
     const bibtex = '@article{browsertest2025, title={Browser Prefill}, journal={J}, year={2025}, author={T. Ortega-Vidal and Nora Newname}}';
     await page.submit(`(f => { f.startfrom.value = ${JSON.stringify(bibtex)}; f.submit(); })(document.querySelector('form.startfrom'))`);
-    check(JSON.stringify((await page.eval(SELECTED)).map((o) => o[1])) === JSON.stringify(['Ortega-Vidal, T. (new)', 'Newname, Nora (new)']),
-      'the new names are listed');
+    // Whether the known author is chosen at first depends on the merges done by tests/functional.py
+    check((await page.eval(SELECTED))[1].join() === 'new:Nora||Newname|,Newname, Nora (new)', 'a new name is listed by its parts');
+    await page.eval(`document.querySelector("input[name='writerhint_authors_0'][onclick*='(new)']").click()`);
+    check((await page.eval(SELECTED))[0].join() === 'new:T.||Ortega-Vidal|,Ortega-Vidal, T. (new)', 'a likely known name can be kept as new');
     await page.eval(`document.querySelector("input[name='writerhint_authors_0'][onclick*='Ortega Vidal, Tom']").click()`);
     check((await page.eval(SELECTED))[0].join() === '2,Ortega Vidal, Tomás', 'choosing a known author replaces the new name');
     await page.eval(`document.getElementById('selectedauthors').selectedIndex = 1`);
