@@ -238,9 +238,30 @@ class Parseentries
 		$string = $this->removeDelimitersAndExpand($string);
 		return $string;
 	}
-// Extract a field
+// Extract a field: the value up to the first ", key =" outside braces and quotes, and the rest after that
+// "key =". A value may hold such text itself ("..., p = 0.01" in an abstract).
 	function fieldSplit($seg)
 	{
+		$depth = 0;
+		$quoted = FALSE;
+		$len = strlen($seg);
+		for ($i = 0; $i < $len; $i++) {
+			$ch = $seg[$i];
+			if ($ch == '{') {
+				$depth++;
+			} else if ($ch == '}') {
+				$depth--;
+			} else if ($ch == '"' && $depth == 0) {
+				$quoted = !$quoted;
+			} else if ($ch == ',' && $depth == 0 && !$quoted
+			           && preg_match("/,\s*([-_.:,a-zA-Z0-9]+)\s*={1}\s*/AU", $seg, $m, 0, $i)) {
+				return array(substr($seg, 0, $i), substr($seg, $i + strlen($m[0])));
+			}
+		}
+		if ($depth == 0 && !$quoted) {
+			return array($seg, FALSE);
+		}
+		// Unbalanced delimiters: split at the first such text, as before
 // echo "**** ";print_r($seg);echo "<br/>";
 		// handle fields like another-field = {}
 		$array = preg_split("/,\s*([-_.:,a-zA-Z0-9]+)\s*={1}\s*/U", $seg, PREG_SPLIT_DELIM_CAPTURE);

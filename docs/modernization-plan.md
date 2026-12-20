@@ -451,9 +451,10 @@ redirect. The surviving record uses the spelling the person prefers.
 - [x] DONE: JCR rankings of 500 more articles (Dec 2026), from the JCR
   exports of each publication year (1997-2025; the latest one for newer
   articles), best category per journal and year, saved through the edit
-  form. The articles left are older than 1997, from journals without a JIF
-  rank that year, or two whose userfields hold a piece of their abstract
-  (an old BibTeX import).
+  form. The articles left are older than 1997 or from journals without a JIF
+  rank that year. Two had their abstract cut at ", CO3=" by the BibTeX
+  parser (`parseentries->fieldSplit()`, which now splits fields only outside
+  braces and quotes); restored from Crossref.
 - [x] DONE (tested): author page:
   - Profile header (initials, institute, email, web, publication count and
     years, actions as buttons), plus cards with the publications per year
