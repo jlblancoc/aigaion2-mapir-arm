@@ -28,7 +28,8 @@
         if (strpos($result,'$')===false) {
             $result = str_replace(array('{','}'),'',$result);
         }
-        return $result;
+        // The columns cleantitle and cleanjournal hold 255 characters; this text is ASCII
+        return substr($result, 0, 255);
     }
 
 ?>

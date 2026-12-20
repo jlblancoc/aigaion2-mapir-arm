@@ -52,6 +52,7 @@ class Import extends Controller {
    */
   function submit()
   {
+    @set_time_limit(300);  // Long lists take more than the default 30 seconds
     $userlogin = getUserLogin();
     if (!$userlogin->hasRights('publication_edit'))
     {
@@ -174,7 +175,7 @@ class Import extends Controller {
         }
         $last_id = $pub_to_import->pub_id;
         $count++;
-        set_time_limit(2); // give an additional 2 seconds for every entry to be displayed
+        @set_time_limit(60);  // Restarts the limit: each entry may take a while with many authors stored
       }
       appendMessage(sprintf(__('Succesfully imported %s publications.'),$count)."<br/>");
       if ($count == 0) {
@@ -276,6 +277,7 @@ class Import extends Controller {
   /** import/worksreview: the review step of the import for the works chosen in import/works (POST work[]). */
   function worksreview()
   {
+    @set_time_limit(300);  // Long lists take more than the default 30 seconds
     if (!getUserLogin()->hasRights('publication_edit')) {
       appendErrorMessage(__('Import').': '.__('insufficient rights').'.<br/>');
       redirect('');
@@ -323,6 +325,7 @@ class Import extends Controller {
    */
   function commit()
   {
+    @set_time_limit(300);  // Long lists take more than the default 30 seconds
     $userlogin = getUserLogin();
     if (!$userlogin->hasRights('publication_edit'))
     {
@@ -370,7 +373,7 @@ class Import extends Controller {
       $pub_to_import = $this->publication_db->add($pub_to_import);
       if ($markasread)$pub_to_import->read('');
       $last_id = $pub_to_import->pub_id;
-      if (!ini_get('safe_mode'))set_time_limit(2); // give an additional 2 seconds for every entry to be displayed
+      @set_time_limit(60);  // Restarts the limit: each entry may take a while with many authors stored
     }
     appendMessage(sprintf(__('Succesfully imported %s publications.'),$count)."<br/>");
     if ($count == 1) {

@@ -257,6 +257,13 @@ def test_import_with_review(admin):
           'a known author is reused')
     check(value('SELECT COUNT(*) FROM publicationkeywordlink l, keywords k WHERE l.pub_id = %s AND k.keyword_id = l.keyword_id'
                 " AND k.keyword = 'zzfunctionalkeyword'" % pub_id) == '1', 'the keyword is stored and linked on import')
+    title = 'A very long title ' * 20
+    page = admin.request('import/submit', [('formname', 'import'), ('submit_type', 'submit'), ('format', 'BibTeX'),
+                                           ('import_data', '@article{functestlongtitle, author = {Brown, Robert}, title = {%s},'
+                                            ' journal = {Test Journal}, year = {2025}}' % title.strip())])
+    admin.request('import/commit', Form(page, 'import/commit').fields)
+    check(sql("SELECT LENGTH(title), LENGTH(cleantitle) FROM publication WHERE bibtex_id = 'functestlongtitle'") == [['359', '255']],
+          'a title longer than its sorting column is imported whole')
 
 
 def test_import_review_names(admin):
