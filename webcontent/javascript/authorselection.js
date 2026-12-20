@@ -43,6 +43,7 @@
     }
   }
   $names = array();
+  $synonymHolders = $CI->author_db->getSynonymHolders();  // one query, not one per author
 
   $CI->db->orderby('cleanname');
   $Q = $CI->db->get("author");
@@ -56,7 +57,7 @@
     
     if ($author->synonym_of=='0')
     {
-      if ($author->hasSynonyms() && $author->institute!='')
+      if (isset($synonymHolders[$R->author_id]) && $author->institute!='')
       {
         $name .= ' ('.$author->institute.')';
       }
