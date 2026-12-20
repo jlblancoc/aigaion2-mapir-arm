@@ -23,11 +23,12 @@ function openalex_works($filter, $max = OPENALEX_MAX_WORKS)
         return openalex_fixture_works($filter);
     }
     openalex_need('metadata_lookup', 'metadata_http_get');
+    // Numbered pages: without an API key, OpenAlex only gives the first page of a cursor
     $works = array();
-    $cursor = '*';
-    while ($cursor && count($works) < $max) {
+    $total = $max;
+    for ($page = 1; count($works) < min($max, $total) && ($page - 1) * 200 < $total; $page++) {
         $url = 'https://api.openalex.org/works?filter='.rawurlencode($filter).'&select='.OPENALEX_FIELDS
-            .'&per_page=200&cursor='.rawurlencode($cursor);
+            .'&per_page=200&page='.$page;
         if (defined('AIGAION_OPENALEX_KEY') && AIGAION_OPENALEX_KEY != '') {
             $url .= '&api_key='.rawurlencode(AIGAION_OPENALEX_KEY);
         }
@@ -36,10 +37,15 @@ function openalex_works($filter, $max = OPENALEX_MAX_WORKS)
         if (!is_array($data) || !isset($data['results'])) {
             return sprintf(__('OpenAlex did not answer (%s).'), $status ? 'HTTP '.$status : __('no connection'));
         }
-        $works = array_merge($works, $data['results']);
-        $cursor = (count($data['results']) > 0 && isset($data['meta']['next_cursor'])) ? $data['meta']['next_cursor'] : null;
+        if (!$data['results']) {
+            break;
+        }
+        foreach ($data['results'] as $work) {
+            $works[$work['id']] = $work;
+        }
+        $total = isset($data['meta']['count']) ? intval($data['meta']['count']) : 0;
     }
-    return array_slice($works, 0, $max);
+    return array_slice(array_values($works), 0, $max);
 }
 
 /** The works of the fixture file that match a filter: author.id, author.orcid or ids.openalex, with
