@@ -323,6 +323,25 @@ def test_duplicate_on_save(admin):
     check('may already be in the database' not in page, 'editing without changing title, year or DOI does not ask')
 
 
+def test_field_values(admin):
+    print('Stored values offered in the publication form')
+    import json
+    journals = json.loads(admin.request('publications/fieldvalues', [('field', 'journal')]))
+    expected = sql("SELECT journal, COUNT(*) FROM publication WHERE journal != '' GROUP BY journal ORDER BY COUNT(*) DESC")
+    check(sorted(journals) == sorted([j, int(n)] for j, n in expected)
+          and [n for _, n in journals] == sorted([n for _, n in journals], reverse=True),
+          'the journals come with how many publications use them, most used first')
+    keywords = dict(json.loads(admin.request('publications/fieldvalues', [('field', 'keywords')])))
+    check(keywords and all(isinstance(n, int) for n in keywords.values()), 'so do the keywords')
+    check(json.loads(admin.request('publications/fieldvalues', [('field', 'title')])) == []
+          and json.loads(admin.request('publications/fieldvalues', [('field', 'journal FROM author -- ')])) == [],
+          'other fields give nothing')
+    guest = Client()
+    guest.request('topics')
+    check(json.loads(guest.request('publications/fieldvalues', [('field', 'journal')])) == [],
+          'nor to users who cannot edit')
+
+
 def test_suggest(admin):
     print('Suggestions of the header search')
     import json
@@ -571,6 +590,7 @@ def main():
     test_import_review_names(admin)
     test_prefill(admin)
     test_duplicate_on_save(admin)
+    test_field_values(admin)
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)

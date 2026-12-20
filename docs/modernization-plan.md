@@ -21,8 +21,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      author page with its embed-link builder, and the filter bar of the
      publication lists.
   3. The rest of Phase 3: DONE for the duplicate-publication check on
-     save. Next autocomplete for journals and keywords, generated
-     thumbnails.
+     save and the suggestions of journals and keywords. Next the ranking
+     prefill and the generated thumbnails.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -329,9 +329,12 @@ redirect. The surviving record uses the spelling the person prefers.
   other numbers tell parts apart). The review step lists them, with "Save
   anyway". Edits are checked only when the title, year or DOI change. The
   bulk import still compares exact titles.
-- [ ] Autocomplete from existing data for journal, booktitle, publisher,
-  series, school, institution, location and keywords. Suggest the most used
-  spelling of each journal.
+- [x] DONE (tested): suggestions from the stored values for journal,
+  booktitle, publisher, series, school, institution, location, address,
+  organization, howpublished and keywords (`publications/fieldvalues`,
+  `webcontent/javascript/fieldsuggest.js`), most used first. After leaving a
+  field written like a stored value but not quite (case, accents, "The",
+  "&", an abbreviation in parentheses), the most used spelling is offered.
 - [ ] Ranking prefill: when journal and year match an existing article with
   ranking userfields, offer to copy `rank_*` and `impact_factor`. Show the
   resulting quartile/tercile live in the form. JCR data cannot be fetched

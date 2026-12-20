@@ -826,6 +826,42 @@ class Publications extends Controller {
     }
   }
   
+  /** publications/fieldvalues: the values stored for a field of the edit form (POST 'field'), with how many
+      publications use each, most used first, for its suggestions. JSON: [[value, count], ...]. */
+  function fieldvalues()
+  {
+    $userlogin = getUserLogin();
+    $field = (string) $this->input->post('field');
+    $fields = array('journal', 'booktitle', 'publisher', 'series', 'school', 'institution', 'location', 'address',
+                    'organization', 'howpublished');
+    $counts = array();
+    if (!$userlogin->hasRights('publication_edit')) {
+      $counts = array();
+    } else if ($field == 'keywords') {
+      $Q = $this->db->query("SELECT k.keyword, COUNT(l.pub_id) AS n FROM ".AIGAION_DB_PREFIX."keywords k
+                             LEFT JOIN ".AIGAION_DB_PREFIX."publicationkeywordlink l ON l.keyword_id = k.keyword_id
+                             GROUP BY k.keyword_id, k.keyword");
+      foreach ($Q->result() as $row) {
+        $counts[$row->keyword] = (isset($counts[$row->keyword]) ? $counts[$row->keyword] : 0) + intval($row->n);
+      }
+    } else if (in_array($field, $fields)) {
+      // Counted here, so that spellings that differ only in case or accents stay apart
+      $Q = $this->db->query("SELECT ".$field." AS value FROM ".AIGAION_DB_PREFIX."publication WHERE ".$field." != ''");
+      foreach ($Q->result() as $row) {
+        $value = trim($row->value);
+        $counts[$value] = (isset($counts[$value]) ? $counts[$value] : 0) + 1;
+      }
+    }
+    arsort($counts);
+    $result = array();
+    foreach (array_slice($counts, 0, 3000, true) as $value => $n) {
+      $result[] = array((string) $value, $n);
+    }
+    $this->output->set_header('Content-Type: application/json; charset=utf-8');
+    $this->output->set_header('Cache-Control: no-store');
+    $this->output->set_output(json_encode($result, JSON_INVALID_UTF8_SUBSTITUTE));
+  }
+
   function review($publication, $review_data)
   {
     $oldpublication = $this->publication_db->getByID($publication->pub_id); //needed to check access levels, as post data may be rigged

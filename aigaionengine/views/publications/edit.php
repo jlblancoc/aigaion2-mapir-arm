@@ -411,3 +411,6 @@ if ($edit_type=='edit') {
 
 ?>
 </div>
+<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/fieldsuggest.js" defer
+  data-url='<?php echo e(site_url('publications/fieldvalues')); ?>'
+  data-text='<?php echo e(json_encode(array('usually' => __('Usually written:'), 'one' => __('1 publication'), 'times' => __('%d publications')))); ?>'></script>

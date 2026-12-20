@@ -334,6 +334,23 @@ async function main() {
     r = await counted(``);
     check(r[0] > 0 && r[0] < all && r[1].startsWith(r[0] + ' of'), 'the filter is restored from the address');
     check(await page.eval(`document.querySelector('#listfilter [name=order]').value`) === 'type', 'the order is shown');
+
+    console.log('Suggestions of the fields of the publication form');
+    await page.goto('publications/add');
+    await page.type('journal', 'agricul');
+    await page.waitFor(`!document.getElementById('fieldsuggest_journal').hidden`, 'the journal suggestions');
+    check(await page.eval(`document.querySelector('#fieldsuggest_journal [role=option] span').textContent`)
+      === 'Computers and Electronics in Agriculture', 'stored journals that contain the words are offered');
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40 });
+    await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    check(await page.eval(`document.getElementById('journal').value`) === 'Computers and Electronics in Agriculture'
+      && await page.eval(`document.getElementById('fieldsuggest_journal').hidden`), 'the arrow keys and Enter choose one');
+    await page.eval(`(() => { const j = document.getElementById('journal'); j.value = 'The journal of field robotics (JFR)';
+      j.dispatchEvent(new Event('blur')); })()`);
+    await page.waitFor(`document.querySelector('.fieldsuggest_hint:not([hidden])')`, 'the spelling hint');
+    await page.eval(`document.querySelector('.fieldsuggest_hint button').click()`);
+    check(await page.eval(`document.getElementById('journal').value`) === 'Journal of Field Robotics',
+      'a known journal written differently gets its usual spelling');
   } finally {
     page.ws.close();
     await chrome.stop();
