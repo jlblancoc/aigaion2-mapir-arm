@@ -217,15 +217,16 @@ function thumbnail_download($url, $maxBytes, $seconds = 20)
 /** The first attachment of a publication: a local file or an address, or null. */
 function thumbnail_pdf_source($publication)
 {
-    $attachments = $publication->getAttachments();
-    if (count($attachments) == 0) {
-        return null;
+    // The first remote attachment (its type is not known until downloaded) or uploaded PDF
+    foreach ($publication->getAttachments() as $attachment) {
+        if ($attachment->isremote) {
+            return array('url' => trim($attachment->location));
+        }
+        if (strtolower($attachment->mime) == 'application/pdf' || strtolower(substr($attachment->location, -4)) == '.pdf') {
+            return array('file' => AIGAION_ATTACHMENT_DIR.'/'.$attachment->location);
+        }
     }
-    $attachment = $attachments[0];
-    if ($attachment->isremote) {
-        return array('url' => trim($attachment->location));
-    }
-    return array('file' => AIGAION_ATTACHMENT_DIR.'/'.$attachment->location);
+    return null;
 }
 
 function thumbnail_write_marker($name, $text)
@@ -240,7 +241,7 @@ function thumbnail_generate($publication)
     $pub_id = intval($publication->pub_id);
     $source = thumbnail_pdf_source($publication);
     if ($source === null) {
-        return __('The publication has no attachment.');
+        return __('The publication has no PDF attachment.');
     }
     $dest = thumbnail_dir().'/'.$pub_id.'-pdf.jpg';
     if (isset($source['url'])) {

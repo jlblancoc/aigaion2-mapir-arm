@@ -21,11 +21,14 @@ if ($attachment->isremote) {
     } else {
         $this->load->helper('download');
         $this->output->set_header("Content-type: ".$attachment->mime);
-        if ($userlogin->getPreference('newwindowforatt') == 'TRUE') {
-            $this->output->set_header('Content-Disposition: inline; filename="'.$attachment->name.'"');
-            $this->output->set_header('Title: "'.$attachment->name.'"');
+        $this->output->set_header("X-Content-Type-Options: nosniff");
+        // Only types that cannot run scripts in the pages of this site are shown in the browser
+        $inline = in_array(strtolower($attachment->mime), array('application/pdf', 'image/png', 'image/jpeg', 'image/gif', 'image/webp', 'text/plain'));
+        $filename = 'filename="'.str_replace(array('"', "\\", "\r", "\n"), '_', $attachment->name).'"; filename*=UTF-8\'\''.rawurlencode($attachment->name);
+        if ($inline && $userlogin->getPreference('newwindowforatt') == 'TRUE') {
+            $this->output->set_header('Content-Disposition: inline; '.$filename);
         } else {
-            $this->output->set_header('Content-Disposition: attachment; filename="'.$attachment->name.'"');
+            $this->output->set_header('Content-Disposition: attachment; '.$filename);
         }
         $this->output->set_header("Cache-Control: cache, must-revalidate");
         //$this->output->set_header("Content-Length: ".strlen($data)); ?

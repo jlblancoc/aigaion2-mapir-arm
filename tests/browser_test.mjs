@@ -373,6 +373,27 @@ async function main() {
     check(await page.eval(`location.pathname.endsWith('/publications/add') && document.activeElement.id === 'title'`),
       'saving without a title is stopped at the title');
 
+    console.log('Dropping a file on the publication page');
+    await page.goto('publications/show/8');
+    await page.submit(`(() => { const dt = new DataTransfer();
+      dt.items.add(new File(['Some notes about the paper.'], 'dropped notes.txt', { type: 'text/plain' }));
+      document.getElementById('attachdrop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); })()`);
+    const dropped = await page.eval(`document.querySelector('.attachmentlist').textContent.includes('dropped notes.txt')`);
+    check(dropped, 'the dropped file is uploaded and listed');
+    await page.eval(`(() => { const dt = new DataTransfer();
+      dt.items.add(new File(['MZ'], 'program.exe', { type: 'application/octet-stream' }));
+      document.getElementById('attachdrop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); })()`);
+    await page.waitFor(`/cannot be uploaded here/.test(document.querySelector('.dropzone_status').textContent)`, 'the upload error');
+    check(await page.eval(`!document.querySelector('.attachmentlist').textContent.includes('program.exe')`),
+      'a file of a type not allowed is refused, and the reason is shown');
+    await page.eval(`(() => { document.querySelector('.dropzone_status').textContent = '';
+      document.getElementById('attachdrop').dataset.allowed = ''; const dt = new DataTransfer();
+      dt.items.add(new File(['MZ'], 'program.exe', { type: 'application/octet-stream' }));
+      document.getElementById('attachdrop').dispatchEvent(new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true })); })()`);
+    if (await page.waitFor(`/^ERROR WHILE UPLOADING/.test(document.querySelector('.dropzone_status').textContent)`, 'the server error')) {
+      check(true, 'the server refuses it too, and its message is shown');
+    }
+
     console.log('Journal ranking in the publication form');
     await page.goto('publications/add');
     await page.eval(`(() => {

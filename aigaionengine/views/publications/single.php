@@ -447,6 +447,9 @@ $this->load->helper('translation');
                           true)."</li>";
     }
     echo "</ul>";
+    if ($userlogin->hasRights('attachment_edit') && $accessLevelEdit) {
+        $this->load->view('attachments/dropzone', array('publication' => $publication));
+    }
 ?>
         </td>
     </tr>

@@ -433,6 +433,25 @@ def test_thumbnails(admin):
     check(Client().status('export/thumbnail/999999/1') == 404, 'unknown publications have no thumbnail')
 
 
+def test_attachment_upload(admin):
+    print('Uploading attachments')
+    form = [('formname', 'attachment'), ('action', 'add'), ('pub_id', '7'), ('isremote', ''), ('ismain', ''),
+            ('user_id', '1'), ('name', ''), ('note', '')]
+    check('id="attachdrop"' in admin.request('publications/show/7'), 'the publication page has a drop zone')
+    check('id="attachdrop"' not in Client().request('publications/show/7'), 'visitors do not see it')
+    pdf = open(os.path.join(os.path.dirname(__file__), 'fixtures', 'thumbnail.pdf'), 'rb').read()
+    admin.upload('attachments/commit', form, [('upload', 'paper.pdf', pdf, 'application/octet-stream')])
+    check(sql("SELECT name, mime FROM attachments WHERE pub_id = 7") == [['paper.pdf', 'application/pdf']],
+          'the type of an uploaded file comes from its content, not from the browser')
+    admin.upload('attachments/commit', form, [('upload', 'notes.html', b'<html><script>alert(1)</script></html>', 'text/plain')])
+    att_id = value("SELECT att_id FROM attachments WHERE pub_id = 7 AND name = 'notes.html'")
+    check(value("SELECT mime FROM attachments WHERE att_id = %s" % att_id) == 'text/html', 'an HTML page is known as such')
+    with admin.opener.open(ROOT + 'attachments/single/' + att_id, timeout=60) as response:
+        disposition = response.headers.get('Content-Disposition', '')
+        nosniff = response.headers.get('X-Content-Type-Options', '')
+    check(disposition.startswith('attachment;') and nosniff == 'nosniff', 'and it is downloaded, not opened in this site')
+
+
 def test_suggest(admin):
     print('Suggestions of the header search')
     import json
@@ -684,6 +703,7 @@ def main():
     test_field_values(admin)
     test_ranking_for(admin)
     test_thumbnails(admin)
+    test_attachment_upload(admin)
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)

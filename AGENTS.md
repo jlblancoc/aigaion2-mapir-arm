@@ -83,7 +83,7 @@ Userfields (`aigaionengine/helpers/my_userfields.php`):
   as `img_url`.
 - Thumbnails (`helpers/thumbnail_helper.php`): the image views show an
   uploaded image, else `img_url` (its local copy once made), else the first
-  page of the first attachment (`pdftoppm`), else
+  page of the first PDF or remote attachment (`pdftoppm`), else
   `export_css/default_pub_icon.png`. The files live in
   `AIGAION_ATTACHMENT_DIR/thumbnails/` and are served by `export/thumbnail`.
   Copies of `img_url` are made on save; the maintenance page fills in the

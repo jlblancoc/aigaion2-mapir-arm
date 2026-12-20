@@ -22,8 +22,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      publication lists.
   3. The rest of Phase 3: DONE for the duplicate-publication check on
      save, the suggestions of journals and keywords, the ranking prefill
-     and the thumbnails, and the form layout except choosing topics in it.
-     Next attachments by drag and drop.
+     and the thumbnails, the form layout except choosing topics in it,
+     and attachments by drag and drop. Next the bulk import preview.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -348,9 +348,10 @@ redirect. The surviving record uses the spelling the person prefers.
   - Upload an image, resized with GD, from the "Thumbnail" section of the
     publication page (the edit form is not a multipart form). It wins over
     everything else.
-  - The first page of the first attachment (local, or downloaded with a size
-    limit and a timeout) is rendered with `pdftoppm` when the first
-    attachment is added, or with a button; the top of the page is kept.
+  - The first page of the first PDF or remote attachment (local, or
+    downloaded with a size limit and a timeout) is rendered with `pdftoppm`
+    when an attachment is added, or with a button; the top of the page is
+    kept.
     `img_url` still wins over it.
   - The maintenance page fills in what is missing, newest first, for 20
     seconds per click, and lists the attachments that gave no thumbnail.
@@ -372,8 +373,13 @@ redirect. The surviving record uses the spelling the person prefers.
     strings). Keywords use the new suggestions instead of the old
     Prototype autocompleter.
   - [ ] Topics chosen in the form from a searchable tree.
-- [ ] Attachments: drag-and-drop upload inside the form, with the size limit
-  shown. Detect the MIME type on the server instead of trusting the browser.
+- [x] DONE (tested): attachments by drag and drop, on the publication page
+  rather than in the form (the form is not multipart, and a new publication
+  has no id yet to attach to): `views/attachments/dropzone.php` and
+  `webcontent/javascript/attachdrop.js`, with a progress bar, the size limit
+  and allowed extensions shown and checked, and a box for links. The MIME
+  type comes from the content (`finfo`), and downloads are sent with
+  `nosniff`, only PDFs, images and text open in the browser.
 - [ ] Bulk import preview: a table with a status per entry (new, duplicate of
   #id, needs author review) where you choose what to import.
 - [ ] Remember per-user defaults (last topic, type) to prefill new entries.

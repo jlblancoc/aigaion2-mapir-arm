@@ -1082,6 +1082,86 @@ button.link {
   margin-left     : 0.3em;
 }
 
+/* Adding attachments by dropping files */
+.dropzone_holder {
+  margin          : 0.4em 0 1em 0;
+  max-width       : 46em;
+}
+form.dropzone {
+  border          : 2px dashed #c3ccd6;
+  border-radius   : 10px;
+  background      : var(--panel-bg);
+  margin          : 0 0 0.5em 0;
+  transition      : background 0.15s, border-color 0.15s;
+}
+form.dropzone.dragging, form.dropzone:hover {
+  border-color    : var(--accent);
+  background      : var(--accent-light);
+}
+.dropzone_label {
+  display         : flex;
+  flex-direction  : column;
+  align-items     : center;
+  gap             : 0.2em;
+  padding         : 1em;
+  cursor          : pointer;
+  text-align      : center;
+}
+.dropzone_label input[type=file] {
+  position        : absolute;
+  width           : 1px;
+  height          : 1px;
+  opacity         : 0;
+}
+.dropzone_label:focus-within {
+  outline         : 2px solid var(--accent);
+  outline-offset  : -4px;
+  border-radius   : 10px;
+}
+.dropzone_main {
+  font-weight     : 600;
+  color           : var(--accent-dark);
+}
+.dropzone_hint {
+  color           : var(--muted);
+  font-size       : 0.88em;
+}
+.dropzone_progress {
+  position        : relative;
+  margin          : 0 1em 0.8em 1em;
+  min-height      : 1.4em;
+  border-radius   : 6px;
+  background      : var(--row-alt);
+  overflow        : hidden;
+}
+.dropzone_bar {
+  position        : absolute;
+  left            : 0;
+  top             : 0;
+  bottom          : 0;
+  width           : 0;
+  background      : var(--accent-light);
+  transition      : width 0.2s;
+}
+.dropzone_status {
+  position        : relative;
+  display         : block;
+  padding         : 0.1em 0.6em;
+  font-size       : 0.9em;
+  line-height     : 1.4em;
+}
+form.attachlink {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.4em;
+}
+form.attachlink input[type=url] {
+  flex            : 1 1 18em;
+}
+form.attachlink input[type=text] {
+  flex            : 0 1 12em;
+}
+
 /* Thumbnail of a publication */
 .thumbnailbox {
   display         : flex;

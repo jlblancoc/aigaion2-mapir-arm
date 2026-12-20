@@ -213,8 +213,15 @@ class Attachment_db {
         	$CI->load->helper('filename');
         	$storename = toCleanName($realname)."-".$this->generateUniqueSuffix();
 
-        	# get mime type...
+        	# get mime type from the content, not from what the browser says
         	$attachment->mime = $_FILES['upload']['type'];
+        	if (function_exists('finfo_open')) {
+        		$finfo = finfo_open(FILEINFO_MIME_TYPE);
+        		$detected = ($finfo !== false) ? finfo_file($finfo, $_FILES['upload']['tmp_name']) : false;
+        		if ($detected !== false && $detected != '') {
+        			$attachment->mime = $detected;
+        		}
+        	}
         	# and fix some problematic types - is this needed?
         	# DR: yes, I've run into problems here sometimes with my apache not finding the right mime types :/
         	if ($ext == ".doc") {
