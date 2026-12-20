@@ -1673,6 +1673,75 @@ button.danger {
   border-color    : var(--danger);
 }
 
+form.inline_form {
+  display         : inline;
+  margin          : 0;
+}
+
+/* Import from OpenAlex */
+.works_search {
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : center;
+  gap             : 0.5em 1em;
+  margin          : 0.8em 0;
+}
+.works_summary, .works_tools {
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : center;
+  gap             : 0.4em 0.6em;
+  margin          : 0.8em 0;
+}
+.works_tools {
+  position        : sticky;
+  top             : 0;
+  z-index         : 2;
+  padding         : 0.5em 0;
+  background      : var(--bg, #fff);
+}
+.works_count {
+  color           : var(--muted);
+  margin-left     : auto;
+}
+table.works_table {
+  width           : 100%;
+  border-collapse : collapse;
+}
+table.works_table th {
+  text-align      : left;
+  border-bottom   : 2px solid var(--border);
+  padding         : 0.3em 0.5em;
+}
+table.works_table td {
+  vertical-align  : top;
+  padding         : 0.45em 0.5em;
+  border-bottom   : 1px solid var(--border);
+}
+table.works_table tr.status_stored, table.works_table tr.status_other, table.works_table tr.status_repeated {
+  opacity         : 0.65;
+}
+.work_title {
+  font-weight     : 600;
+}
+.work_status {
+  display         : inline-block;
+  padding         : 0.1em 0.6em;
+  border-radius   : 999px;
+  font-size       : 0.85em;
+  white-space     : nowrap;
+  background      : var(--row-alt);
+  color           : var(--muted);
+}
+.work_status.status_new {
+  background      : #e3f4e8;
+  color           : #1e6b35;
+}
+.work_status.status_similar {
+  background      : #fff3d6;
+  color           : #8a5a00;
+}
+
 /* Identifiers and photo of an author */
 .profile_ids {
   display         : flex;

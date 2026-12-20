@@ -220,7 +220,7 @@ function metadata_fields($csl, $arxiv = '')
     array(<status>, <body>), with status 0 when the request failed or the answer was too large. */
 function metadata_http_get($url, $accept, $maxBytes = 2097152, $timeout = 15)
 {
-    $hosts = '/(^|\.)(doi\.org|crossref\.org|crosscite\.org|datacite\.org|medra\.org|jalc\.org|arxiv\.org)$/i';
+    $hosts = '/(^|\.)(doi\.org|crossref\.org|crosscite\.org|datacite\.org|medra\.org|jalc\.org|arxiv\.org|openalex\.org)$/i';
     for ($hop = 0; $hop < 6; $hop++) {
         $parts = parse_url($url);
         if (!isset($parts['scheme'], $parts['host']) || strtolower($parts['scheme']) != 'https'

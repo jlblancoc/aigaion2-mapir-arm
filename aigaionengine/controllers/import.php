@@ -187,6 +187,13 @@ class Import extends Controller {
     }
     else
     {
+      $this->_reviewPublications($publications, $markasread);
+    }
+  }
+
+  /** Shows the review step of the import for parsed publications. */
+  function _reviewPublications($publications, $markasread)
+  {
       $reviewed_publications  = array();
       $review_messages        = array();
       $count                  = 0;
@@ -212,7 +219,95 @@ class Import extends Controller {
         unset($review);
       }
       $this->review($reviewed_publications, $review_messages,$markasread);
+  }
+
+  /** import/works: finds the publications of an author in OpenAlex, by the identifiers of a stored author
+      (POST author_id) or by an ORCID iD or OpenAlex author id (POST source), optionally from a year
+      (POST from_year), and lists them as new, already stored or possibly stored, to choose which to import. */
+  function works()
+  {
+    if (!getUserLogin()->hasRights('publication_edit')) {
+      appendErrorMessage(__('Import').': '.__('insufficient rights').'.<br/>');
+      redirect('');
     }
+    $this->load->helper('openalex');
+    $this->load->library('authorprofile_db');
+    $author = $this->author_db->getByID(intval($this->input->post('author_id')));
+    $source = trim((string) $this->input->post('source'));
+    $fromYear = intval($this->input->post('from_year'));
+    $content = array('author' => $author, 'source' => $source, 'from_year' => $fromYear ? $fromYear : '', 'works' => null);
+    $filter = '';
+    if ($source != '') {
+      $orcid = Authorprofile_db::parseOrcid($source);
+      $openalex = Authorprofile_db::parseOpenalex($source);
+      $filter = ($openalex != '') ? 'author.id:'.$openalex : (($orcid != '') ? 'author.orcid:'.$orcid : '');
+      if ($filter == '') {
+        appendErrorMessage(sprintf(__('Not an ORCID iD nor an OpenAlex author: %s'), e($source)).'<br/>');
+      }
+    } else if ($author != null) {
+      $profile = $this->authorprofile_db->get($author->author_id);
+      $filter = ($profile->openalex != '') ? 'author.id:'.$profile->openalex : (($profile->orcid != '') ? 'author.orcid:'.$profile->orcid : '');
+      $content['source'] = ($profile->openalex != '') ? $profile->openalex : $profile->orcid;
+      if ($filter == '') {
+        appendErrorMessage(__('This author has no ORCID iD nor OpenAlex id yet: add one in the author form.').'<br/>');
+      }
+    }
+    if ($filter != '') {
+      $works = openalex_works($filter);
+      if (!is_array($works)) {
+        appendErrorMessage(e($works).'<br/>');
+      } else {
+        if ($fromYear) {
+          $works = array_values(array_filter($works, function ($w) use ($fromYear) { return intval($w['publication_year']) >= $fromYear; }));
+        }
+        openalex_sort($works);
+        $stored = $this->db->query("SELECT pub_id, title, year, doi FROM ".AIGAION_DB_PREFIX."publication")->result();
+        $content['works'] = $works;
+        $content['statuses'] = openalex_classify($works, $stored);
+      }
+    }
+    $output  = $this->load->view('header', array('title' => __('Import from OpenAlex or ORCID'), 'javascripts' => array('importworks.js')), true);
+    $output .= $this->load->view('import/works', $content, true);
+    $output .= $this->load->view('footer', '', true);
+    $this->output->set_output($output);
+  }
+
+  /** import/worksreview: the review step of the import for the works chosen in import/works (POST work[]). */
+  function worksreview()
+  {
+    if (!getUserLogin()->hasRights('publication_edit')) {
+      appendErrorMessage(__('Import').': '.__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $this->load->helper('openalex');
+    $this->load->library('authorprofile_db');
+    $ids = array_values(array_unique(array_filter((array) $this->input->post('work'), function ($id) {
+      return is_string($id) && preg_match('/^W[0-9]{1,12}$/', $id);
+    })));
+    if (!$ids) {
+      appendErrorMessage(__('Choose at least one publication to import.').'<br/>');
+      redirect('import/works');
+    }
+    $works = array();
+    foreach (array_chunk($ids, 50) as $chunk) {
+      $found = openalex_works('ids.openalex:'.implode('|', $chunk));
+      if (!is_array($found)) {
+        appendErrorMessage(e($found).'<br/>');
+        redirect('import/works');
+      }
+      $works = array_merge($works, $found);
+    }
+    openalex_sort($works);
+    $known = $this->authorprofile_db->knownNames();
+    $bibtex = '';
+    foreach ($works as $work) {
+      $bibtex .= openalex_bibtex($work, $known)."\n";
+    }
+    $this->load->library('parser_import');
+    $this->load->library('parseentries');
+    $this->parser_import->loadData(getConfigurationSetting('BIBTEX_STRINGS_IN')."\n".$bibtex);
+    $this->parser_import->parse($this->parseentries);
+    $this->_reviewPublications($this->parser_import->getPublications(), false);
   }
 
     

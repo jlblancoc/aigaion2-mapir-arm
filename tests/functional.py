@@ -538,6 +538,42 @@ def test_author_profile(admin):
     check('export/authorphoto/9/' in admin.request('authors/show/9'), 'or taken from an address')
 
 
+def test_import_openalex(admin):
+    print('Importing from OpenAlex')
+    # The dev stack reads OpenAlex from tests/fixtures/openalex_works.json
+    form = Form(admin.request('authors/edit/1'), 'authors/commit')
+    form.set('profile_openalex', 'A5000000001')
+    form.set('submit_type', 'review')
+    admin.request('authors/commit', form.fields)
+    check('import/works' in admin.request('authors/show/1'), 'an author with identifiers offers the import')
+    page = admin.request('import/works', [('author_id', '1')])
+    statuses = dict((m.group(2), (m.group(1), re.search(r'publications/show/(\d+)', m.group(0))))
+                    for m in re.finditer(r"<tr class='work status_(\w+)'.*?value='(W\d+)'.*?</tr>", page, re.S))
+    check({k: (v[0], v[1].group(1) if v[1] else '') for k, v in statuses.items()} == {
+        'W1001': ('new', ''), 'W1002': ('stored', '1'), 'W1003': ('stored', '11'), 'W1004': ('repeated', ''),
+        'W1005': ('new', ''), 'W1006': ('other', ''), 'W1007': ('similar', '10')},
+          'works are new, stored (same DOI or title), possibly stored, repeated or not publications')
+    form = Form(page, 'import/worksreview')
+    check(sorted(v for n, v in form.fields if n == 'work[]') == ['W1001', 'W1005'], 'only the new ones are chosen')
+    page = admin.request('import/works', [('source', 'https://orcid.org/0000-0002-1825-0097'), ('from_year', '2025')])
+    check(re.findall(r"value='(W\d+)'", page) == ['W1001'], 'an ORCID iD and a first year can be given')
+    review = Form(admin.request('import/worksreview', form.fields), 'import/commit')
+    check(review.get('author_0_0_alternative') == '1' and review.get('author_1_0_alternative') == '2',
+          'the author with that OpenAlex id, and others by their names, are recognized')
+    admin.request('import/commit', review.fields)
+    row = sql("SELECT pub_id, pub_type, journal, doi, abstract FROM publication WHERE title = 'Robots for orchard harvesting'")
+    check(len(row) == 1 and row[0][1:] == ['Article', 'Computers and Electronics in Agriculture', '10.9999/oa.2025.1', 'Robots pick fruit.'],
+          'the article is imported with its journal, DOI and abstract')
+    check(row and value('SELECT author_id FROM publicationauthorlink WHERE pub_id = %s AND `rank` = 1' % row[0][0]) == '1',
+          'linked to the known author')
+    check(sql("SELECT pub_type, booktitle FROM publication WHERE title = 'Coverage planning for greenhouse robots'")
+          == [['Inproceedings', 'IEEE International Conference on Robotics and Automation (ICRA)']], 'a conference paper is imported as such')
+    page = admin.request('import/works', [('author_id', '1')])
+    check(re.search(r"<tr class='work status_stored'[^>]*>\s*<td><input type='checkbox' name='work\[\]' value='W1001'", page) is not None,
+          'imported works are stored afterwards')
+    check('work[]' not in Client().request('import/works', [('source', 'A5000000001')]), 'visitors cannot use it')
+
+
 def test_projects(admin):
     print('Research projects')
     check('No topic is marked as a research project yet' in Client().request('topics/projects'), 'the list of projects starts empty')
@@ -613,7 +649,7 @@ def test_merge_authors(admin):
     check(value("SELECT COUNT(*) FROM publication WHERE cleanauthor LIKE '%Nunez-del Campo, P.%'") == '0'
           and value('SELECT cleanauthor FROM publication WHERE pub_id = 4') == 'Nunez del Campo, Pilar Ortega-Vidal, Tomas',
           'cleanauthor names the kept author')
-    check(sql('SELECT author_id, orcid FROM authorprofile') == [['8', '0000-0002-1825-0097']], 'its identifiers move to the kept author')
+    check(sql('SELECT author_id, orcid FROM authorprofile WHERE author_id IN (8, 9)') == [['8', '0000-0002-1825-0097']], 'its identifiers move to the kept author')
     check('export/authorphoto/8/' in admin.request('authors/show/8'), 'and its photo')
     check(sql("SELECT m.author_id, m.since_year FROM researchgroupmember m, researchgroup g WHERE g.group_id = m.group_id"
               " AND g.name = 'Test Group' ORDER BY m.author_id") == [['1', 'NULL'], ['8', '2018']],
@@ -819,6 +855,7 @@ def main():
     test_rename_keyword(admin)
     test_similar_authors(admin)
     test_author_profile(admin)
+    test_import_openalex(admin)
     test_projects(admin)
     test_research_groups(admin)
     test_merge_authors(admin)

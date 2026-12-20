@@ -1,0 +1,261 @@
+[
+ {
+  "id": "https://openalex.org/W1001",
+  "doi": "https://doi.org/10.9999/OA.2025.1",
+  "display_name": "Robots for <i>orchard</i> harvesting",
+  "publication_year": 2025,
+  "type": "article",
+  "authorships": [
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000001",
+     "display_name": "Ana M. Ruiz-Moreno",
+     "orcid": "https://orcid.org/0000-0002-1825-0097"
+    },
+    "institutions": []
+   },
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000099",
+     "display_name": "Zoe Newperson",
+     "orcid": null
+    },
+    "institutions": []
+   }
+  ],
+  "primary_location": {
+   "landing_page_url": "https://doi.org/10.9999/oa.2025.1",
+   "source": {
+    "display_name": "Computers and Electronics in Agriculture",
+    "type": "journal",
+    "host_organization_name": "Elsevier BV"
+   }
+  },
+  "biblio": {
+   "volume": "230",
+   "issue": "2",
+   "first_page": "109876",
+   "last_page": null
+  },
+  "abstract_inverted_index": {
+   "Robots": [
+    0
+   ],
+   "pick": [
+    1
+   ],
+   "fruit.": [
+    2
+   ]
+  }
+ },
+ {
+  "id": "https://openalex.org/W1002",
+  "doi": "https://doi.org/10.1000/TEST.2024.001",
+  "display_name": "Large-scale mapping and localization with sparse landmarks",
+  "publication_year": 2024,
+  "type": "article",
+  "authorships": [
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000001",
+     "display_name": "Ana M. Ruiz-Moreno",
+     "orcid": "https://orcid.org/0000-0002-1825-0097"
+    },
+    "institutions": []
+   }
+  ],
+  "primary_location": {
+   "landing_page_url": null,
+   "source": {
+    "display_name": "Test Journal",
+    "type": "journal",
+    "host_organization_name": null
+   }
+  },
+  "biblio": {
+   "volume": null,
+   "issue": null,
+   "first_page": null,
+   "last_page": null
+  },
+  "abstract_inverted_index": null
+ },
+ {
+  "id": "https://openalex.org/W1003",
+  "doi": null,
+  "display_name": "Contributions to localization in agricultural environments",
+  "publication_year": 2016,
+  "type": "dissertation",
+  "authorships": [
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000001",
+     "display_name": "Ana M. Ruiz-Moreno",
+     "orcid": "https://orcid.org/0000-0002-1825-0097"
+    },
+    "institutions": []
+   }
+  ],
+  "primary_location": {
+   "landing_page_url": null,
+   "source": {
+    "display_name": "Repositorio UAL",
+    "type": "repository",
+    "host_organization_name": null
+   }
+  },
+  "biblio": {
+   "volume": null,
+   "issue": null,
+   "first_page": null,
+   "last_page": null
+  },
+  "abstract_inverted_index": null
+ },
+ {
+  "id": "https://openalex.org/W1004",
+  "doi": "https://doi.org/10.48550/arxiv.2401.00001",
+  "display_name": "Robots for Orchard Harvesting",
+  "publication_year": 2024,
+  "type": "preprint",
+  "authorships": [
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000001",
+     "display_name": "Ana M. Ruiz-Moreno",
+     "orcid": "https://orcid.org/0000-0002-1825-0097"
+    },
+    "institutions": []
+   }
+  ],
+  "primary_location": {
+   "landing_page_url": null,
+   "source": {
+    "display_name": "arXiv (Cornell University)",
+    "type": "repository",
+    "host_organization_name": "Cornell University"
+   }
+  },
+  "biblio": {
+   "volume": null,
+   "issue": null,
+   "first_page": null,
+   "last_page": null
+  },
+  "abstract_inverted_index": null
+ },
+ {
+  "id": "https://openalex.org/W1005",
+  "doi": null,
+  "display_name": "Coverage planning for greenhouse robots",
+  "publication_year": 2024,
+  "type": "conference-paper",
+  "authorships": [
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000098",
+     "display_name": "Tomás Ortega Vidal",
+     "orcid": null
+    },
+    "institutions": []
+   },
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000001",
+     "display_name": "Ana M. Ruiz-Moreno",
+     "orcid": "https://orcid.org/0000-0002-1825-0097"
+    },
+    "institutions": []
+   }
+  ],
+  "primary_location": {
+   "landing_page_url": "https://example.org/icra/100",
+   "source": {
+    "display_name": "IEEE International Conference on Robotics and Automation (ICRA)",
+    "type": "conference",
+    "host_organization_name": "IEEE"
+   }
+  },
+  "biblio": {
+   "volume": null,
+   "issue": null,
+   "first_page": "100",
+   "last_page": "106"
+  },
+  "abstract_inverted_index": null
+ },
+ {
+  "id": "https://openalex.org/W1006",
+  "doi": null,
+  "display_name": "Review of: a manuscript",
+  "publication_year": 2023,
+  "type": "peer-review",
+  "authorships": [
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000001",
+     "display_name": "Ana M. Ruiz-Moreno",
+     "orcid": "https://orcid.org/0000-0002-1825-0097"
+    },
+    "institutions": []
+   }
+  ],
+  "primary_location": {
+   "landing_page_url": null,
+   "source": {
+    "display_name": "Publons",
+    "type": "repository",
+    "host_organization_name": null
+   }
+  },
+  "biblio": {
+   "volume": null,
+   "issue": null,
+   "first_page": null,
+   "last_page": null
+  },
+  "abstract_inverted_index": null
+ },
+ {
+  "id": "https://openalex.org/W1007",
+  "doi": null,
+  "display_name": "Solar energy in agriculture",
+  "publication_year": 2021,
+  "type": "book-chapter",
+  "authorships": [
+   {
+    "author_position": "middle",
+    "author": {
+     "id": "https://openalex.org/A5000000001",
+     "display_name": "Ana M. Ruiz-Moreno",
+     "orcid": "https://orcid.org/0000-0002-1825-0097"
+    },
+    "institutions": []
+   }
+  ],
+  "primary_location": {
+   "landing_page_url": null,
+   "source": {
+    "display_name": "Lecture Notes in Energy",
+    "type": "book series",
+    "host_organization_name": "Springer"
+   }
+  },
+  "biblio": {
+   "volume": null,
+   "issue": null,
+   "first_page": "1",
+   "last_page": "20"
+  },
+  "abstract_inverted_index": null
+ }
+]

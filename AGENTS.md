@@ -95,7 +95,12 @@ projects are topics with details in `topicproject`
 photos: `helpers/authorphoto_helper.php`, files in
 `AIGAION_ATTACHMENT_DIR/authorphotos/`, served by `export/authorphoto`, set
 by `authors/photo`. ORCID, Scholar and OpenAlex ids: table `authorprofile`
-(`libraries/authorprofile_db.php`), in the author form.
+(`libraries/authorprofile_db.php`), in the author form. They feed the
+import from OpenAlex (`import/works`, `helpers/openalex_helper.php`), whose
+works go through the usual import review. The dev stack defines
+`AIGAION_OPENALEX_FIXTURES`, so tests read OpenAlex from
+`tests/fixtures/openalex_works.json`; production may define
+`AIGAION_OPENALEX_KEY` in `index.php`.
 
 Userfields (`aigaionengine/helpers/my_userfields.php`):
 

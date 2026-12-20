@@ -1,7 +1,8 @@
 #!/bin/sh
 # The repository is mounted read-only at /src. It is served from /srv/aigaion
 # through symlinks, so the container can have its own index.php (generated
-# from index.php.templ) without touching the checkout.
+# from index.php.templ) without touching the checkout. OpenAlex is replaced by
+# a fixture file, so that tests do not depend on the network.
 set -e
 
 rm -rf /srv/aigaion
@@ -22,6 +23,7 @@ sed -E \
     -e "s#define\('AIGAION_WEBCONTENT_URL', *'[^']*'\)#define('AIGAION_WEBCONTENT_URL', '${AIGAION_ROOT_URL}webcontent/')#" \
     -e "s#define\('AIGAION_WEBCONTENT_DIR', *'[^']*'\)#define('AIGAION_WEBCONTENT_DIR', '/srv/aigaion/webcontent/')#" \
     -e "s#^//define\('AIGAION_ATTACHMENT_DIR', *'[^']*'\)#define('AIGAION_ATTACHMENT_DIR', '/var/lib/aigaion/attachments')#" \
+    -e "/define\('AIGAION_ROOT_URL'/a define('AIGAION_OPENALEX_FIXTURES', '/src/tests/fixtures/openalex_works.json');" \
     /src/index.php.templ > /srv/aigaion/index.php
 
 # Fail early if the template changed and a value was not replaced

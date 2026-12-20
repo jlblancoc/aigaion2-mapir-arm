@@ -82,6 +82,10 @@ if ($userlogin->hasRights('publication_edit'))
     echo anchor('authors/addsynonym/'.$author->author_id, __('add synonym'), array('title' => __('Add synonym for this author'), 'class' => 'button secondary'))."\n";
   }
   echo anchor('authors/delete/'.$author->author_id, __('delete'), array('title' => __('Delete this author'), 'class' => 'button secondary danger'))."\n";
+  if ($profile->orcid != '' || $profile->openalex != '') {
+    echo form_open('import/works', array('class' => 'inline_form'))."<input type='hidden' name='author_id' value='".intval($author->author_id)."' />"
+      ."<button type='submit' class='secondary' title='".e(__('Find the publications of this author in OpenAlex'))."'>".__('Import publications')."</button></form>\n";
+  }
 }
 if ($userlogin->hasRights('bookmarklist')) {
   echo anchor('bookmarklist/addauthor/'.$author->author_id, __('BookmarkAll'), array('class' => 'button secondary'))."\n";

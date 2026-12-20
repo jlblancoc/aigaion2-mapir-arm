@@ -82,6 +82,25 @@ class Authorprofile_db {
       .$CI->db->escape($orcid).", ".$CI->db->escape($scholar).", ".$CI->db->escape($openalex).")");
   }
 
+  /** The names of the stored authors that have identifiers, as BibTeX writes them ("von Surname, Jr,
+      First"), by OpenAlex id and by ORCID iD. */
+  function knownNames()
+  {
+    $CI = &get_instance();
+    $Q = $CI->db->query("SELECT p.orcid, p.openalex, a.firstname, a.von, a.surname, a.jr FROM ".$this->table()." p, "
+                        .AIGAION_DB_PREFIX."author a WHERE a.author_id = p.author_id");
+    $names = array();
+    foreach ($Q->result() as $row) {
+      $name = trim($row->von.' '.$row->surname).($row->jr != '' ? ', '.$row->jr : '').($row->firstname != '' ? ', '.$row->firstname : '');
+      foreach (array($row->openalex, $row->orcid) as $id) {
+        if ($id != '') {
+          $names[$id] = $name;
+        }
+      }
+    }
+    return $names;
+  }
+
   /** After merging author $from into $to: $to keeps its identifiers and takes those it lacked. */
   function authorMerged($from, $to)
   {

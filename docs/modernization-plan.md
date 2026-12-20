@@ -25,8 +25,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      and the thumbnails, the form layout except choosing topics in it,
      and attachments by drag and drop. Next the bulk import preview.
   4. Research groups and projects (requested by the group, see its
-     section): DONE for research groups, projects, author photos and
-     identifiers. Next the import from ORCID/OpenAlex.
+     section): DONE for research groups, projects, author photos,
+     identifiers and the OpenAlex import. Next the production data.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -465,8 +465,14 @@ publications of all its members loaded and deduplicated.
   read from an address or the bare id and linked from the author page
   (`libraries/authorprofile_db.php`, table `authorprofile`). Both follow
   merges.
-- [ ] Import from ORCID/OpenAlex with a preview table (new, already there as
-  #id, possible duplicate), which also covers the bulk import preview.
+- [x] DONE (tested): import from OpenAlex, by OpenAlex author id or ORCID iD
+  (`import/works`, also a button on the author page), with a preview table:
+  new, already stored (same DOI, or same title and year), possibly stored
+  (same title a year apart), repeated in the list (a preprint of a listed
+  paper) or not a publication. The chosen works become BibTeX and go
+  through the usual import review; authors with stored identifiers are
+  recognized (`helpers/openalex_helper.php`). The dev stack reads OpenAlex
+  from `tests/fixtures/openalex_works.json`.
 - [ ] Production data, after the group approves the member list: the
   group, its members and photos, author merges, imports and publication
   dedupe. The list of 33 people was approved on 2026-12-20, and a backup

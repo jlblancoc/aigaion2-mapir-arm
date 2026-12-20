@@ -12,7 +12,8 @@ if (!isset($content)||($content==null))
 <div class='publication'>
   <div class='header'><?php echo __('Import publications'); ?></div>
   <p>
-    <?php echo sprintf(__('Paste the entries (%s) to import in the text area below and then press "%s"'), implode(', ',$importTypes), __('Import'));?>. </p>
+    <?php echo sprintf(__('Paste the entries (%s) to import in the text area below and then press "%s"'), implode(', ',$importTypes), __('Import'));?>. </p>
+  <p><?php echo sprintf(__('Or bring the publications of an author from %s.'), anchor('import/works', __('OpenAlex or ORCID'))); ?></p>
 <?php
   //open the edit form
   $formAttributes     = array('ID' => 'import_form');
