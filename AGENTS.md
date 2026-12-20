@@ -159,7 +159,9 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   author picker, the author page and `authors/duplicates`. Names written
   "First Last" are split by `author_db->guessNameParts()` (picker) and
   `getOrSetByParsedName()` (import), not by the BibTeX rule. Change the
-  unit tests along with them.
+  unit tests along with them. Possible duplicate publications (same DOI,
+  or `title_match_similar()` in the same year) come from
+  `publication_db->findDuplicates()`, checked on prefill and on save.
 - Merging authors deletes the merged id and records it in `authorredirect`.
   Pages that show an author load it with `author_db->getCurrentByID()`, so
   old links keep working; code that changes data uses `getByID()`.

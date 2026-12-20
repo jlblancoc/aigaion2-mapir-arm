@@ -36,6 +36,26 @@ $formAttributes     = array('ID' => 'publication_'.$publication->pub_id.'_review
 ?>    
     <table class='publication_review_form' width='100%'>
 <?php
+    //publications that may be the same one
+    if (!empty($review['duplicates']))
+    {
+?>
+      <tr>
+        <td colspan = 2>
+          <div class='errormessage duplicates'><?php echo __('This publication may already be in the database:'); ?>
+            <ul>
+<?php foreach ($review['duplicates'] as $other): ?>
+              <li><?php echo anchor('publications/show/'.$other->pub_id, e($other->title), array('target' => '_blank')).' ('.e($other->year).')'
+                .' <span class="muted">'.($other->reason == 'doi' ? __('same DOI') : __('similar title')).'</span>'; ?></li>
+<?php endforeach; ?>
+            </ul>
+            <?php echo __('Save it anyway only if it is a different publication.'); ?>
+          </div>
+        </td>
+      </tr>
+<?php
+    }
+
     //cite id review
     if ($review['bibtex_id'] != null)
     {
@@ -132,7 +152,8 @@ $formAttributes     = array('ID' => 'publication_'.$publication->pub_id.'_review
   </table>
 
 <?php
-  echo form_submit('publication_submit', 'Submit')."\n";
+  echo form_submit('publication_submit', empty($review['duplicates']) ? __('Submit') : __('Save anyway'))."\n";
+  echo "<button type='button' class='secondary' onclick='history.back()'>".__('Back to the form')."</button>\n";
   echo form_close()."\n";
 ?>
 </div>

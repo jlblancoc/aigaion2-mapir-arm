@@ -780,8 +780,18 @@ class Publications extends Controller {
         //review keywords
         $review['keywords']  = $this->keyword_db->review($publication->keywords);
 
+        //publications that may be the same one: when adding, or when the title, year or DOI change
+        $review['duplicates'] = array();
+        if ($oldpublication == null || $edit_type == 'add'
+            || $oldpublication->title != $publication->title || $oldpublication->year != $publication->year
+            || strtolower(trim($oldpublication->doi)) != strtolower(trim($publication->doi)))
+        {
+          $review['duplicates'] = $this->publication_db->findDuplicates($publication);
+        }
+
         if (($review['bibtex_id']   != null) ||
-            ($review['keywords']  != null)) 
+            ($review['keywords']  != null) ||
+            (count($review['duplicates']) > 0)) 
         {
           $bReview = true;
           $review['edit_type'] = $edit_type;

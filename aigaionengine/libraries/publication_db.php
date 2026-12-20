@@ -1342,29 +1342,47 @@ class Publication_db {
         return array($finalnormal,$xref);
     }
     
-    /** Stored publications that are likely the same as $publication: the same DOI, or the same title
-        (compared as cleanTitle() does) and year. Returns rows with pub_id, title and year. */
+    /** Stored publications that are likely the same as $publication: the same DOI, the same title (as
+        title_match_similar() compares them: a few typos or a missing subtitle) in the same year, or the
+        same title when the year is not known. Returns up to 5 rows with pub_id, title, year and reason
+        ('doi' or 'title'). */
     function findDuplicates($publication) {
       $CI = &get_instance();
       $CI->load->helper('bibtexutf8');
       $CI->load->helper('cleanname');
+      $CI->load->helper('title_match');
       $conditions = array();
-      $doi = trim((string) $publication->doi);
+      $doi = strtolower(trim((string) $publication->doi));
       if ($doi != '') {
-        $conditions[] = "LOWER(doi) = ".$CI->db->escape(strtolower($doi));
+        $conditions[] = "LOWER(doi) = ".$CI->db->escape($doi);
       }
-      $title = cleanTitle(bibCharsToUtf8FromString($publication->title));
+      $title = bibCharsToUtf8FromString((string) $publication->title);
+      $year = trim((string) $publication->year);
       if (trim($title) != '') {
-        $conditions[] = "(cleantitle = ".$CI->db->escape($title)
-          .(trim($publication->year) != '' ? " AND year = ".$CI->db->escape(trim($publication->year)) : "").")";
+        $conditions[] = ($year != '') ? "year = ".$CI->db->escape($year) : "cleantitle = ".$CI->db->escape(cleanTitle($title));
       }
       if (!$conditions) {
         return array();
       }
-      $Q = $CI->db->query("SELECT pub_id, title, year FROM ".AIGAION_DB_PREFIX."publication
+      $Q = $CI->db->query("SELECT pub_id, title, year, doi FROM ".AIGAION_DB_PREFIX."publication
                            WHERE pub_id != ".intval($publication->pub_id)." AND (".implode(" OR ", $conditions).")
-                           ORDER BY pub_id LIMIT 5");
-      return $Q->result();
+                           ORDER BY pub_id");
+      $result = array();
+      foreach ($Q->result() as $row) {
+        if ($doi != '' && strtolower(trim($row->doi)) == $doi) {
+          $row->reason = 'doi';
+        } else if (trim($title) != '' && title_match_similar($title, bibCharsToUtf8FromString($row->title))) {
+          $row->reason = 'title';
+        } else {
+          continue;
+        }
+        unset($row->doi);
+        $result[] = $row;
+        if (count($result) == 5) {
+          break;
+        }
+      }
+      return $result;
     }
 
     /*

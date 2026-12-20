@@ -20,8 +20,9 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      for phones, the login and the instant search in the header, the
      author page with its embed-link builder, and the filter bar of the
      publication lists.
-  3. The rest of Phase 3: duplicate-publication check on save,
-     autocomplete for journals and keywords, generated thumbnails.
+  3. The rest of Phase 3: DONE for the duplicate-publication check on
+     save. Next autocomplete for journals and keywords, generated
+     thumbnails.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -322,9 +323,12 @@ redirect. The surviving record uses the spelling the person prefers.
     saved (`author_db->formValue()`).
   - Warns when a publication with the same DOI, or the same title and year,
     is already there (`publication_db->findDuplicates()`).
-- [ ] Duplicate-publication check on save: same DOI, or a similar normalized
-  title in the same year. Today only import checks titles, and only for
-  exact equality.
+- [x] DONE (tested): duplicate-publication check on save: the same DOI, or
+  a similar title in the same year (`helpers/title_match_helper.php`: markup,
+  accents and punctuation ignored, a few typos or a missing subtitle, but
+  other numbers tell parts apart). The review step lists them, with "Save
+  anyway". Edits are checked only when the title, year or DOI change. The
+  bulk import still compares exact titles.
 - [ ] Autocomplete from existing data for journal, booktitle, publisher,
   series, school, institution, location and keywords. Suggest the most used
   spelling of each journal.

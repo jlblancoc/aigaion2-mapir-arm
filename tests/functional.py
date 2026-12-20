@@ -293,6 +293,36 @@ def test_prefill(admin):
           'other text gives a message and the empty form')
 
 
+def test_duplicate_on_save(admin):
+    print('Saving a publication that may already be there')
+    count = value('SELECT COUNT(*) FROM publication')
+    form = publication_form(admin)
+    for name, v in (('title', 'Large-scale mapping and localization with sparse landmarks.'), ('year', '2024'),
+                    ('bibtex_id', 'functestdup2024'), ('journal', 'Test Journal'), ('pubform_authors', '1')):
+        form.set(name, v)
+    page = admin.request('publications/commit', form.fields)
+    check('may already be in the database' in page and 'publications/show/1' in page and 'similar title' in page
+          and value('SELECT COUNT(*) FROM publication') == count, 'a similar title of the same year asks first')
+    review = Form(page, 'publications/commit')
+    check(review.get('submit_type') == 'review' and review.get('title') == form.get('title'), 'the review keeps the entry')
+    admin.request('publications/commit', review.fields)
+    check(value("SELECT COUNT(*) FROM publication WHERE bibtex_id = 'functestdup2024'") == '1',
+          'and saves it when confirmed')
+
+    form = publication_form(admin)
+    doi = value('SELECT doi FROM publication WHERE pub_id = 1')
+    for name, v in (('title', 'Another Functional Test Title'), ('year', '2025'), ('bibtex_id', 'functestdup2025'),
+                    ('journal', 'Test Journal'), ('doi', doi.upper()), ('pubform_authors', '1')):
+        form.set(name, v)
+    page = admin.request('publications/commit', form.fields)
+    check('same DOI' in page and 'publications/show/1' in page, 'the same DOI asks first, whatever its case')
+
+    form = publication_form(admin, 1)
+    form.set('note', 'saved again')
+    page = admin.request('publications/commit', form.fields)
+    check('may already be in the database' not in page, 'editing without changing title, year or DOI does not ask')
+
+
 def test_suggest(admin):
     print('Suggestions of the header search')
     import json
@@ -540,6 +570,7 @@ def main():
     test_import_with_review(admin)
     test_import_review_names(admin)
     test_prefill(admin)
+    test_duplicate_on_save(admin)
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
