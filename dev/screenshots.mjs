@@ -128,6 +128,9 @@ async function main() {
   };
   const outDir = args.shift();
   const guest = args.includes('--guest');
+  if (!guest && !/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(ROOT)) {
+    throw new Error('Use --guest for a site other than the local stack: the admin login is only for that');
+  }
   const width = Number(opt('width', 1280));
   const height = Number(opt('height', 900));
   const pages = args.filter((a) => !a.startsWith('--'));
