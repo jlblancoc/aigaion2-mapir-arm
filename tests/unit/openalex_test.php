@@ -15,7 +15,13 @@ foreach (json_decode(file_get_contents('tests/fixtures/openalex_works.json'), tr
 check_same('Article', openalex_pub_type($works['W1001']), 'a journal article');
 check_same('Inproceedings', openalex_pub_type($works['W1005']), 'a conference paper');
 check_same('Phdthesis', openalex_pub_type($works['W1003']), 'a thesis');
-check_same('Misc', openalex_pub_type($works['W1004']), 'a preprint');
+check_same('Unpublished', openalex_pub_type($works['W1004']), 'a preprint');
+$copy = $works['W1001'];
+$copy['primary_location']['source'] = array('display_name' => 'Zenodo', 'type' => 'repository');
+check_same('Misc', openalex_pub_type($copy), 'a copy in a repository');
+$copy['primary_location']['source'] = array('display_name' => 'TechRxiv', 'type' => 'repository');
+check_same('Unpublished', openalex_pub_type($copy), 'an article in a preprint server');
+check_same('Preprint, TechRxiv', openalex_preprint_note($copy, 'TechRxiv'), 'the note of a preprint without arXiv id');
 check_same('Incollection', openalex_pub_type($works['W1007']), 'a book chapter');
 check_same('', openalex_pub_type($works['W1006']), 'a peer review is not a publication');
 check_same('10.9999/oa.2025.1', openalex_doi($works['W1001']), 'the DOI without its address, in lowercase');
@@ -31,7 +37,8 @@ check_contains('author = {Tomás Ortega Vidal and Ruiz Moreno, Ana María}',
     openalex_bibtex($works['W1005'], array('0000-0002-1825-0097' => 'Ruiz Moreno, Ana María')), 'or by ORCID iD');
 check_contains("booktitle = {IEEE International Conference on Robotics and Automation (ICRA)},\n  publisher = {IEEE},\n  pages = {100--106},\n  url = {https://example.org/icra/100},",
     openalex_bibtex($works['W1005']), 'a conference paper, with its pages and address');
-check_contains("howpublished = {arXiv (Cornell University)},\n  note = {Preprint},", openalex_bibtex($works['W1004']), 'a preprint');
+check_contains("@unpublished{", openalex_bibtex($works['W1004']), 'a preprint');
+check_contains("note = {arXiv preprint 2401.00001},", openalex_bibtex($works['W1004']), 'with its arXiv id');
 
 $stored = array(
     (object) array('pub_id' => 1, 'title' => 'Large-Scale Mapping \& Localization with Sparse Landmarks', 'year' => '2024', 'doi' => '10.1000/test.2024.001'),

@@ -590,7 +590,7 @@ function getPublicationTypes()
           		 "Phdthesis"      => __('Phdthesis'),
           		 "Proceedings"    => __('Proceedings'),
           		 "Techreport"     => __('Techreport'),
-          		 "Unpublished"    => __('Unpublished'));
+          		 "Unpublished"    => __('Unpublished (preprint)'));
 }
 
 

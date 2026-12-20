@@ -136,7 +136,7 @@ function metadata_fields($csl, $arxiv = '')
     $type = isset($csl['type']) ? strtolower($csl['type']) : '';
     $pub_type = isset($types[$type]) ? $types[$type] : 'Misc';
     if ($arxiv != '') {
-        $pub_type = 'Article';
+        $pub_type = 'Unpublished';  // BibTeX's type for preprints
     }
     $container = isset($csl['container-title']) ? metadata_text($csl['container-title']) : '';
     $publisher = isset($csl['publisher']) ? metadata_text($csl['publisher']) : '';
@@ -197,7 +197,8 @@ function metadata_fields($csl, $arxiv = '')
                 }
             }
         }
-        $f['journal'] = 'arXiv preprint '.$arxiv.$category;
+        unset($f['howpublished']);
+        $f['note'] = 'arXiv preprint '.$arxiv.$category;
         $f['url'] = 'https://arxiv.org/abs/'.$arxiv;
         $f['doi'] = '10.48550/arXiv.'.$arxiv;
         $f['month'] = '';

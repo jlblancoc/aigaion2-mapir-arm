@@ -501,13 +501,13 @@ function mapir_export_typenames()
                  'Incollection'  => 'Chapters in Edited Books',
                  'Inproceedings' => 'Conferences',
                  'Proceedings'   => 'Edited Proceedings',
+                 'Unpublished'   => 'Preprints',
                  'Misc'          => 'Patents',
                  'Phdthesis'     => 'PhD Theses',
                  'Manual'        => 'Manuals',
                  'Mastersthesis' => 'Master Theses',
                  'Techreport'    => 'Technical Reports',
-                 'Booklet'       => 'Booklets',
-                 'Unpublished'   => 'Unpublished Works');
+                 'Booklet'       => 'Booklets');
 }
 
 /** Short form of an author's name in the embedded publication lists: the initials of the
@@ -586,6 +586,8 @@ function mapir_export_image_entry($pub, $pathaigaion, $withlinks, $pubtype, $hid
     }
     $hasURL = isset($pub->url) && strlen($pub->url) > 0;
     $hasNOTE = isset($pub->note) && strlen($pub->note) > 0;
+    // The note of a preprint says where it was posted ("arXiv preprint ..."): it goes where the venue does
+    $noteIsVenue = $hasNOTE && $pub->pub_type == 'Unpublished';
 
     echo ($hide_bullets ? '<li class="aigaion_nobulletpubline">' : '<li class="aigaion_publine">')."\n";
     echo '<div class="aigaion_publication">'."\n";
@@ -617,7 +619,7 @@ function mapir_export_image_entry($pub, $pathaigaion, $withlinks, $pubtype, $hid
         echo ' <a class="aigaion_enlace" href="'.$esc($pub->url).'" target="_blank" rel="noopener">';
     }
     echo strval($pub->title);
-    if ($hasNOTE) {
+    if ($hasNOTE && !$noteIsVenue) {
         echo ' ['.$pub->note.']';
     }
     if ($hasURL) {
@@ -631,6 +633,9 @@ function mapir_export_image_entry($pub, $pathaigaion, $withlinks, $pubtype, $hid
     }
     if (stripos($pubtype, 'Misc') !== false || stripos($pubtype, 'Patents') !== false) {
         echo strval($pub->howpublished).', ';
+    }
+    if ($noteIsVenue) {
+        echo strval($pub->note).', ';
     }
     if (stripos($pub->title, '(in spanish)') !== false) {
         echo '<img src="'.$pathaigaion.'/export_css/espania.gif" title="(in spanish)" width="16" alt="(in spanish)"> ';

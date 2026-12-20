@@ -125,7 +125,10 @@ function openalex_pub_type($work)
             if ($sourceType == 'conference' || $rawType == 'proceedings-article') {
                 return 'Inproceedings';
             }
-            return ($sourceType == 'repository') ? 'Misc' : 'Article';
+            if ($sourceType == 'repository') {
+                return openalex_preprint_server($source) ? 'Unpublished' : 'Misc';
+            }
+            return 'Article';
         case 'book-chapter':
         case 'reference-entry':
             return 'Incollection';
@@ -136,10 +139,29 @@ function openalex_pub_type($work)
         case 'report':
             return 'Techreport';
         case 'preprint':
+            return 'Unpublished';  // BibTeX's type for preprints
         case 'standard':
             return 'Misc';
     }
     return '';
+}
+
+/** Whether a source is a preprint server (arXiv, TechRxiv, SSRN...), rather than a repository of copies. */
+function openalex_preprint_server($source)
+{
+    $name = isset($source['display_name']) ? (string) $source['display_name'] : '';
+    return preg_match('/rxiv|\bSSRN\b|Research Square|Preprints\.org/i', $name) == 1;
+}
+
+/** The note of a preprint: "arXiv preprint <id>", as the group writes it, or where it was posted. */
+function openalex_preprint_note($work, $venue)
+{
+    $landing = isset($work['primary_location']['landing_page_url']) ? (string) $work['primary_location']['landing_page_url'] : '';
+    $id = '([0-9]{4}\.[0-9]{4,5}|[a-z-]+(?:\.[A-Z]{2})?/[0-9]{7})';
+    if (preg_match('#^10\.48550/arxiv\.'.$id.'$#i', openalex_doi($work), $m) || preg_match('#arxiv\.org/abs/'.$id.'#i', $landing, $m)) {
+        return 'arXiv preprint '.$m[1];
+    }
+    return ($venue != '') ? 'Preprint, '.$venue : 'Preprint';
 }
 
 /** The DOI of a work, without the address part, in lowercase. */
@@ -213,11 +235,11 @@ function openalex_bibtex($work, $known = array())
         case 'Techreport':
             $fields['institution'] = ($publisher != '') ? $publisher : $venue;
             break;
+        case 'Unpublished':
+            $fields['note'] = openalex_preprint_note($work, $venue);
+            break;
         default:
             $fields['howpublished'] = $venue;
-            if ($work['type'] == 'preprint') {
-                $fields['note'] = 'Preprint';
-            }
     }
     $biblio = isset($work['biblio']) && is_array($work['biblio']) ? $work['biblio'] : array();
     if (!empty($biblio['volume'])) {
@@ -315,7 +337,7 @@ function openalex_sort(&$works)
 {
     $rank = function ($work) {
         $type = openalex_pub_type($work);
-        return ($type == '') ? 3 : (($type == 'Misc') ? 2 : 1);
+        return ($type == '') ? 3 : (($type == 'Misc' || $type == 'Unpublished') ? 2 : 1);
     };
     usort($works, function ($a, $b) use ($rank) {
         $c = $rank($a) - $rank($b);

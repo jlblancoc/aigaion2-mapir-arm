@@ -77,7 +77,7 @@ function translateType ($type, $ucfirst=false) {
           		 "Phdthesis"      => __('Phdthesis'),
           		 "Proceedings"    => __('Proceedings'),
           		 "Techreport"     => __('Techreport'),
-          		 "Unpublished"    => __('Unpublished'));
+          		 "Unpublished"    => __('Unpublished (preprint)'));
   
   
   if (array_key_exists ($type, $types)) {

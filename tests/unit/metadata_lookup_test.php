@@ -57,8 +57,9 @@ check_same('9783319673608', $r['fields']['isbn'], 'the first ISBN');
 check_same('Jörg', $r['authors'][1]['given'], 'names keep their accents');
 
 $r = metadata_fields(fixture('csl_arxiv.json'), '1706.03762');
-check_same('Article', $r['pub_type'], 'arXiv preprint');
-check_same('arXiv preprint 1706.03762 [cs.CL]', $r['fields']['journal'], 'as the group writes it');
+check_same('Unpublished', $r['pub_type'], 'arXiv preprint');
+check_same('arXiv preprint 1706.03762 [cs.CL]', $r['fields']['note'], 'as the group writes it');
+check_same(false, isset($r['fields']['howpublished']) || isset($r['fields']['journal']), 'no venue fields');
 check_same('https://arxiv.org/abs/1706.03762', $r['fields']['url'], 'its link');
 check_same('10.48550/arXiv.1706.03762', $r['fields']['doi'], 'its DOI');
 check_same(false, isset($r['fields']['month']), 'no month');
