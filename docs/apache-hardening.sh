@@ -4,7 +4,8 @@
 #   sudo sh /home/ingmec/aigaion2/docs/apache-hardening.sh
 #
 # - Adds /etc/apache2/conf-available/aigaion-hardening.conf and enables it: denies .git, tests/, dev/,
-#   docs/, the engine folders and the sample config, and turns off folder listings for the app. The
+#   docs/, the engine folders, the attachments (the app serves them, checking the access rights) and the
+#   sample config, and turns off folder listings for the app. The
 #   checkout's .htaccess does the same, but only while the site allows "AllowOverride All".
 # - In security.conf: ServerTokens Prod and ServerSignature Off (no Apache/OS version in headers and error
 #   pages). This affects the whole server.
@@ -37,7 +38,7 @@ undo() {
 cat > "$NEW" <<'EOF'
 # Defense in depth for Aigaion (docs/server-hardening.md in its repository): what the checkout's .htaccess
 # hides is denied here too, so that it does not depend on AllowOverride. Covers /aigaion2/ and /aigaion/.
-<LocationMatch "^/aigaion2?/((aigaionengine|codeigniter|tests|dev|docs|nbproject)(/|$)|\.git|(sample_index\.php|index\.php\.templ)$)">
+<LocationMatch "^/aigaion2?/((aigaionengine|codeigniter|tests|dev|docs|nbproject|attachments)(/|$)|\.git|(sample_index\.php|index\.php\.templ)$)">
     Require all denied
 </LocationMatch>
 <Directory /var/www/aigaion2>
@@ -66,7 +67,7 @@ for path in index.php/topics \
     [ "$code" = 200 ] || failed="$failed $path"
 done
 for path in .git/HEAD tests/run_unit.php dev/compose.yaml docs/server-hardening.md \
-            aigaionengine/config/database.php sample_index.php export_css/; do
+            aigaionengine/config/database.php sample_index.php export_css/ attachments/index.html; do
     code=$(status "$path")
     echo "$code $path"
     case "$code" in

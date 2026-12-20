@@ -1,7 +1,9 @@
 # The server serves this checkout as it is: hide what is not part of the site. No folder listings, no git
 # repository, and no scripts or documents of the tests, the development stack and the docs (the test
 # fixtures stay reachable: the tests fetch some of them over HTTP). Needs "AllowOverride All".
+# The attachments folder, when it is in the checkout, only through the app, which checks the access rights.
 Options -Indexes
 RedirectMatch 404 "^(?!.*/index\.php/).*/\.git"
 RedirectMatch 404 "^(?!.*/index\.php/).*/(tests|dev|docs|nbproject)/.*\.(php|sh|py|mjs|md|sql|yaml|yml|conf|txt)$"
 RedirectMatch 404 "^(?!.*/index\.php/).*/(sample_index\.php|index\.php\.templ)$"
+RedirectMatch 404 "^(?!.*/index\.php/).*/attachments/"

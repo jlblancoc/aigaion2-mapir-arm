@@ -11,22 +11,26 @@ four requests per second to them fill the pool.
 Apply one at a time, reload, and check `error.log` (lines `mod_qos(0xx)`)
 and the embedded lists of the group's web pages.
 
-## 1. Per-IP limits on the expensive routes (mod_qos, already installed)
+## 1. Per-IP limits (mod_qos, already installed)
 
-Global configuration (for instance `/etc/apache2/conf-available/qos-aigaion.conf`,
-then `a2enconf qos-aigaion`). The pattern covers `/aigaion2/` and `/aigaion/`.
-
-```apache
-QS_ErrorResponseCode 429
-SetEnvIf Request_URI "^/aigaion2?/index\.php/(export/(?!thumbnail|authorphoto|grouplogo)|search/|rss/|researchgroups/show|authors/show|topics/single|publications/showlist|login/)" QS_EventRequest=1 QS_Limit=1
-# The university network shares a few addresses (NAT): leave it out
-SetEnvIf Remote_Addr "^150\.214\." !QS_Limit !QS_EventRequest
-# At most 4 such requests at once and 120 per minute per address
-QS_ClientEventRequestLimit 4
-QS_ClientEventLimitCount 120 60
-# Exports and searches never take more than 8 of the 12 PHP workers
-QS_LocRequestLimitMatch "^/aigaion2?/index\.php/(export|search|rss)/" 8
+```sh
+sudo sh /home/ingmec/aigaion2/docs/apache-qos.sh
 ```
+
+It adds and enables `/etc/apache2/conf-available/aigaion-qos.conf` and
+restarts Apache (mod_qos needs a full restart for new client rules: a
+second or two without service for every site of the server). It counts
+only the pages the app builds, not the images it serves nor static files,
+and leaves out the university's network (150.214.x.x). For any other
+address: at most 6 such requests at once (one address cannot take all 12
+PHP workers, and a browser never opens more than 6 connections to a host),
+and more than 240 within a minute block the address for the rest of that
+minute, for the whole server. Refused requests get 429. The numbers are at
+the top of the script.
+
+Tested with mod_qos in the dev stack: the concurrency limit, the block and
+the exemption work. `QS_ClientEventPerSecLimit` (slowing down instead of
+refusing) had no effect there, so the script does not use it.
 
 ## 2. PHP-FPM pool of the app
 
