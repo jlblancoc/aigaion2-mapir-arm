@@ -1441,7 +1441,9 @@ h1.profile_name {
 .profile_actions {
   display         : flex;
   flex-wrap       : wrap;
+  justify-content : flex-end;
   gap             : 0.4em;
+  flex            : 0 1 20em;
 }
 .profile_actions a.button {
   font-size       : 0.9em;
@@ -1669,6 +1671,98 @@ details.danger_zone > summary {
 button.danger {
   background      : var(--danger);
   border-color    : var(--danger);
+}
+
+/* Topics and research projects */
+.breadcrumb {
+  font-size       : 0.9em;
+  color           : var(--muted);
+  margin-bottom   : 0.4em;
+}
+.topic_avatar {
+  background      : var(--accent-light);
+  color           : var(--accent-dark);
+}
+.badge {
+  display         : inline-block;
+  vertical-align  : middle;
+  font-size       : 0.55em;
+  font-weight     : 600;
+  padding         : 0.2em 0.7em;
+  border-radius   : 999px;
+  background      : #e3f4e8;
+  color           : #1e6b35;
+}
+.project_card .badge {
+  font-size       : 0.82em;
+}
+.badge.secondary {
+  background      : var(--row-alt);
+  color           : var(--muted);
+}
+.project_title_line {
+  font-size       : 1.08em;
+  margin-bottom   : 0.2em;
+}
+a.project_card, a.project_card:link, a.project_card:visited {
+  display         : flex;
+  flex-direction  : column;
+  gap             : 0.35em;
+  color           : var(--text);
+  text-decoration : none;
+}
+a.project_card:hover {
+  border-color    : var(--accent);
+}
+.project_card_head {
+  display         : flex;
+  justify-content : space-between;
+  align-items     : baseline;
+  gap             : 0.5em;
+}
+.project_acronym {
+  font-size       : 1.15em;
+  font-weight     : 700;
+  color           : var(--accent-dark);
+}
+.project_years {
+  color           : var(--muted);
+  white-space     : nowrap;
+}
+.project_card_foot {
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : center;
+  gap             : 0.3em 0.8em;
+  margin-top      : auto;
+}
+details.projectbox {
+  margin          : 0.4em 0;
+  border          : 1px solid var(--border);
+  border-radius   : 8px;
+  padding         : 0.4em 0.8em;
+  max-width       : 46em;
+}
+details.projectbox > summary {
+  cursor          : pointer;
+}
+.project_fields {
+  display         : grid;
+  grid-template-columns: 1fr 1fr;
+  gap             : 0.5em 1em;
+  margin-top      : 0.6em;
+}
+.project_fields label {
+  display         : flex;
+  flex-direction  : column;
+  gap             : 0.15em;
+  font-weight     : 600;
+}
+.project_fields label.wide {
+  grid-column     : 1 / 3;
+}
+.project_fields input, .project_fields select {
+  font-weight     : normal;
 }
 
 /* Quartiles and terciles as bars */

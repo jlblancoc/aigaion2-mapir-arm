@@ -88,7 +88,10 @@ Research groups (`controllers/researchgroups.php`,
 with a role and optional years of membership. Their publications are those of
 the members from those years. Merging or deleting an author carries its
 memberships and photo along (`author_db->authorGone()`). Not to be confused
-with the user groups of the access levels (`groups`, `group_db`). Author
+with the user groups of the access levels (`groups`, `group_db`). Research
+projects are topics with details in `topicproject`
+(`libraries/project_db.php`, edited in the topic form, listed by
+`topics/projects`). Author
 photos: `helpers/authorphoto_helper.php`, files in
 `AIGAION_ATTACHMENT_DIR/authorphotos/`, served by `export/authorphoto`.
 

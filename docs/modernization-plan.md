@@ -25,8 +25,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      and the thumbnails, the form layout except choosing topics in it,
      and attachments by drag and drop. Next the bulk import preview.
   4. Research groups and projects (requested by the group, see its
-     section): DONE for research groups. Next projects, author photos and
-     profiles, and the import from ORCID/OpenAlex.
+     section): DONE for research groups and projects. Next author photos
+     and profiles, and the import from ORCID/OpenAlex.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -453,10 +453,12 @@ publications of all its members loaded and deduplicated.
   author moves its memberships. The charts of every list follow the filter
   bar, which can also show the last N years.
 - [x] DONE: `export/bytopic_tabbed`, and tabs as the default embed for topics.
-- [ ] Projects: in production the projects are topics (CHROMAE, CALRESI,
-  HYCO2BIO...). Mark a topic as a project, with code, title, funder, years
-  and principal investigator, and give it a page like the group one, plus a
-  list of projects.
+- [x] DONE (tested): projects. In production the projects are topics
+  (CHROMAE, CALRESI, HYCO2BIO...): the topic form marks one as a project,
+  with code, title, funder, years, principal investigator and whether the
+  group leads it (`libraries/project_db.php`, table `topicproject`). Topic
+  pages got a profile head like authors and groups, with those details, and
+  `topics/projects` lists current and finished projects.
 - [ ] Author photos (upload or from an address) and profile identifiers
   (ORCID, Google Scholar, OpenAlex) on the author page.
 - [ ] Import from ORCID/OpenAlex with a preview table (new, already there as

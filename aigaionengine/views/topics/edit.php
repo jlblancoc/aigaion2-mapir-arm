@@ -106,6 +106,36 @@ echo $this->load->view('topics/optiontree',
 ?>
             </td>
         </tr>                
+<?php
+    // A topic can be a research project, with its details (libraries/project_db.php)
+    $CI = &get_instance();
+    $CI->load->library('project_db');
+    $project = (!$isAddForm && $topic->topic_id) ? $CI->project_db->getByTopic($topic->topic_id) : null;
+    $pv = function ($field) use ($project) {
+        return e($project != null ? (string) $project->$field : '');
+    };
+?>
+        <tr><td></td>
+            <td>
+              <details class='projectbox' <?php if ($project != null) echo 'open'; ?>>
+                <summary><label><input type='checkbox' name='is_project' value='1' <?php if ($project != null) echo 'checked'; ?>
+                  onclick='if (this.checked) { this.closest("details").open = true; }' /> <?php echo __('This topic is a research project'); ?></label></summary>
+                <div class='project_fields'>
+                  <label><?php echo __('Code or reference'); ?> <input type='text' name='project_code' maxlength='100' value='<?php echo $pv('code'); ?>' placeholder='PID2021-122560OB-I00' /></label>
+                  <label class='wide'><?php echo __('Full title'); ?> <input type='text' name='project_title' maxlength='500' value='<?php echo $pv('title'); ?>' /></label>
+                  <label><?php echo __('Funded by'); ?> <input type='text' name='project_funder' maxlength='255' value='<?php echo $pv('funder'); ?>' placeholder='<?php echo e(__('For instance: MCIN/AEI, European Union')); ?>' /></label>
+                  <label><?php echo __('Principal investigator(s)'); ?> <input type='text' name='project_pi' maxlength='255' value='<?php echo $pv('pi'); ?>' /></label>
+                  <label><?php echo __('From year'); ?> <input type='number' name='project_start' min='1950' max='2200' value='<?php echo $pv('start_year'); ?>' /></label>
+                  <label><?php echo __('To year'); ?> <input type='number' name='project_end' min='1950' max='2200' value='<?php echo $pv('end_year'); ?>' /></label>
+                  <label><?php echo __('The group'); ?> <select name='project_role'>
+                    <option value=''></option>
+                    <option value='lead' <?php if ($project != null && $project->role == 'lead') echo 'selected'; ?>><?php echo __('leads it'); ?></option>
+                    <option value='participant' <?php if ($project != null && $project->role == 'participant') echo 'selected'; ?>><?php echo __('takes part in it'); ?></option>
+                  </select></label>
+                </div>
+              </details>
+            </td>
+        </tr>
         <tr><td>
 <?php
 if ($isAddForm) {

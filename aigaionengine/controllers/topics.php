@@ -153,6 +153,11 @@ class Topics extends Controller {
         if ($commit=='commit') {
             //do delete, redirect somewhere
             $topic->delete();
+            $config = array();
+            if ($this->topic_db->getByID($topic->topic_id, $config) == null) {
+                $this->load->library('project_db');
+                $this->project_db->remove($topic->topic_id);
+            }
             redirect('');
         } else {
             //get output
@@ -258,6 +263,16 @@ class Topics extends Controller {
         Third parameter selects topic_id (default:1)
         or topic name path... for the latter, also see libraries/topic_db#getTopicIDFromNames()
         If topic 1 is chosen, user is redirected to browse/ controller */
+	/** topics/projects: the topics that are research projects, current ones first. */
+	function projects()
+	{
+	    $this->load->library('project_db');
+	    $output  = $this->load->view('header', array('title' => __('Research projects')), true);
+	    $output .= $this->load->view('topics/projects', array('projects' => $this->project_db->getAll()), true);
+	    $output .= $this->load->view('footer', '', true);
+	    $this->output->set_output($output);
+	}
+
 	function single()
 	{
 	    	$topic_structure = array();
@@ -547,7 +562,9 @@ class Topics extends Controller {
                 //this is quite unexpected, I think this should not happen if we have no bugs.
                 appendErrorMessage(__("Commit topic").": ".__("an error occurred").". ".__("Please contact your Aigaion administrator.")."<br/>");
                 redirect('topics/single/'.$topic->topic_id);
-            }
+            }
+            $this->load->library('project_db');
+            $this->project_db->saveFromPost($topic->topic_id);
             //redirect somewhere if commit was successfull
             redirect('topics/single/'.$topic->topic_id);
 

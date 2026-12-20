@@ -493,6 +493,27 @@ def test_similar_authors(admin):
           'the import review offers the same variants for a new spelling')
 
 
+def test_projects(admin):
+    print('Research projects')
+    check('No topic is marked as a research project yet' in Client().request('topics/projects'), 'the list of projects starts empty')
+    form = Form(admin.request('topics/edit/4'), 'topics/commit')
+    check('is_project' in admin.request('topics/edit/4'), 'the topic form can mark it as a project')
+    fields = [f for f in form.fields if not f[0].startswith('project_')] + [
+        ['is_project', '1'], ['project_code', 'PID2021-000001'], ['project_title', 'Control of solar plants'],
+        ['project_funder', 'Some agency'], ['project_pi', 'Someone'], ['project_start', '2021'], ['project_end', '2024'],
+        ['project_role', 'lead']]
+    admin.request('topics/commit', fields)
+    check(sql('SELECT code, start_year, end_year, role FROM topicproject WHERE topic_id = 4') == [['PID2021-000001', '2021', '2024', 'lead']],
+          'its details are stored')
+    page = Client().request('topics/single/4')
+    check('Control of solar plants' in page and 'Finished project' in page and 'bytopic_tabbed/4/' in page,
+          'its page shows them, with the embed builder')
+    listing = Client().request('topics/projects')
+    check('Finished projects (1)' in listing and 'PID2021-000001' in listing, 'and so does the list of projects')
+    admin.request('topics/commit', [f for f in form.fields if not f[0].startswith('project_')])
+    check(sql('SELECT COUNT(*) FROM topicproject WHERE topic_id = 4') == [['0']], 'unmarking it removes the details')
+
+
 def test_research_groups(admin):
     print('Research groups')
     guest = Client()
@@ -749,6 +770,7 @@ def main():
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
+    test_projects(admin)
     test_research_groups(admin)
     test_merge_authors(admin)
     test_guest_rights(admin)

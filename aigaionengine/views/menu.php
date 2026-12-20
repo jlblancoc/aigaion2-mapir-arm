@@ -25,6 +25,7 @@
     <li class="mainmenu"><?php echo anchor('publications', __('All Publications')); ?></li>
     <li class="mainmenu"><?php echo anchor('authors', __('All Authors')); ?></li>
     <li class="mainmenu"><?php echo anchor('researchgroups', __('Research groups')); ?></li>
+    <li class="mainmenu"><?php echo anchor('topics/projects', __('Research projects')); ?></li>
     <li class="mainmenu"><?php echo anchor('keywords', __('All Keywords')); ?></li>
     <li class="mainmenu"><?php echo anchor('publications/unassigned', __('Unassigned')); ?></li>
     <li class="mainmenu"><?php echo anchor('publications/showlist/recent', __('Recent')); ?></li>
