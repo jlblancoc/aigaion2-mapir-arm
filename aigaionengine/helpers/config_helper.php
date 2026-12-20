@@ -37,4 +37,15 @@
         return $siteconfig->configSettings[$settingName];
     }
 
+    /** The name of the administrator of the site (site configuration), as HTML, linked to their address
+        when it is a valid one, with $subject for the mail. */
+    function admin_link($subject = '') {
+        $name = e(getConfigurationSetting("CFG_ADMIN"));
+        $mail = trim(getConfigurationSetting("CFG_ADMINMAIL"));
+        if (!filter_var($mail, FILTER_VALIDATE_EMAIL)) {
+            return $name;
+        }
+        return "<a href='mailto:".e($mail.($subject != '' ? '?subject='.rawurlencode($subject) : ''))."'>".$name."</a>";
+    }
+
 ?>

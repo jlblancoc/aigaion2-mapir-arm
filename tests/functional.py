@@ -1069,6 +1069,21 @@ def test_custom_html(admin):
         os.rmdir(folder)
 
 
+def test_admin_link():
+    print('The administrator in the welcome of guests')
+    page = Client().request('topics')  # the first page of a guest session welcomes them
+    check('you might ask Admin for a login account' in page and 'subject=' not in page,
+          'the name, not linked while the address of the site configuration is not a valid one')
+    sql("UPDATE config SET value = 'admin@example.org' WHERE setting = 'CFG_ADMINMAIL'")
+    try:
+        page = Client().request('topics')
+        check("you might ask <a href='mailto:admin@example.org?subject=Access%20account%20for%20A%20Web%20Based%20"
+              "Annotated%20Bibliography%20Aigaion%20database'>Admin</a> for a login account" in page,
+              'and linked to it, with a subject, once it is one')
+    finally:
+        sql("UPDATE config SET value = 'admin@... (mail server)' WHERE setting = 'CFG_ADMINMAIL'")
+
+
 def main():
     admin = Client('admin', 'admin')
     test_backup(admin)
@@ -1102,6 +1117,7 @@ def main():
     test_pagination()
     test_thesis_note(admin)
     test_custom_html(admin)
+    test_admin_link()
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0

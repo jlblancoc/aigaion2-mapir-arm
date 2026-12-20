@@ -112,9 +112,7 @@ class Attachment_db {
         		if (!in_array($ext, getConfigurationSetting('ALLOWED_ATTACHMENT_EXTENSIONS'))) {
         			appendErrorMessage(sprintf(__("ERROR UPLOADING: %s is not an allowed extension for remote files."),$ext)."<br/>"
         			.__("Allowed types").": <b>".implode(',',getConfigurationSetting('ALLOWED_ATTACHMENT_EXTENSIONS'))."</b>"
-        			.sprintf(__("Need other file types? Ask %s"),"<a href='mailto:"
-        			.getConfigurationSetting("CFG_ADMINMAIL")."'>"
-        			.getConfigurationSetting("CFG_ADMIN")."</a>").".<br/>");
+        			.sprintf(__("Need other file types? Ask %s"), admin_link()).".<br/>");
         		    return -1;
         		}
         	}
@@ -282,7 +280,7 @@ class Attachment_db {
                 $CI->accesslevels_lib->initAttachmentAccessLevels($attachment);
             	return $attachment->att_id;
         	} else {
-        		appendErrorMessage(utf8_strtoupper(__("Error while uploading")).": ".$CI->file_upload->show_error_string()."<br/>".sprintf(__("Is the error due to allowed file types? Ask %s for more types."),"<a href='mailto:".getConfigurationSetting("CFG_ADMINMAIL")."'>".getConfigurationSetting("CFG_ADMIN")."</a>")."<br/>");
+        		appendErrorMessage(utf8_strtoupper(__("Error while uploading")).": ".$CI->file_upload->show_error_string()."<br/>".sprintf(__("Is the error due to allowed file types? Ask %s for more types."), admin_link())."<br/>");
         		return -1;
         	}
         }

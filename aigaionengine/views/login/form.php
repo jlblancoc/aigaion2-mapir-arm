@@ -75,7 +75,7 @@
           </tr>
           <tr>
             <td colspan='2'>
-              <?php echo sprintf(__('If you want a password, please mail to %s.'), "<a href='mailto: ". getConfigurationSetting("CFG_ADMIN")." <".getConfigurationSetting("CFG_ADMINMAIL").">?subject=Registration request for ".getConfigurationSetting("WINDOW_TITLE")." Aigaion database'>".getConfigurationSetting("CFG_ADMIN")."</a>");?>
+              <?php echo sprintf(__('If you want a password, please mail to %s.'), admin_link("Registration request for ".getConfigurationSetting("WINDOW_TITLE")." Aigaion database"));?>
               <br/>
             </td>
           </tr>
