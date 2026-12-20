@@ -742,6 +742,8 @@ class UserLogin {
             return;
         }
         $now = time();
+        // Old failures no longer count: forget them, so that the table stays small
+        $CI->db->query("DELETE FROM ".$table." WHERE last_failure < ".($now - 4 * LOGIN_LOCK_SECONDS));
         // A failure after a quiet period starts counting again
         $CI->db->query("INSERT INTO ".$table." (attempt_key, failures, last_failure) VALUES (".$key.", 1, ".$now.")
                         ON DUPLICATE KEY UPDATE failures = IF(last_failure < ".($now - LOGIN_LOCK_SECONDS).", 1, failures + 1),

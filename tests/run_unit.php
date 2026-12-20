@@ -1,4 +1,7 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    exit;  // Only from the command line
+}
 /*
  * Runs every tests/unit/*_test.php file. From the repository root:
  *   php tests/run_unit.php

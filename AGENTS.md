@@ -157,6 +157,12 @@ sites, and GET requests from them to the routes that change data, listed in
 better, make them forms). In views, escape with `e()` / `e_js()`
 (`helpers/escape_helper.php`).
 
+Visitors' load: searches take at most 10 words from 200 characters, each a
+regular expression with its symbols escaped (`search_lib->queryToKeywords()`,
+`keywordsToLikeQuery()`). The checkout's `.htaccess` hides `.git`, the
+scripts of `tests/`, `dev/` and `docs/`, and folder listings; the dev stack
+reads it too. Server measures that need root: `docs/server-hardening.md`.
+
 If you change the export URL segments, also update `mapir_pub_export.php`,
 `HowTo_Use_It.md`, the embed-link builder and this file.
 

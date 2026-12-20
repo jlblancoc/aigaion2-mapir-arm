@@ -460,7 +460,8 @@ class Search_lib {
 
     //DR: current implementation uses substr, not entirely UTF8-safe!
     $keywordArray = array();
-    $tmpKeywordArray = explode(' ', $query);
+    // Each word becomes a regular expression on several tables: long queries would keep the database busy
+    $tmpKeywordArray = explode(' ', mb_substr((string) $query, 0, 200, 'UTF-8'));
     $bGroup = false;
     $groupKeyword = "";
     $groupSeparator = "";
@@ -504,7 +505,7 @@ class Search_lib {
         $keywordArray[] = utf8_to_ascii($CI->bibtex2utf8->bibCharsToUtf8FromString($keyword));
       }
     }
-    return $keywordArray;
+    return array_slice($keywordArray, 0, 10);
   }
 
   /** Constructs a compound LIKE sql phrase for use in the WHERE clause, like this:
@@ -536,6 +537,8 @@ class Search_lib {
         //(MySQL 8 uses ICU regular expressions, where a word boundary is \b instead of [[:<:]])
         $prefix_wildcard = '\\\\b';
       }
+      // A trailing * is the open end that words have anyway; other symbols are searched as they are
+      $keyword = preg_replace('/[\\\\.+*?\[\]^$(){}|]/', '\\\\$0', rtrim($keyword, '*'));
       $result .= $fieldname." REGEXP '".$prefix_wildcard.mysql_real_escape_string($keyword)."' ";
     }
     

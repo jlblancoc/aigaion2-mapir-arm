@@ -111,7 +111,7 @@ class Search extends Controller {
       $dontConditions = array();
       $config = array('onlyIfUserSubscribed'=>False,
                 'includeGroupSubscriptions'=>False);
-      for ($i = 1; $i <= $this->input->post('numberoftopicconditions'); $i++) {
+      for ($i = 1; $i <= min(20, intval($this->input->post('numberoftopicconditions'))); $i++) {
           //parse condition. they start with 1!
           $do = $this->input->post('doOrNot'.$i);
           $topic_id = $this->input->post('topicSelection'.$i);

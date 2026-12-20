@@ -20,7 +20,7 @@ class Rss extends Controller {
   3rd segment: n  */
   function publicstream() 
   {
-    $n = $this->uri->segment(3,50);
+    $n = max(1, min(100, intval($this->uri->segment(3,50))));
 
     $publications = array();
 

@@ -239,6 +239,18 @@ Do this before adding new interactive endpoints.
   (`helpers/escape_helper.php`, autoloaded). Apply them to every view that a
   later phase touches. Do not mass-edit views.
 
+- [x] DONE (tested): limits on what a visitor can make the server do,
+  after a review of the public site: searches of at most 10 words, with
+  their symbols escaped; at most 20 topic conditions in the advanced
+  search and 100 entries in the RSS feed; forms are kept across a login
+  only for visitors with a session; old failed logins are forgotten; and
+  an `.htaccess` that hides `.git`, the test and development scripts, the
+  docs and folder listings. What needs root (per-IP limits with mod_qos,
+  PHP-FPM timeouts, robots.txt) is in `docs/server-hardening.md`.
+- [ ] Cache the export pages for the guest, and serve the public export
+  routes as the guest without a session (bots that do not keep cookies go
+  round the login redirect).
+
 ## Phase 2: authors and duplicates (L)
 
 Decided: duplicates are merged, and old ids keep working through a

@@ -13,6 +13,8 @@ for f in /src/*; do
         ln -s "$f" "/srv/aigaion/$name"
     fi
 done
+# The rules of the checkout, as production reads them
+ln -s /src/.htaccess /srv/aigaion/.htaccess
 
 sed -E \
     -e "s#define\('AIGAION_ROOT_URL', *'[^']*'\)#define('AIGAION_ROOT_URL', '${AIGAION_ROOT_URL}')#" \

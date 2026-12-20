@@ -27,7 +27,8 @@ class Login_filter extends Filter {
         redirect('/login/fail/');
       }
       //Now we need to check for form data before redirecting...
-      if ($CI->input->post('formname')!==false) {
+      // Only for visitors with a session, and forms of a sensible size: others would just fill the disk
+      if ($CI->input->post('formname')!==false && isset($_COOKIE[AIGAION_SITEID]) && strlen(serialize($_POST)) < 262144) {
         //We have a form...
         //how do we remember the form in the redirect? 
         //maybe serialize the $_POST variable to be resubmitted into the session

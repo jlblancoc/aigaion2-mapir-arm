@@ -1,4 +1,7 @@
 <?php
+if (PHP_SAPI !== 'cli') {
+    exit;  // Only from the command line
+}
 /*
  * Minimal environment for unit tests of code that normally runs inside
  * CodeIgniter. Any PHP warning or notice fails the test. Deprecations are

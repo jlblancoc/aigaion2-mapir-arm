@@ -849,6 +849,26 @@ def test_login_throttle():
     check(logged_in_as(Client('admin', 'admin')) == 'admin', 'the login works again once that time has passed')
 
 
+def test_limits():
+    print('Files that are not part of the site, and limits for visitors')
+    base = ROOT[:-len('index.php/')]
+
+    def status(path):
+        try:
+            return urllib.request.urlopen(base + path).status
+        except urllib.error.HTTPError as e:
+            return e.code
+    check([status(p) for p in ('tests/run_unit.php', 'dev/compose.yaml', 'docs/modernization-plan.md', 'sample_index.php')]
+          == [404, 404, 404, 404], 'tests, development files and documents are not served')
+    check(status('export_css/') == 403 and status('tests/fixtures/thumbnail.png') == 200, 'nor folder listings; test images are')
+    guest = Client()
+    guest.request('topics')
+    page = guest.request('search/quicksearch', [('formname', 'simplesearch'), ('searchstring', 'Robots (field [sensor * \\')])
+    check('Database Error' not in page and 'A PHP Error' not in page, 'symbols in a search are searched as they are')
+    page = guest.request('search/quicksearch', [('formname', 'simplesearch'), ('searchstring', ' '.join(['word%d' % i for i in range(3000)]))])
+    check('Database Error' not in page and 'A PHP Error' not in page, 'a very long search is cut')
+
+
 def test_cross_site_posts(admin):
     print('Form posts from other sites')
     form = publication_form(admin, 2)
@@ -927,6 +947,7 @@ def main():
     test_logins()
     test_login_throttle()
     test_cross_site_posts(admin)
+    test_limits()
     test_pagination()
     test_duplicates(admin)
     print('functional: %d failures' % len(failures))
