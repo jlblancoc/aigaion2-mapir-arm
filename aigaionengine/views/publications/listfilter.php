@@ -66,4 +66,4 @@ $orders = array('year' => __('Year'), 'type' => __('Type/Journal'), 'title' => _
   <span class='listfilter_count' aria-live='polite'></span>
   <button type='button' class='secondary' name='clear' hidden><?php echo __('Clear'); ?></button>
 </form>
-<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/listfilter.js" defer></script>
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/listfilter.js'); ?>" defer></script>

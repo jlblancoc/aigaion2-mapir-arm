@@ -84,5 +84,11 @@
     function getCssUrl($cssName) {
         return AIGAION_WEBCONTENT_URL."themes/".getThemeName()."/css/".$cssName;
     }
+    /** The address of a file of webcontent/, with its modification time as version, so that browsers
+        fetch it again after a change instead of using an old copy. */
+    function webcontent_url($path) {
+        $mtime = @filemtime(AIGAION_WEBCONTENT_DIR.$path);
+        return AIGAION_WEBCONTENT_URL.$path.($mtime ? '?v='.$mtime : '');
+    }
 
 ?>

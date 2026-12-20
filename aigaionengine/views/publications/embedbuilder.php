@@ -88,4 +88,4 @@ $types = mapir_export_typenames();
     <iframe title='<?php echo e(__('Preview')); ?>' loading='lazy'></iframe>
   </details>
 </details>
-<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/embedbuilder.js" defer></script>
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/embedbuilder.js'); ?>" defer></script>

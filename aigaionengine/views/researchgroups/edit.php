@@ -59,4 +59,4 @@ $roles = array(__('Principal investigator'), __('Member'), __('Postdoctoral rese
   </details>
 <?php endif; ?>
 </div>
-<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/researchgroupedit.js" defer></script>
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/researchgroupedit.js'); ?>" defer></script>

@@ -33,7 +33,7 @@ if ($count == 0) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?php echo e(sprintf(__('Publications of %s'), $name)); ?></title>
-<link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/stats.css" rel="stylesheet" type="text/css">
+<link href="<?php echo webcontent_url('themes/default/css/stats.css'); ?>" rel="stylesheet" type="text/css">
 <style>
 body { margin: 0; padding: 1px; background: transparent; color: #1f2933;
   font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }

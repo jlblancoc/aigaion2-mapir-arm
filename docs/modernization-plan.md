@@ -473,6 +473,13 @@ publications of all its members loaded and deduplicated.
   through the usual import review; authors with stored identifiers are
   recognized (`helpers/openalex_helper.php`). The dev stack reads OpenAlex
   from `tests/fixtures/openalex_works.json`.
+- [x] DONE (tested): preprints are imported as `Unpublished`, titled
+  "Preprints" in the lists with the arXiv id in place of the venue; the
+  prefill from an arXiv id does the same (it made them journal articles).
+- [x] DONE (tested): long OpenAlex imports no longer fail: the review takes
+  only as many works as fit in PHP's limit of form fields, each entry gets
+  its own time limit, and titles longer than their index column are cut
+  there.
 - [ ] Production data, after the group approves the member list: the
   group, its members and photos, author merges, imports and publication
   dedupe. The list of 33 people was approved on 2026-12-20, and a backup
@@ -494,6 +501,10 @@ URLs and CSS class names stay as they are.
   type, quartiles and terciles) can be embedded on its own:
   `export/summary/<kind>/<id>/<parts>/<maxyearsfromnow>/<accent>`, offered
   by the embed builder, with a color for the bars.
+- [x] DONE: CSS and JS addresses carry the file's time (`?v=`), so a deploy
+  never leaves browsers with old styles and new pages.
+- [x] DONE (tested): the messages at the top of a page can be closed, and
+  the login card no longer cuts its fields and button.
 - [ ] Cache the rendered export pages, invalidated when any publication,
   author or topic changes.
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render

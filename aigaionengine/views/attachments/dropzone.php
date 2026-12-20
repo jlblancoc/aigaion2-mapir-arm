@@ -55,4 +55,4 @@ $hidden = array('formname' => 'attachment', 'action' => 'add', 'pub_id' => $publ
     <button type='submit' class='secondary'><?php echo __('Add link'); ?></button>
   </form>
 </div>
-<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/attachdrop.js" defer></script>
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/attachdrop.js'); ?>" defer></script>

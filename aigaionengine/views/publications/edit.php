@@ -354,14 +354,14 @@ if ($edit_type=='edit') {
 
 ?>
 </div>
-<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/pubform.js" defer
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/pubform.js'); ?>" defer
   data-text='<?php echo e(json_encode(array('title' => __('The title is needed.'), 'required' => __('This field is needed for this type.'),
     'year' => __('The year should have four digits.'), 'pages' => __('Pages are written like 12--34.'),
     'doi' => __('A DOI looks like 10.1234/abcd.')))); ?>'></script>
-<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/fieldsuggest.js" defer
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/fieldsuggest.js'); ?>" defer
   data-url='<?php echo e(site_url('publications/fieldvalues')); ?>'
   data-text='<?php echo e(json_encode(array('usually' => __('Usually written:'), 'one' => __('1 publication'), 'times' => __('%d publications')))); ?>'></script>
-<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/rankinghelper.js" defer
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/rankinghelper.js'); ?>" defer
   data-url='<?php echo e(site_url('publications/rankingfor')); ?>'
   data-text='<?php echo e(json_encode(array('none' => __('No journal ranking yet.'), 'invalid' => __('The position must be between 1 and the number of journals.'),
     'position' => __('position %d of %d'), 'incat' => __('in %s'), 'found' => __('Another article of this journal and year has the ranking'),

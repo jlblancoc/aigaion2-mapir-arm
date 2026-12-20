@@ -106,7 +106,14 @@ import from OpenAlex (`import/works`, `helpers/openalex_helper.php`), whose
 works go through the usual import review. The dev stack defines
 `AIGAION_OPENALEX_FIXTURES`, so tests read OpenAlex from
 `tests/fixtures/openalex_works.json`; production may define
-`AIGAION_OPENALEX_KEY` in `index.php`.
+`AIGAION_OPENALEX_KEY` in `index.php`. The import review has some 60 fields
+per entry, and PHP drops those past `max_input_vars` (1000): `worksreview`
+reviews only as many works as fit, and `import/commit` refuses a cut post.
+
+Preprints are stored as `Unpublished` (BibTeX's type for them), titled
+"Preprints" in the lists, with a note such as "arXiv preprint <id>" shown
+in place of the venue. Both the OpenAlex import and the prefill from an
+arXiv id write them so.
 
 Userfields (`aigaionengine/helpers/my_userfields.php`):
 
@@ -242,6 +249,9 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   - `tests/golden.sh` compares the export views and a few pages with
     `tests/golden/expected/`. After an intended change of output, run
     `tests/golden.sh --update` and review the diff of the stored pages.
+    CSS and JS are linked with `webcontent_url()` (`helpers/theme_helper.php`),
+    which adds the file's time as `?v=`, so browsers fetch them again after
+    a deploy; golden.sh normalizes it.
   - `python3 tests/functional.py` submits the edit, import, merge and other
     forms as a browser would and checks the database. It changes the data:
     run it after the golden tests and recreate the stack afterwards

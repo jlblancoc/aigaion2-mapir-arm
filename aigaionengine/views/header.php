@@ -10,9 +10,9 @@
         if (getConfigurationSetting('WINDOW_TITLE')!='')
             echo ' - '.getConfigurationSetting('WINDOW_TITLE'); 
     ?> - Aigaion 2.0</title>
-    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/positioning.css" rel="stylesheet" type="text/css" />
-    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/styling.css"     rel="stylesheet" type="text/css" />
-    <link href="<?php echo AIGAION_WEBCONTENT_URL; ?>themes/default/css/stats.css"       rel="stylesheet" type="text/css" />
+    <link href="<?php echo webcontent_url('themes/default/css/positioning.css'); ?>" rel="stylesheet" type="text/css" />
+    <link href="<?php echo webcontent_url('themes/default/css/styling.css'); ?>"     rel="stylesheet" type="text/css" />
+    <link href="<?php echo webcontent_url('themes/default/css/stats.css'); ?>"       rel="stylesheet" type="text/css" />
   </head>
   <body>
 <?php
@@ -31,11 +31,11 @@
       $javascripts = array($javascripts);
     foreach ($javascripts as $jsName):
 ?>
-    <script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL."javascript/".$jsName; ?>"></script>
+    <script type="text/javascript" src="<?php echo webcontent_url('javascript/'.$jsName); ?>"></script>
 <?php
     endforeach;
 ?>
-    <script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/quicksearch.js" defer></script>
+    <script type="text/javascript" src="<?php echo webcontent_url('javascript/quicksearch.js'); ?>" defer></script>
     <script type="text/javascript">
       //<![CDATA[
       base_url = '<?php echo base_url();?>index.php/';
@@ -79,12 +79,14 @@
       <?php
             $err = getErrorMessage();
             $msg = getMessage();
+            // The messages can be closed, so that they leave room for the page
+            $close = "<button type='button' class='message_close' title='".e(__('Close'))."' aria-label='".e(__('Close'))."' onclick='this.parentNode.remove();'>&times;</button>";
             if ($err != "") {
-                echo "<div class='errormessage'>".$err."</div>";
+                echo "<div class='errormessage'>".$close.$err."</div>";
                 clearErrorMessage();
             }
             if ($msg != "") {
-                echo "<div class='message'>".$msg."</div>";
+                echo "<div class='message'>".$close.$msg."</div>";
                 clearMessage();
             }      
 

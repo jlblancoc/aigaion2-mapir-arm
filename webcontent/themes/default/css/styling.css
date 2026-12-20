@@ -553,11 +553,14 @@ body {
   box-shadow      : 0 0 0 1px var(--border), 0 4px 24px rgba(16, 24, 40, 0.06);
 }
 #login_holder input[size] {
-  max-width       : 100%;
+  width           : 100%;  /* Wider fields would overflow the card, which scrolls to the focused one */
+  box-sizing      : border-box;
 }
 #login_holder {
   background-color: var(--panel-bg);
   border          : none;
+  padding         : 0.8em 1em;
+  box-sizing      : border-box;
   border-radius   : 10px;
   box-shadow      : 0 1px 3px rgba(16, 24, 40, 0.10), 0 4px 16px rgba(16, 24, 40, 0.06);
   overflow        : hidden;
@@ -876,6 +879,20 @@ a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visib
 .errormessage {
   background-color: var(--danger-bg);
   border-left     : 4px solid var(--danger);
+  color           : var(--text);
+}
+.message_close {
+  float           : right;
+  margin          : -0.3em -0.4em 0 0.6em;
+  padding         : 0 0.3em;
+  border          : none;
+  background      : none;
+  font-size       : 1.5em;
+  line-height     : 1;
+  color           : var(--muted);
+  cursor          : pointer;
+}
+.message_close:hover, .message_close:focus-visible {
   color           : var(--text);
 }
 .errortext {

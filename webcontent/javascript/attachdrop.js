@@ -49,6 +49,10 @@
       xhr.addEventListener('load', function () {
         var page = new DOMParser().parseFromString(xhr.responseText, 'text/html');
         var error = page.querySelector('.errormessage');
+        var close = error && error.querySelector('.message_close');
+        if (close) {
+          close.parentNode.removeChild(close);
+        }
         if (xhr.status !== 200 || error) {
           // Its first line says what went wrong
           var first = document.createElement('div');
