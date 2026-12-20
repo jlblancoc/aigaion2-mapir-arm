@@ -272,10 +272,11 @@ function thumbnail_write_marker($name, $text)
     @file_put_contents(thumbnail_dir().'/'.$name, $text);
 }
 
-/** Makes a thumbnail from the first page of the PDF at an address. Returns true or a message. */
-function thumbnail_from_url($url, $dest, $attachment)
+/** Makes a thumbnail from the first page of the PDF at an address, downloaded in at most $seconds. Returns true
+    or a message. */
+function thumbnail_from_url($url, $dest, $attachment, $seconds = 20)
 {
-    $download = thumbnail_download($url, THUMBNAIL_MAX_PDF);
+    $download = thumbnail_download($url, THUMBNAIL_MAX_PDF, $seconds);
     if (!is_array($download)) {
         return $download;
     }
@@ -323,9 +324,9 @@ function thumbnail_dspace_file($url)
 }
 
 /** Makes the thumbnail of a publication from the first of its PDFs that gives a page (see
-    thumbnail_pdf_sources()). Returns true or a message, which is also kept (<pub_id>-pdf.fail) so that the
-    maintenance does not try again. */
-function thumbnail_generate($publication)
+    thumbnail_pdf_sources()), each downloaded in at most $seconds. Returns true or a message, which is also kept
+    (<pub_id>-pdf.fail) so that the maintenance does not try again. */
+function thumbnail_generate($publication, $seconds = 20)
 {
     $pub_id = intval($publication->pub_id);
     $dest = thumbnail_dir().'/'.$pub_id.'-pdf.jpg';
@@ -339,10 +340,10 @@ function thumbnail_generate($publication)
         if (isset($source['file'])) {
             $result = is_file($source['file']) ? thumbnail_from_pdf($source['file'], $dest) : __('The attachment file is missing.');
         } else {
-            $result = thumbnail_from_url($source['url'], $dest, $source['attachment']);
+            $result = thumbnail_from_url($source['url'], $dest, $source['attachment'], $seconds);
             $file = ($result !== true) ? thumbnail_dspace_file($source['url']) : '';
             if ($file != '') {
-                $result = thumbnail_from_url($file, $dest, $source['attachment']);
+                $result = thumbnail_from_url($file, $dest, $source['attachment'], $seconds);
             }
         }
         if ($result === true) {

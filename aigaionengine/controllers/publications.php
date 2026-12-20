@@ -857,7 +857,7 @@ class Publications extends Controller {
     switch ($this->input->post('action'))
     {
       case 'pdf':
-        $result = thumbnail_generate($publication);
+        $result = thumbnail_generate($publication, 60);  // asked for by hand: large PDFs too
         break;
       case 'upload':
         if (!isset($_FILES['image']) || $_FILES['image']['error'] != UPLOAD_ERR_OK || !is_uploaded_file($_FILES['image']['tmp_name'])) {
