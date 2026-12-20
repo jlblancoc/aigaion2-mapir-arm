@@ -430,7 +430,7 @@ redirect. The surviving record uses the spelling the person prefers.
   first page after login and for guests): figures that open the lists of
   publications, authors, groups, projects and topics, quick links (new
   publication and import for editors), the research groups, and the latest
-  publications without theses. On phones it was nearly empty: the menu
+  publications without theses and preprints. On phones it was nearly empty: the menu
   hides there, and guests subscribe to no topics.
 - [x] DONE (tested): header search with instant results grouped by authors,
   publications and topics (`search/suggest`, `search_lib->suggest()`,

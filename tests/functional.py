@@ -936,9 +936,10 @@ def test_home(admin):
     check(dict(tiles).get('publications') == count and len(tiles) == 5, 'figures that open the lists: %s' % tiles)
     admin_page = admin.request('topics')
     latest = re.findall(r"publications/show/(\d+)", admin_page.split("class='home_latest'")[1].split('</ul>')[0])
-    expected = [r[0] for r in sql("SELECT pub_id FROM publication WHERE pub_type NOT IN ('Mastersthesis', 'Phdthesis') "
+    expected = [r[0] for r in sql("SELECT pub_id FROM publication WHERE pub_type NOT IN ('Mastersthesis', 'Phdthesis', "
+                                  "'Unpublished') "
                                   "ORDER BY actualyear DESC, pub_id DESC LIMIT 5")]
-    check(latest == expected, 'the latest publications, theses left out: %s' % latest)
+    check(latest == expected, 'the latest publications, without theses and preprints: %s' % latest)
     check('publications/add' not in page.split("class='home_links'")[1].split('</div>')[0],
           'no editing links for guests')
     check('publications/add' in admin_page.split("class='home_links'")[1].split('</div>')[0],

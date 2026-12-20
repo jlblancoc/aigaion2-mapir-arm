@@ -56,7 +56,14 @@ $latest = $CI->publication_db->getLatest(5);
     <div class='card_title'><?php echo e(__('Latest publications')); ?></div>
     <ul class='home_latest'>
 <?php foreach ($latest as $publication): ?>
-<?php $venue = trim($publication->journal != '' ? $publication->journal : $publication->booktitle); ?>
+<?php
+  $venue = '';
+  foreach (array('journal', 'booktitle', 'publisher', 'school', 'institution', 'howpublished') as $field) {
+    if ($venue == '' && isset($publication->$field)) {
+      $venue = trim($publication->$field);
+    }
+  }
+?>
 <?php $title = html_entity_decode(strip_tags(str_replace(array('{', '}'), '', $publication->title)), ENT_QUOTES, 'UTF-8'); ?>
       <li><?php echo anchor('publications/show/'.$publication->pub_id, e($title)); ?>
         <span class='muted'><?php echo e(($venue != '' ? $venue.', ' : '').$publication->actualyear); ?></span></li>

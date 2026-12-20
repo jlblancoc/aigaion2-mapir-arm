@@ -970,13 +970,14 @@ class Publication_db {
     unset($this->crossref_cache);
     return $result;
   }
-  /** The newest publications the user can read, by year and then by when they were added, theses left out. */
+  /** The newest publications the user can read, by year and then by when they were added, without theses and
+      preprints. */
   function getLatest($count)
   {
     $CI = &get_instance();
     $this->crossref_cache = array();
     $Q = $CI->db->query("SELECT * FROM ".AIGAION_DB_PREFIX."publication
-                          WHERE pub_type NOT IN ('Mastersthesis', 'Phdthesis')
+                          WHERE pub_type NOT IN ('Mastersthesis', 'Phdthesis', 'Unpublished')
                           ORDER BY actualyear DESC, pub_id DESC LIMIT ".(10 * intval($count)));
     $result = array();
     foreach ($Q->result() as $row) {
