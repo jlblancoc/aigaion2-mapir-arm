@@ -1,6 +1,37 @@
 # Modernization plan
 
-Status: draft, 2026-12-19. Mark each task `[x]` and add "DONE" when it lands.
+Status: in progress (see "Where to continue"). Mark each task `[x]` and add
+"DONE" when it lands.
+
+## Where to continue (2026-12-20)
+
+- **Deployed:** production runs master `3d1315b` (Ubuntu 26.04, PHP 8.4,
+  MySQL 8.4). PHP 8.5 is planned for early 2027; CI already tests it.
+- **Done:**
+  - Phases 0 and 1, except comparing the production database structure,
+    and moving the data-changing GET links to forms (left for Phase 4).
+  - Phase 2, except the optional items (synonym publications in the lists,
+    ORCID).
+  - In Phase 4, a first CSS refresh of the default theme.
+  - The type and accent fixes of Phase 5, and PHP 8.5 readiness in Phase 6.
+- **Next, in this order:**
+  1. Phase 3, the "Start from..." box: prefill a new publication from a
+     DOI, arXiv id or BibTeX entry (server-side fetch from Crossref and
+     arXiv, with timeouts and size limits).
+  2. Phase 4 layout: HTML5 doctype, a viewport and a layout for phones, the
+     login in the header, then the header search, the list filter bar and
+     the embed-link builder.
+  3. The rest of Phase 3: duplicate-publication check on save,
+     autocomplete for journals and keywords, generated thumbnails.
+- **Way of working:**
+  - One commit per task, pushed to master, with CI watched to the end.
+  - Run lint, unit, golden, functional and browser tests before each push
+    (AGENTS.md says how).
+  - Deploy with `git pull --ff-only` in the server checkout, after asking,
+    then smoke-test a few export URLs and the author list.
+  - New tables are created by the code when first needed (`loginattempts`,
+    `authorredirect`, `authordistinct`), never through a schema version
+    change.
 
 ## Goals
 
@@ -18,8 +49,10 @@ Status: draft, 2026-12-19. Mark each task `[x]` and add "DONE" when it lands.
   `index.php/export/...` and `mapir_pub_export.php?...`. Their URL format, the
   author/topic ids in them and the CSS class names of the generated HTML must
   keep working. Author ids must survive merges.
-- **Database:** additive changes only, applied through Aigaion's own schema
-  upgrade mechanism (`helpers/schema_helper.php`, "Site maintenance").
+- **Database:** additive changes only. New tables are created by the code
+  when first needed (`CREATE TABLE IF NOT EXISTS`): raising the schema
+  version (`helpers/schema_helper.php`) would log out the guest of the
+  embedded lists until an admin runs the upgrade.
 - BibTeX/RIS import and export keep their current behavior.
 - Deployment stays a `git pull` on the server: no build step there. Any
   front-end library is vendored as a plain file.
