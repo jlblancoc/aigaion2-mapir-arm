@@ -26,7 +26,11 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      and attachments by drag and drop. Next the bulk import preview.
   4. Research groups and projects (requested by the group, see its
      section): DONE for research groups, projects, author photos,
-     identifiers and the OpenAlex import. Next the production data.
+     identifiers and the OpenAlex import, and for most of the production
+     data (see its item). Next the dedupe of publications.
+  5. DONE: export of any list (BibTeX, RIS, text for Word), limits for
+     visitors, and the cache of guests' pages. Next: guests without a
+     session on the export routes, then the bulk import preview.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -500,7 +504,12 @@ publications of all its members loaded and deduplicated.
 - [ ] Production data, after the group approves the member list: the
   group, its members and photos, author merges, imports and publication
   dedupe. The list of 33 people was approved on 2026-12-20, and a backup
-  of the database was taken before any change.
+  of the database was taken before any change. DONE: the group with its
+  logo, members, photos and identifiers; the works of the members from
+  OpenAlex, preprints included; two rounds of author merges, with the
+  doubtful cases decided by the group; the PhD theses of the members and
+  those they supervised, in the topic "Tesis doctorales ARM". Pending:
+  the dedupe of publications.
 
 ## Phase 5: embedded export views (S)
 
@@ -526,8 +535,8 @@ URLs and CSS class names stay as they are.
   groups...) has an Export menu for the rows it shows: references in a
   style (IEEE, APA...) on a page to copy into Word or download as RTF,
   BibTeX or RIS (`export/selected`).
-- [ ] Cache the rendered export pages, invalidated when any publication,
-  author or topic changes.
+- [x] DONE (tested): cache the rendered export pages (and the other pages
+  guests see), invalidated by any change of the data (see Phase 1).
 - [ ] Optional: a JSON variant of `byauthor`/`bytopic` for sites that render
   their own lists.
 - [x] DONE: every publication type gets its own section in the embedded
