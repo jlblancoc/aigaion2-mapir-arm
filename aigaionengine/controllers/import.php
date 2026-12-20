@@ -240,13 +240,14 @@ class Import extends Controller {
     if ($source != '') {
       $orcid = Authorprofile_db::parseOrcid($source);
       $openalex = Authorprofile_db::parseOpenalex($source);
-      $filter = ($openalex != '') ? 'author.id:'.$openalex : (($orcid != '') ? 'author.orcid:'.$orcid : '');
+      $filter = ($openalex != '') ? 'author.id:'.str_replace(' ', '|', $openalex) : (($orcid != '') ? 'author.orcid:'.$orcid : '');
       if ($filter == '') {
         appendErrorMessage(sprintf(__('Not an ORCID iD nor an OpenAlex author: %s'), e($source)).'<br/>');
       }
     } else if ($author != null) {
       $profile = $this->authorprofile_db->get($author->author_id);
-      $filter = ($profile->openalex != '') ? 'author.id:'.$profile->openalex : (($profile->orcid != '') ? 'author.orcid:'.$profile->orcid : '');
+      $filter = ($profile->openalex != '') ? 'author.id:'.implode('|', Authorprofile_db::openalexIds($profile))
+        : (($profile->orcid != '') ? 'author.orcid:'.$profile->orcid : '');
       $content['source'] = ($profile->openalex != '') ? $profile->openalex : $profile->orcid;
       if ($filter == '') {
         appendErrorMessage(__('This author has no ORCID iD nor OpenAlex id yet: add one in the author form.').'<br/>');

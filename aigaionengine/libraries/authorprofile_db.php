@@ -1,6 +1,7 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed');
 /** Identifiers of an author in other services (ORCID, Google Scholar, OpenAlex), for links on the author
-    page and for importing publications. The table is created when first needed. */
+    page and for importing publications. The table is created when first needed. OpenAlex splits some
+    authors into several records, so openalex holds one or more ids separated by spaces. */
 class Authorprofile_db {
 
   var $tableChecked = false;
@@ -17,10 +18,15 @@ class Authorprofile_db {
                         author_id int unsigned NOT NULL,
                         orcid varchar(19) NOT NULL DEFAULT '',
                         scholar varchar(32) NOT NULL DEFAULT '',
-                        openalex varchar(32) NOT NULL DEFAULT '',
+                        openalex varchar(255) NOT NULL DEFAULT '',
                         PRIMARY KEY (author_id),
                         KEY orcid (orcid)
                       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb3");
+      // Tables made before several OpenAlex ids were allowed
+      $column = $CI->db->query("SHOW COLUMNS FROM ".AIGAION_DB_PREFIX."authorprofile LIKE 'openalex'")->row();
+      if ($column != null && strtolower($column->Type) == 'varchar(32)') {
+        $CI->db->query("ALTER TABLE ".AIGAION_DB_PREFIX."authorprofile MODIFY openalex varchar(255) NOT NULL DEFAULT ''");
+      }
       $this->tableChecked = true;
     }
     return AIGAION_DB_PREFIX.'authorprofile';
@@ -66,13 +72,24 @@ class Authorprofile_db {
     return '';
   }
 
-  /** The OpenAlex author id (A followed by digits) in an address or alone, or ''. */
+  /** The OpenAlex author ids (A followed by digits) in a text of addresses or bare ids separated by spaces
+      or commas, joined by spaces, or '' when one of them is not an OpenAlex author. */
   static function parseOpenalex($text)
   {
-    if (preg_match('/(?:^|\/)(A[0-9]{4,12})\s*$/i', trim((string) $text), $m)) {
-      return strtoupper($m[1]);
+    $ids = array();
+    foreach (preg_split('/[\s,;|]+/', trim((string) $text), -1, PREG_SPLIT_NO_EMPTY) as $part) {
+      if (!preg_match('/(?:^|\/)(A[0-9]{4,12})$/i', $part, $m)) {
+        return '';
+      }
+      $ids[] = strtoupper($m[1]);
     }
-    return '';
+    return implode(' ', array_unique($ids));
+  }
+
+  /** The OpenAlex ids of a profile, as a list. */
+  static function openalexIds($profile)
+  {
+    return preg_split('/\s+/', trim((string) $profile->openalex), -1, PREG_SPLIT_NO_EMPTY);
   }
 
   function save($author_id, $orcid, $scholar, $openalex)
@@ -92,7 +109,7 @@ class Authorprofile_db {
     $names = array();
     foreach ($Q->result() as $row) {
       $name = trim($row->von.' '.$row->surname).($row->jr != '' ? ', '.$row->jr : '').($row->firstname != '' ? ', '.$row->firstname : '');
-      foreach (array($row->openalex, $row->orcid) as $id) {
+      foreach (array_merge(self::openalexIds($row), array($row->orcid)) as $id) {
         if ($id != '') {
           $names[$id] = $name;
         }
@@ -101,7 +118,8 @@ class Authorprofile_db {
     return $names;
   }
 
-  /** After merging author $from into $to: $to keeps its identifiers and takes those it lacked. */
+  /** After merging author $from into $to: $to keeps its identifiers and takes those it lacked, and the
+      OpenAlex ids of both. */
   function authorMerged($from, $to)
   {
     $CI = &get_instance();
@@ -109,7 +127,7 @@ class Authorprofile_db {
     $b = $this->get($from);
     if ($b->orcid != '' || $b->scholar != '' || $b->openalex != '') {
       $this->save($to, $a->orcid != '' ? $a->orcid : $b->orcid, $a->scholar != '' ? $a->scholar : $b->scholar,
-                  $a->openalex != '' ? $a->openalex : $b->openalex);
+                  implode(' ', array_unique(array_merge(self::openalexIds($a), self::openalexIds($b)))));
     }
     $this->authorDeleted($from);
   }

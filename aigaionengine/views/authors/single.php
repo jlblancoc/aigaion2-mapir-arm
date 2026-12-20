@@ -45,7 +45,8 @@ $canEdit = $userlogin->hasRights('publication_edit');
         $ids[] = "<a class='id_link scholar open_extern' href='https://scholar.google.com/citations?user=".e($profile->scholar)."'><span class='id_icon'>G</span>Google Scholar</a>";
       }
       if ($profile->openalex != '') {
-        $ids[] = "<a class='id_link openalex open_extern' href='https://openalex.org/".e($profile->openalex)."'><span class='id_icon'>OA</span>OpenAlex</a>";
+        $openalex = Authorprofile_db::openalexIds($profile);
+        $ids[] = "<a class='id_link openalex open_extern' href='https://openalex.org/".e($openalex[0])."'><span class='id_icon'>OA</span>OpenAlex</a>";
       }
       if ($ids) {
         echo "      <div class='profile_ids'>".implode(' ', $ids)."</div>\n";

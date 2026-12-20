@@ -509,11 +509,11 @@ def test_author_profile(admin):
     form = Form(admin.request('authors/edit/9'), 'authors/commit')
     form.set('profile_orcid', 'https://orcid.org/0000-0002-1825-0097')
     form.set('profile_scholar', 'https://scholar.google.com/citations?user=AbCdEfGhIjKl&hl=en')
-    form.set('profile_openalex', 'https://openalex.org/A5023888391')
+    form.set('profile_openalex', 'https://openalex.org/A5023888391 A5000000003')
     form.set('submit_type', 'review')
     admin.request('authors/commit', form.fields)
     check(sql('SELECT orcid, scholar, openalex FROM authorprofile WHERE author_id = 9')
-          == [['0000-0002-1825-0097', 'AbCdEfGhIjKl', 'A5023888391']], 'identifiers are read from their addresses')
+          == [['0000-0002-1825-0097', 'AbCdEfGhIjKl', 'A5023888391 A5000000003']], 'identifiers are read from their addresses')
     form.set('profile_orcid', '0000-0002-1825-0098')
     page = admin.request('authors/commit', form.fields)
     check('ORCID iD not recognized' in page and value('SELECT orcid FROM authorprofile WHERE author_id = 9') == '0000-0002-1825-0097',
@@ -638,6 +638,7 @@ def test_merge_authors(admin):
     print('Merging authors')
     # Author 9 ("Nunez-del Campo, P.") also edits publication 3, where author 8 ("Nunez del Campo, Pilar") is an author
     sql("INSERT INTO publicationauthorlink (pub_id, author_id, `rank`, is_editor) VALUES (3, 9, 1, 'Y')")
+    sql("INSERT INTO authorprofile (author_id, openalex) VALUES (8, 'A5000000004')")
     form = Form(admin.request('authors/merge/8/9'), 'authors/mergecommit')
     admin.request('authors/mergecommit', form.fields)
     check(value('SELECT COUNT(*) FROM author WHERE author_id = 9') == '0', 'the merged author is removed')
@@ -649,7 +650,8 @@ def test_merge_authors(admin):
     check(value("SELECT COUNT(*) FROM publication WHERE cleanauthor LIKE '%Nunez-del Campo, P.%'") == '0'
           and value('SELECT cleanauthor FROM publication WHERE pub_id = 4') == 'Nunez del Campo, Pilar Ortega-Vidal, Tomas',
           'cleanauthor names the kept author')
-    check(sql('SELECT author_id, orcid FROM authorprofile WHERE author_id IN (8, 9)') == [['8', '0000-0002-1825-0097']], 'its identifiers move to the kept author')
+    check(sql('SELECT author_id, orcid, openalex FROM authorprofile WHERE author_id IN (8, 9)')
+          == [['8', '0000-0002-1825-0097', 'A5000000004 A5023888391 A5000000003']], 'its identifiers move to the kept author')
     check('export/authorphoto/8/' in admin.request('authors/show/8'), 'and its photo')
     check(sql("SELECT m.author_id, m.since_year FROM researchgroupmember m, researchgroup g WHERE g.group_id = m.group_id"
               " AND g.name = 'Test Group' ORDER BY m.author_id") == [['1', 'NULL'], ['8', '2018']],

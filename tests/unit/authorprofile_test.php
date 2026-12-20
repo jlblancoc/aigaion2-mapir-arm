@@ -14,3 +14,8 @@ check_same('', Authorprofile_db::parseScholar('https://scholar.google.com/'), 'n
 check_same('A5023888391', Authorprofile_db::parseOpenalex('https://openalex.org/authors/a5023888391'), 'an OpenAlex address');
 check_same('A5023888391', Authorprofile_db::parseOpenalex('A5023888391'), 'a bare OpenAlex id');
 check_same('', Authorprofile_db::parseOpenalex('W2741809807'), 'a work is not an author');
+check_same('A5023888391 A5000000002', Authorprofile_db::parseOpenalex("https://openalex.org/A5023888391, a5000000002\nA5023888391"),
+  'several OpenAlex ids, each once');
+check_same('', Authorprofile_db::parseOpenalex('A5023888391 W2741809807'), 'all of them must be authors');
+check_same(array('A1234', 'A5678'), Authorprofile_db::openalexIds((object) array('openalex' => ' A1234  A5678 ')), 'the ids as a list');
+check_same(array(), Authorprofile_db::openalexIds((object) array('openalex' => '')), 'no ids');

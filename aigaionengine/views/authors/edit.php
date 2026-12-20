@@ -81,7 +81,7 @@ $formAttributes = array('ID' => 'author_'.$author->author_id.'_edit');
     $profileFields = array(
       'orcid'    => array(__('ORCID iD'), '0000-0002-1825-0097'),
       'scholar'  => array(__('Google Scholar profile'), 'https://scholar.google.com/citations?user=...'),
-      'openalex' => array(__('OpenAlex author'), 'https://openalex.org/A5023888391'),
+      'openalex' => array(__('OpenAlex author'), 'https://openalex.org/A5023888391 (several ids: separated by spaces)'),
     );
     foreach ($profileFields as $field => $labels) {
       $value = $CI->input->post('profile_'.$field);
