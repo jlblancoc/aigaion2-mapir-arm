@@ -351,6 +351,25 @@ async function main() {
     await page.eval(`document.querySelector('.fieldsuggest_hint button').click()`);
     check(await page.eval(`document.getElementById('journal').value`) === 'Journal of Field Robotics',
       'a known journal written differently gets its usual spelling');
+
+    console.log('Journal ranking in the publication form');
+    await page.goto('publications/add');
+    await page.eval(`(() => {
+      const set = (id, v) => { const f = document.getElementById(id); f.value = v; f.dispatchEvent(new Event('change', {bubbles: true})); };
+      set('journal', 'Computers and Electronics in Agriculture');
+      set('year', '2024');
+    })()`);
+    await page.waitFor(`!document.querySelector('.ranking_offer').hidden`, 'the ranking offer');
+    check((await page.eval(`document.querySelector('.ranking_offer').textContent`)).includes('journal and year has the ranking 14/21'),
+      'the ranking of an article of the same journal and year is offered');
+    await page.eval(`document.querySelector('.ranking_offer button').click()`);
+    check(await page.eval(`[document.getElementById('userfields_rank_pos_in_category').value,
+      document.getElementById('userfields_rank_num_in_category').value, document.getElementById('userfields_rank_cat_name').value].join()`)
+      === '14,21,Agricultural Engineering', 'and copied into the userfields');
+    check(await page.eval(`document.querySelector('.rank_badge').textContent`) === 'Q3 \u00b7 T2', 'which give Q3 and T2');
+    await page.eval(`(() => { const f = document.getElementById('userfields_rank_pos_in_category'); f.value = '1';
+      f.dispatchEvent(new Event('input')); })()`);
+    check(await page.eval(`document.querySelector('.rank_badge').textContent`) === 'Q1 \u00b7 T1', 'updated while typing');
   } finally {
     page.ws.close();
     await chrome.stop();

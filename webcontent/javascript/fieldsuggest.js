@@ -74,6 +74,7 @@
         input.value = parts.join(',') + ', ';
       } else {
         input.value = value;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
       }
       close();
       hint.hidden = true;

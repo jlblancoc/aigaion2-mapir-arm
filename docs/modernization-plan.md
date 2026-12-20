@@ -21,8 +21,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      author page with its embed-link builder, and the filter bar of the
      publication lists.
   3. The rest of Phase 3: DONE for the duplicate-publication check on
-     save and the suggestions of journals and keywords. Next the ranking
-     prefill and the generated thumbnails.
+     save, the suggestions of journals and keywords, and the ranking
+     prefill. Next the generated thumbnails.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -335,10 +335,12 @@ redirect. The surviving record uses the spelling the person prefers.
   `webcontent/javascript/fieldsuggest.js`), most used first. After leaving a
   field written like a stored value but not quite (case, accents, "The",
   "&", an abbreviation in parentheses), the most used spelling is offered.
-- [ ] Ranking prefill: when journal and year match an existing article with
-  ranking userfields, offer to copy `rank_*` and `impact_factor`. Show the
-  resulting quartile/tercile live in the form. JCR data cannot be fetched
-  automatically, because of its license.
+- [x] DONE (tested): ranking prefill (`publications/rankingfor`,
+  `webcontent/javascript/rankinghelper.js`): for an article, the form offers
+  to copy `rank_*` and `impact_factor` from another article of the same
+  journal, of the same year or else the closest one (and says which year),
+  and shows the resulting quartile and tercile while typing. JCR data
+  cannot be fetched automatically, because of its license.
 - [ ] Thumbnails:
   - Upload an image (stored with the attachments and resized with GD) as an
     alternative to `img_url`, with a preview in the form.

@@ -414,3 +414,8 @@ if ($edit_type=='edit') {
 <script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/fieldsuggest.js" defer
   data-url='<?php echo e(site_url('publications/fieldvalues')); ?>'
   data-text='<?php echo e(json_encode(array('usually' => __('Usually written:'), 'one' => __('1 publication'), 'times' => __('%d publications')))); ?>'></script>
+<script type="text/javascript" src="<?php echo AIGAION_WEBCONTENT_URL; ?>javascript/rankinghelper.js" defer
+  data-url='<?php echo e(site_url('publications/rankingfor')); ?>'
+  data-text='<?php echo e(json_encode(array('none' => __('No journal ranking yet.'), 'invalid' => __('The position must be between 1 and the number of journals.'),
+    'position' => __('position %d of %d'), 'incat' => __('in %s'), 'found' => __('Another article of this journal and year has the ranking'),
+    'foundother' => __('Another article of this journal, from %s, has the ranking'), 'copy' => __('Copy it')))); ?>'></script>

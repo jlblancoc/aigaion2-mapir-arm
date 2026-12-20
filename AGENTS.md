@@ -88,6 +88,9 @@ Userfields (`aigaionengine/helpers/my_userfields.php`):
   `webcontent/javascript/publications.js` pick it up.
 - `pub_get_ranking()` computes Q/T from `rank_pos_in_category` /
   `rank_num_in_category`; `my_print_pub_ranking()` prints it for articles.
+  In the edit form, `webcontent/javascript/rankinghelper.js` shows Q/T while
+  typing and offers the ranking of another article of the same journal
+  (`publications/rankingfor`).
 - Userfields are deliberately not exported to BibTeX
   (`helpers/export_helper.php`).
 

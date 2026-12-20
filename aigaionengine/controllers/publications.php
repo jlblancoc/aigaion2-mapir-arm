@@ -862,6 +862,40 @@ class Publications extends Controller {
     $this->output->set_output(json_encode($result, JSON_INVALID_UTF8_SUBSTITUTE));
   }
 
+  /** publications/rankingfor: the journal ranking stored with another article of the same journal (POST
+      'journal'), of the same year (POST 'year') or else the closest one, to copy it into the form. JSON:
+      {year, pub_id, title, fields: {rank_*, impact_factor}}, or null. */
+  function rankingfor()
+  {
+    include_once(APPPATH.'helpers/my_userfields.php');
+    $userlogin = getUserLogin();
+    $journal = trim((string) $this->input->post('journal'));
+    $year = intval($this->input->post('year'));
+    $result = null;
+    if ($userlogin->hasRights('publication_edit') && $journal != '') {
+      $Q = $this->db->query("SELECT pub_id, title, year, userfields FROM ".AIGAION_DB_PREFIX."publication
+                             WHERE pub_type = 'Article' AND journal = ".$this->db->escape($journal)."
+                               AND pub_id != ".intval($this->input->post('pub_id'))."
+                               AND userfields LIKE '%rank_pos_in_category=%'
+                             ORDER BY ".($year > 0 ? "ABS(CAST(year AS SIGNED) - ".$year."), " : "")."year DESC, pub_id DESC");
+      foreach ($Q->result() as $row) {
+        $map = my_parse_pub_userfields($row);
+        if (count(pub_get_ranking($map)) == 0) {
+          continue;
+        }
+        $fields = array();
+        foreach (array('rank_indexname', 'rank_pos_in_category', 'rank_num_in_category', 'rank_cat_name', 'impact_factor') as $name) {
+          $fields[$name] = isset($map[$name]) ? $map[$name] : '';
+        }
+        $result = array('year' => $row->year, 'pub_id' => intval($row->pub_id), 'title' => $row->title, 'fields' => $fields);
+        break;
+      }
+    }
+    $this->output->set_header('Content-Type: application/json; charset=utf-8');
+    $this->output->set_header('Cache-Control: no-store');
+    $this->output->set_output(json_encode($result, JSON_INVALID_UTF8_SUBSTITUTE));
+  }
+
   function review($publication, $review_data)
   {
     $oldpublication = $this->publication_db->getByID($publication->pub_id); //needed to check access levels, as post data may be rigged

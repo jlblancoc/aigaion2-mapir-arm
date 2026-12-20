@@ -1000,6 +1000,37 @@ button.link {
   text-decoration : underline;
 }
 
+/* Journal ranking in the publication form */
+.rankinghelper {
+  margin          : 0.4em 0 0.6em 0;
+}
+.ranking_live {
+  color           : var(--muted);
+}
+.ranking_live.invalid {
+  color           : var(--danger);
+}
+.rank_badge {
+  display         : inline-block;
+  padding         : 0.05em 0.6em;
+  border-radius   : 999px;
+  font-weight     : 600;
+  color           : #ffffff;
+  background      : var(--accent);
+}
+.rank_badge.rank_q2 { opacity: 0.85; }
+.rank_badge.rank_q3 { opacity: 0.7; }
+.rank_badge.rank_q4 { opacity: 0.55; }
+.ranking_offer {
+  margin-top      : 0.4em;
+  padding         : 0.5em 0.8em;
+  border-radius   : 6px;
+  background      : var(--accent-light);
+}
+.ranking_offer button {
+  margin-left     : 0.3em;
+}
+
 /* Filter bar of the publication lists, and compact rows */
 form.listfilter {
   position        : sticky;

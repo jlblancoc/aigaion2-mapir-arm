@@ -342,6 +342,23 @@ def test_field_values(admin):
           'nor to users who cannot edit')
 
 
+def test_ranking_for(admin):
+    print('Journal ranking of another article of the same journal')
+    import json
+    found = json.loads(admin.request('publications/rankingfor', [('journal', 'journal of field robotics'), ('year', '2026'), ('pub_id', '0')]))
+    check(found and found['pub_id'] == 1 and found['year'] == '2024' and found['fields'] == {
+        'rank_indexname': 'JCR', 'rank_pos_in_category': '3', 'rank_num_in_category': '40', 'rank_cat_name': 'Robotics',
+        'impact_factor': '4.2'}, 'the ranking of the closest year is found, whatever the case of the journal')
+    check(json.loads(admin.request('publications/rankingfor', [('journal', 'Journal of Field Robotics'), ('year', '2024'),
+                                                               ('pub_id', '1')])) is None, 'but not the one of the article itself')
+    check(json.loads(admin.request('publications/rankingfor', [('journal', 'Control Engineering Practice'), ('year', '2021')])) is None,
+          'nor for journals without a ranking')
+    guest = Client()
+    guest.request('topics')
+    check(json.loads(guest.request('publications/rankingfor', [('journal', 'Journal of Field Robotics')])) is None,
+          'nor to users who cannot edit')
+
+
 def test_suggest(admin):
     print('Suggestions of the header search')
     import json
@@ -591,6 +608,7 @@ def main():
     test_prefill(admin)
     test_duplicate_on_save(admin)
     test_field_values(admin)
+    test_ranking_for(admin)
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
