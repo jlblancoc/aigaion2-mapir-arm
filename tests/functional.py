@@ -493,6 +493,17 @@ def test_similar_authors(admin):
           'the import review offers the same variants for a new spelling')
 
 
+def test_backup(admin):
+    print('Database backup')
+    data, ctype, cache = admin.raw('site/backup/unix')
+    text = data.decode('utf-8', 'replace')
+    check('A PHP Error' not in text and 'Database Error' not in text, 'the backup downloads without errors')
+    check('CREATE TABLE `publication`' in text and 'INSERT INTO `author` (' in text, 'it holds the tables and their rows')
+    check(text.count('INSERT INTO `publication` (') == int(value('SELECT COUNT(*) FROM publication')), 'one insert per publication')
+    data, ctype, cache = Client().raw('site/backup/unix')
+    check(b'INSERT INTO' not in data, 'visitors cannot download it')
+
+
 def test_projects(admin):
     print('Research projects')
     check('No topic is marked as a research project yet' in Client().request('topics/projects'), 'the list of projects starts empty')
@@ -757,6 +768,7 @@ def test_pagination():
 
 def main():
     admin = Client('admin', 'admin')
+    test_backup(admin)
     test_edit_publication(admin)
     test_add_publication(admin)
     test_import_with_review(admin)

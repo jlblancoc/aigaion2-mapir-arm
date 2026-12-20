@@ -78,8 +78,90 @@ class CI_DB_mysqli_utility extends CI_DB_utility {
 	 */
 	function _backup($params = array())
 	{
-		// Currently unsupported
-		return $this->db->display_error('db_unsuported_feature');
+		if (count($params) == 0)
+		{
+			return FALSE;
+		}
+
+		// Extract the prefs for simplicity
+		extract($params);
+
+		// Integer columns are written without quotes
+		$int_types = array(MYSQLI_TYPE_TINY, MYSQLI_TYPE_SHORT, MYSQLI_TYPE_INT24, MYSQLI_TYPE_LONG, MYSQLI_TYPE_LONGLONG);
+
+		$output = '';
+		foreach ((array)$tables as $table)
+		{
+			if (in_array($table, (array)$ignore, TRUE))
+			{
+				continue;
+			}
+
+			$query = $this->db->query("SHOW CREATE TABLE ".$this->db->_escape_identifiers($table));
+
+			// No result means the table name was invalid
+			if ($query === FALSE || $query->num_rows() == 0)
+			{
+				continue;
+			}
+
+			$output .= '#'.$newline.'# TABLE STRUCTURE FOR: '.$table.$newline.'#'.$newline.$newline;
+
+			if ($add_drop == TRUE)
+			{
+				$output .= 'DROP TABLE IF EXISTS `'.$table.'`;'.$newline.$newline;
+			}
+
+			$row = $query->row_array();
+			$output .= end($row).';'.$newline.$newline;
+
+			if ($add_insert == FALSE)
+			{
+				continue;
+			}
+
+			$query = $this->db->query("SELECT * FROM ".$this->db->_escape_identifiers($table));
+			if ($query->num_rows() == 0)
+			{
+				continue;
+			}
+
+			$is_int = array();
+			$names = array();
+			foreach (mysqli_fetch_fields($query->result_id) as $field)
+			{
+				$is_int[] = in_array($field->type, $int_types, TRUE);
+				$names[] = '`'.$field->name.'`';
+			}
+			$field_str = implode(', ', $names);
+
+			foreach ($query->result_array() as $row)
+			{
+				$values = array();
+				$i = 0;
+				foreach ($row as $v)
+				{
+					if ($v === NULL)
+					{
+						$values[] = 'NULL';
+					}
+					else if ($is_int[$i] && preg_match('/^-?[0-9]+$/', $v))
+					{
+						$values[] = $v;
+					}
+					else
+					{
+						$values[] = "'".mysqli_real_escape_string($this->db->conn_id, $v)."'";
+					}
+					$i++;
+				}
+				$output .= 'INSERT INTO `'.$table.'` ('.$field_str.') VALUES ('.implode(', ', $values).');'.$newline;
+			}
+
+			$output .= $newline.$newline;
+		}
+
+		return $output;
 	}
 
 

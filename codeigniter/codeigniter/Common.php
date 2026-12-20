@@ -139,7 +139,8 @@ function &load_class($class, $instantiate = TRUE)
 	{
 		$name = config_item('subclass_prefix').$class;
 
-		$objects[$class] =& instantiate_class(new $name());
+		$tmp = new $name();
+		$objects[$class] =& instantiate_class($tmp);
 		return $objects[$class];
 	}
 

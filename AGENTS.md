@@ -174,6 +174,8 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   `export_css/aigaion_pubs_for_joomlawrapper_images.css`; the tabbed view
   overrides it with its own inline styles. Check both, on real embedding
   pages, after changing the markup of a list entry.
+- `site/backup/unix` (users with `database_manage`) downloads a SQL dump
+  of the database, restorable with `mysql`. Attachments are only files.
 - Upstream CodeIgniter libraries the app never loads (XML-RPC, Encrypt with
   mcrypt) were only ported as far as needed to stop fatal errors; they are
   untested.

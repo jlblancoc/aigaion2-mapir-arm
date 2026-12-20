@@ -512,7 +512,9 @@ URLs and CSS class names stay as they are.
   - 3 pass null to string functions (`htmlspecialchars`, and `str_replace`
     in `codeigniter/libraries/Output.php`).
 - [ ] Backups: a documented database dump plus a copy of the attachments,
-  with the restore tested in the dev stack.
+  with the restore tested in the dev stack. DONE for the database:
+  `site/backup` works again with the mysqli driver (a restored copy in the
+  dev stack has every table identical). Pending: the attachments.
 - [ ] A deployment checklist in AGENTS.md: pull, run the schema upgrade,
   smoke-test a few export URLs.
 
