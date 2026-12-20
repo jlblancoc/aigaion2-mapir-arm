@@ -15,7 +15,7 @@ set -eu
 
 NEW=/etc/apache2/conf-available/aigaion-hardening.conf
 SEC=/etc/apache2/conf-available/security.conf
-SITE=https://ingmec.ual.es/aigaion2
+SITE=https://ingmec.ual.es/aigaion
 STAMP=$(date +%Y%m%d-%H%M%S)
 
 if [ "$(id -u)" != 0 ]; then

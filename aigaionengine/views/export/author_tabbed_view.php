@@ -13,7 +13,7 @@
  * - $cssfile: Optional CSS file for additional styling
  *
  * URL Format:
- * https://ingmec.ual.es/aigaion2/index.php/export/byauthor_tabbed/{author_id}/{withlinks}/{cssfile}/{filtertype}/{list_type}/{maxyearsfromnow}
+ * https://ingmec.ual.es/aigaion/index.php/export/byauthor_tabbed/{author_id}/{withlinks}/{cssfile}/{filtertype}/{list_type}/{maxyearsfromnow}
  */
 
 // Ensure defaults for variables

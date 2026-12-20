@@ -22,7 +22,7 @@ CONCURRENT=6
 PER_MINUTE=240
 
 CONF=/etc/apache2/conf-available/aigaion-qos.conf
-SITE=https://ingmec.ual.es/aigaion2
+SITE=https://ingmec.ual.es/aigaion
 
 if [ "$(id -u)" != 0 ]; then
     echo "Run it with sudo."

@@ -6,7 +6,8 @@ Notes for coding agents working on this repository.
 
 A customized fork of [Aigaion 2](http://www.aigaion.de/) (a PHP/MySQL
 bibliography manager built on a vendored CodeIgniter 1.7) used by the MAPIR
-and ARM research groups. It is deployed at `https://ingmec.ual.es/aigaion2/`.
+and ARM research groups. It is deployed at `https://ingmec.ual.es/aigaion/`
+(`/aigaion2/` redirects there).
 
 Commit `f5bddb5` ("original version") is the imported baseline. It already
 carried older group customizations (the `mapir_*` export views, the

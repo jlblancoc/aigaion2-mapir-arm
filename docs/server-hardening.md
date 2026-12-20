@@ -9,7 +9,8 @@ request limits and no `robots.txt`. The heaviest pages take 2-3 s, so about
 four requests per second to them fill the pool.
 
 Apply one at a time, reload, and check `error.log` (lines `mod_qos(0xx)`)
-and the embedded lists of the group's web pages.
+and the embedded lists of the group's web pages. Applied on ingmec on
+2026-12-20: sections 1 to 5, with `robots.txt` for both paths.
 
 ## 1. Per-IP limits (mod_qos, already installed)
 
@@ -56,10 +57,16 @@ Disallow: /aigaion2/index.php/export/publication/
 Disallow: /aigaion2/index.php/export/selected/
 Disallow: /aigaion2/index.php/search/
 Disallow: /aigaion2/index.php/login/
+Disallow: /aigaion/index.php/export/all
+Disallow: /aigaion/index.php/export/author/
+Disallow: /aigaion/index.php/export/topic/
+Disallow: /aigaion/index.php/export/publication/
+Disallow: /aigaion/index.php/export/selected/
+Disallow: /aigaion/index.php/search/
+Disallow: /aigaion/index.php/login/
 ```
 
-Repeat the lines with `/aigaion/` after the rename. Bots that ignore it are
-what the limits of section 1 are for.
+Bots that ignore it are what the limits of section 1 are for.
 
 ## 4. Apache, defense in depth
 
