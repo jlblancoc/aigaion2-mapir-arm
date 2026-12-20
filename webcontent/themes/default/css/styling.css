@@ -1673,6 +1673,72 @@ button.danger {
   border-color    : var(--danger);
 }
 
+/* Identifiers and photo of an author */
+.profile_ids {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.4em;
+  margin-top      : 0.35em;
+}
+a.id_link, a.id_link:link, a.id_link:visited {
+  display         : inline-flex;
+  align-items     : center;
+  gap             : 0.35em;
+  padding         : 0.1em 0.6em 0.1em 0.2em;
+  border          : 1px solid var(--border);
+  border-radius   : 999px;
+  font-size       : 0.88em;
+  color           : var(--text);
+  text-decoration : none;
+}
+a.id_link:hover {
+  border-color    : var(--accent);
+}
+.id_icon {
+  display         : inline-flex;
+  align-items     : center;
+  justify-content : center;
+  min-width       : 1.5em;
+  height          : 1.5em;
+  padding         : 0 0.2em;
+  border-radius   : 999px;
+  font-size       : 0.75em;
+  font-weight     : 700;
+  color           : #fff;
+  background      : var(--muted);
+}
+.orcid .id_icon {
+  background      : #a6ce39;
+}
+.scholar .id_icon {
+  background      : #4285f4;
+}
+.openalex .id_icon {
+  background      : #c2410c;
+}
+details.photobox {
+  margin          : 0 0 1em 0;
+  font-size       : 0.92em;
+}
+details.photobox > summary {
+  cursor          : pointer;
+  color           : var(--accent-dark);
+}
+#authorphoto_form {
+  display         : flex;
+  flex-wrap       : wrap;
+  align-items     : center;
+  gap             : 0.5em 1em;
+  margin-top      : 0.5em;
+  padding         : 0.7em 0.9em;
+  border          : 1px solid var(--border);
+  border-radius   : 8px;
+}
+#authorphoto_form p {
+  flex-basis      : 100%;
+  margin          : 0;
+}
+
 /* Topics and research projects */
 .breadcrumb {
   font-size       : 0.9em;

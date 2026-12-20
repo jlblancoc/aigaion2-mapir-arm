@@ -1027,16 +1027,19 @@ TODO:
     $CI->db->update('author',array('synonym_of'=>$author->author_id),array('synonym_of'=>$simauthor_id));
   }
 
-  /** An author was deleted ($to 0) or merged into author $to: its research groups and photo go to $to. */
+  /** An author was deleted ($to 0) or merged into author $to: its research groups, identifiers and photo go to $to. */
   function authorGone($from, $to) {
     $CI = &get_instance();
     $CI->load->library('researchgroup_db');
+    $CI->load->library('authorprofile_db');
     $CI->load->helper('authorphoto');
     if ($to) {
       $CI->researchgroup_db->authorMerged($from, $to);
+      $CI->authorprofile_db->authorMerged($from, $to);
       authorphoto_merged($from, $to);
     } else {
       $CI->researchgroup_db->authorDeleted($from);
+      $CI->authorprofile_db->authorDeleted($from);
       authorphoto_remove($from);
     }
   }

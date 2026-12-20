@@ -25,8 +25,8 @@ Status: in progress (see "Where to continue"). Mark each task `[x]` and add
      and the thumbnails, the form layout except choosing topics in it,
      and attachments by drag and drop. Next the bulk import preview.
   4. Research groups and projects (requested by the group, see its
-     section): DONE for research groups and projects. Next author photos
-     and profiles, and the import from ORCID/OpenAlex.
+     section): DONE for research groups, projects, author photos and
+     identifiers. Next the import from ORCID/OpenAlex.
 - **Way of working:**
   - One commit per task, pushed to master, with CI watched to the end.
   - Run lint, unit, golden, functional and browser tests before each push
@@ -459,13 +459,18 @@ publications of all its members loaded and deduplicated.
   group leads it (`libraries/project_db.php`, table `topicproject`). Topic
   pages got a profile head like authors and groups, with those details, and
   `topics/projects` lists current and finished projects.
-- [ ] Author photos (upload or from an address) and profile identifiers
-  (ORCID, Google Scholar, OpenAlex) on the author page.
+- [x] DONE (tested): author photos (upload, from an address or from the
+  Google Scholar profile, in a box of the author page) and identifiers
+  (ORCID with its check digit, Google Scholar, OpenAlex) in the author form,
+  read from an address or the bare id and linked from the author page
+  (`libraries/authorprofile_db.php`, table `authorprofile`). Both follow
+  merges.
 - [ ] Import from ORCID/OpenAlex with a preview table (new, already there as
   #id, possible duplicate), which also covers the bulk import preview.
 - [ ] Production data, after the group approves the member list: the
   group, its members and photos, author merges, imports and publication
-  dedupe.
+  dedupe. The list of 33 people was approved on 2026-12-20, and a backup
+  of the database was taken before any change.
 
 ## Phase 5: embedded export views (S)
 

@@ -504,6 +504,40 @@ def test_backup(admin):
     check(b'INSERT INTO' not in data, 'visitors cannot download it')
 
 
+def test_author_profile(admin):
+    print('Author identifiers and photo')
+    form = Form(admin.request('authors/edit/9'), 'authors/commit')
+    form.set('profile_orcid', 'https://orcid.org/0000-0002-1825-0097')
+    form.set('profile_scholar', 'https://scholar.google.com/citations?user=AbCdEfGhIjKl&hl=en')
+    form.set('profile_openalex', 'https://openalex.org/A5023888391')
+    form.set('submit_type', 'review')
+    admin.request('authors/commit', form.fields)
+    check(sql('SELECT orcid, scholar, openalex FROM authorprofile WHERE author_id = 9')
+          == [['0000-0002-1825-0097', 'AbCdEfGhIjKl', 'A5023888391']], 'identifiers are read from their addresses')
+    form.set('profile_orcid', '0000-0002-1825-0098')
+    page = admin.request('authors/commit', form.fields)
+    check('ORCID iD not recognized' in page and value('SELECT orcid FROM authorprofile WHERE author_id = 9') == '0000-0002-1825-0097',
+          'an ORCID iD with a wrong check digit is refused')
+    page = Client().request('authors/show/9')
+    check('https://orcid.org/0000-0002-1825-0097' in page and 'citations?user=AbCdEfGhIjKl' in page, 'the author page links them')
+    check('authorphoto_form' not in page and 'authorphoto_form' in admin.request('authors/show/9'), 'only editors see the photo form')
+    png = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fixtures', 'thumbnail.png'), 'rb').read()
+    Client().upload('authors/photo', [('author_id', '9'), ('photo_action', 'set')], [('photo', 'a.png', png, 'image/png')])
+    check('export/authorphoto/9/' not in admin.request('authors/show/9'), 'visitors cannot set a photo')
+    page = admin.upload('authors/photo', [('author_id', '9'), ('photo_action', 'set')], [('photo', 'a.png', png, 'image/png')])
+    match = re.search(r'export/authorphoto/9/[0-9]+', page)
+    check(match is not None, 'an uploaded image becomes the photo')
+    if match:
+        data, ctype, cache = admin.raw(match.group(0))
+        check(ctype == 'image/jpeg' and jpeg_size(data) is not None and jpeg_size(data)[0] == jpeg_size(data)[1], 'cropped to a square JPEG')
+    page = admin.upload('authors/photo', [('author_id', '9'), ('photo_action', 'set')], [('photo', 'a.txt', b'not an image', 'text/plain')])
+    check('This is not an image' in page, 'other files are refused')
+    page = admin.upload('authors/photo', [('author_id', '9'), ('photo_action', 'remove')], [])
+    check('export/authorphoto/9/' not in page, 'the photo can be removed')
+    admin.upload('authors/photo', [('author_id', '9'), ('photo_url', 'http://localhost/aigaion2/tests/fixtures/thumbnail.png')], [])
+    check('export/authorphoto/9/' in admin.request('authors/show/9'), 'or taken from an address')
+
+
 def test_projects(admin):
     print('Research projects')
     check('No topic is marked as a research project yet' in Client().request('topics/projects'), 'the list of projects starts empty')
@@ -579,6 +613,8 @@ def test_merge_authors(admin):
     check(value("SELECT COUNT(*) FROM publication WHERE cleanauthor LIKE '%Nunez-del Campo, P.%'") == '0'
           and value('SELECT cleanauthor FROM publication WHERE pub_id = 4') == 'Nunez del Campo, Pilar Ortega-Vidal, Tomas',
           'cleanauthor names the kept author')
+    check(sql('SELECT author_id, orcid FROM authorprofile') == [['8', '0000-0002-1825-0097']], 'its identifiers move to the kept author')
+    check('export/authorphoto/8/' in admin.request('authors/show/8'), 'and its photo')
     check(sql("SELECT m.author_id, m.since_year FROM researchgroupmember m, researchgroup g WHERE g.group_id = m.group_id"
               " AND g.name = 'Test Group' ORDER BY m.author_id") == [['1', 'NULL'], ['8', '2018']],
           'the kept author takes the research groups of the merged one')
@@ -782,6 +818,7 @@ def main():
     test_suggest(admin)
     test_rename_keyword(admin)
     test_similar_authors(admin)
+    test_author_profile(admin)
     test_projects(admin)
     test_research_groups(admin)
     test_merge_authors(admin)

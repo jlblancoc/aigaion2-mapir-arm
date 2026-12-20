@@ -8,6 +8,9 @@ $this->load->helper('authorphoto');
 $CI = &get_instance();
 $CI->load->library('researchgroup_db');
 $researchgroups = $CI->researchgroup_db->getForAuthor($author->author_id);
+$CI->load->library('authorprofile_db');
+$profile = $CI->authorprofile_db->get($author->author_id);
+$canEdit = $userlogin->hasRights('publication_edit');
 ?>
 <div class='author'>
   <div class='profile'>
@@ -33,6 +36,21 @@ $researchgroups = $CI->researchgroup_db->getForAuthor($author->author_id);
       echo implode(" <span class='sep'>&middot;</span> ", $meta);
 ?>
       </div>
+<?php
+      $ids = array();
+      if ($profile->orcid != '') {
+        $ids[] = "<a class='id_link orcid open_extern' href='https://orcid.org/".e($profile->orcid)."' title='ORCID ".e($profile->orcid)."'><span class='id_icon'>iD</span>ORCID</a>";
+      }
+      if ($profile->scholar != '') {
+        $ids[] = "<a class='id_link scholar open_extern' href='https://scholar.google.com/citations?user=".e($profile->scholar)."'><span class='id_icon'>G</span>Google Scholar</a>";
+      }
+      if ($profile->openalex != '') {
+        $ids[] = "<a class='id_link openalex open_extern' href='https://openalex.org/".e($profile->openalex)."'><span class='id_icon'>OA</span>OpenAlex</a>";
+      }
+      if ($ids) {
+        echo "      <div class='profile_ids'>".implode(' ', $ids)."</div>\n";
+      }
+?>
       <div class='profile_stats'><?php echo e($summary[$author->author_id]); ?>
         <span class='sep'>&middot;</span> <span class='muted'><?php echo __('Indexed as').': '.e($author->getName('lvf')); ?></span></div>
 <?php if ($researchgroups): ?>
@@ -72,6 +90,24 @@ if ($userlogin->hasRights('bookmarklist')) {
 ?>
     </div>
   </div>
+<?php if ($canEdit && getConfigurationSetting('SERVER_NOT_WRITABLE') != 'TRUE'): ?>
+  <details class='photobox'>
+    <summary><?php echo authorphoto_src($author->author_id) != '' ? __('Change the photo') : __('Add a photo'); ?></summary>
+    <?php echo form_open_multipart('authors/photo', array('id' => 'authorphoto_form')); ?>
+      <input type='hidden' name='author_id' value='<?php echo intval($author->author_id); ?>' />
+      <label><?php echo __('Image file'); ?> <input type='file' name='photo' accept='image/*' /></label>
+      <label><?php echo __('or its address'); ?> <input type='url' name='photo_url' size='40' placeholder='https://...' /></label>
+      <button type='submit' name='photo_action' value='set'><?php echo __('Use this image'); ?></button>
+<?php if ($profile->scholar != ''): ?>
+      <button type='submit' name='photo_action' value='scholar' class='secondary'><?php echo __('Take it from Google Scholar'); ?></button>
+<?php endif; ?>
+<?php if (authorphoto_src($author->author_id) != ''): ?>
+      <button type='submit' name='photo_action' value='remove' class='secondary danger'><?php echo __('Remove the photo'); ?></button>
+<?php endif; ?>
+      <p class='muted'><?php echo __('It is cropped to a square, a bit above the center, and shown wherever the author appears.'); ?></p>
+    </form>
+  </details>
+<?php endif; ?>
 <?php
     if (getConfigurationSetting('USE_AUTHOR_SYNONYMS') == 'TRUE')
     {

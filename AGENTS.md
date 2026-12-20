@@ -87,13 +87,15 @@ Research groups (`controllers/researchgroups.php`,
 `researchgroupmember`, created when first needed): named sets of authors
 with a role and optional years of membership. Their publications are those of
 the members from those years. Merging or deleting an author carries its
-memberships and photo along (`author_db->authorGone()`). Not to be confused
+memberships, identifiers and photo along (`author_db->authorGone()`). Not to be confused
 with the user groups of the access levels (`groups`, `group_db`). Research
 projects are topics with details in `topicproject`
 (`libraries/project_db.php`, edited in the topic form, listed by
 `topics/projects`). Author
 photos: `helpers/authorphoto_helper.php`, files in
-`AIGAION_ATTACHMENT_DIR/authorphotos/`, served by `export/authorphoto`.
+`AIGAION_ATTACHMENT_DIR/authorphotos/`, served by `export/authorphoto`, set
+by `authors/photo`. ORCID, Scholar and OpenAlex ids: table `authorprofile`
+(`libraries/authorprofile_db.php`), in the author form.
 
 Userfields (`aigaionengine/helpers/my_userfields.php`):
 

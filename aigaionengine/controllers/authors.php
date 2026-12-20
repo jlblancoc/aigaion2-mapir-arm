@@ -549,6 +549,7 @@ class Authors extends Controller {
           }
         } else
           $author = $this->author_db->update($author);
+        $this->_saveProfile($author->author_id);
               
         //show publication
         redirect('authors/show/'.$author->author_id);
@@ -559,6 +560,70 @@ class Authors extends Controller {
       //edit the publication once again
       $this->edit($author);
     }
+  }
+
+  /** authors/photo (POST): sets the photo of an author from an uploaded image (photo), an address
+      (photo_url) or the Google Scholar profile (photo_action=scholar), or removes it
+      (photo_action=remove). */
+  function photo()
+  {
+    $userlogin = getUserLogin();
+    $author = $this->author_db->getByID(intval($this->input->post('author_id')));
+    if (!$userlogin->hasRights('publication_edit') || $author == null) {
+      appendErrorMessage(__('Author photo').': '.__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $this->load->helper('authorphoto');
+    $action = $this->input->post('photo_action');
+    $file = isset($_FILES['photo']) ? $_FILES['photo'] : null;
+    $result = true;
+    if ($action == 'remove') {
+      authorphoto_remove($author->author_id);
+    } else if ($action == 'scholar') {
+      $this->load->library('authorprofile_db');
+      $profile = $this->authorprofile_db->get($author->author_id);
+      $result = ($profile->scholar == '') ? __('The author has no Google Scholar profile.')
+        : authorphoto_from_url($author->author_id, 'https://scholar.googleusercontent.com/citations?view_op=view_photo&user='.$profile->scholar.'&citpid=2');
+    } else if ($file != null && $file['error'] != UPLOAD_ERR_NO_FILE) {
+      if ($file['error'] == UPLOAD_ERR_INI_SIZE || $file['error'] == UPLOAD_ERR_FORM_SIZE) {
+        $result = __('The image is too large.');
+      } else if ($file['error'] != UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        $result = __('The image could not be uploaded.');
+      } else {
+        $result = authorphoto_save($author->author_id, file_get_contents($file['tmp_name']));
+      }
+    } else if (trim((string) $this->input->post('photo_url')) != '') {
+      $result = authorphoto_from_url($author->author_id, $this->input->post('photo_url'));
+    } else {
+      $result = __('Choose an image or write its address.');
+    }
+    if ($result !== true) {
+      appendErrorMessage(__('Author photo').': '.e($result).'<br/>');
+    }
+    redirect('authors/show/'.$author->author_id);
+  }
+
+  /** Stores the identifiers posted with the author form (profile_*). A value that is not recognized
+      keeps the stored one, with a message. */
+  function _saveProfile($author_id)
+  {
+    if (!$author_id || $this->input->post('profile_orcid') === FALSE) {
+      return;
+    }
+    $this->load->library('authorprofile_db');
+    $old = $this->authorprofile_db->get($author_id);
+    $values = array();
+    $names = array('orcid' => __('ORCID iD'), 'scholar' => __('Google Scholar profile'), 'openalex' => __('OpenAlex author'));
+    foreach ($names as $field => $name) {
+      $text = trim((string) $this->input->post('profile_'.$field));
+      $parse = 'parse'.ucfirst($field);
+      $values[$field] = ($text == '') ? '' : Authorprofile_db::$parse($text);
+      if ($text != '' && $values[$field] == '') {
+        appendErrorMessage(sprintf(__('%s not recognized: %s'), $name, e($text)).'<br/>');
+        $values[$field] = $old->$field;
+      }
+    }
+    $this->authorprofile_db->save($author_id, $values['orcid'], $values['scholar'], $values['openalex']);
   }
 
   function review($author, $review_message)

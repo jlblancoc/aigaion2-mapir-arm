@@ -74,6 +74,28 @@ $formAttributes = array('ID' => 'author_'.$author->author_id.'_edit');
     }
 
 
+    // Identifiers in other services (libraries/authorprofile_db.php): an address or the bare id
+    $CI = &get_instance();
+    $CI->load->library('authorprofile_db');
+    $profile = $CI->authorprofile_db->get($author->author_id);
+    $profileFields = array(
+      'orcid'    => array(__('ORCID iD'), '0000-0002-1825-0097'),
+      'scholar'  => array(__('Google Scholar profile'), 'https://scholar.google.com/citations?user=...'),
+      'openalex' => array(__('OpenAlex author'), 'https://openalex.org/A5023888391'),
+    );
+    foreach ($profileFields as $field => $labels) {
+      $value = $CI->input->post('profile_'.$field);
+      if ($value === FALSE) {
+        $value = $profile->$field;
+      }
+?>
+    <tr>
+      <td valign='top'><label for='profile_<?php echo $field; ?>'><?php echo $labels[0]; ?></label>:</td>
+      <td valign='top'><input type='text' name='profile_<?php echo $field; ?>' id='profile_<?php echo $field; ?>' size='45' value='<?php echo e($value); ?>' placeholder='<?php echo e($labels[1]); ?>' /></td>
+    </tr>
+<?php
+    }
+
 if (getConfigurationSetting('USE_AUTHOR_SYNONYMS') != 'TRUE')
 {    
 ?>
