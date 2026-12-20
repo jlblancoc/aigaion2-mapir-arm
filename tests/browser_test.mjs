@@ -448,6 +448,35 @@ async function main() {
     await page.eval(`(() => { const f = document.getElementById('userfields_rank_pos_in_category'); f.value = '1';
       f.dispatchEvent(new Event('input')); })()`);
     check(await page.eval(`document.querySelector('.rank_badge').textContent`) === 'Q1 \u00b7 T1', 'updated while typing');
+
+    console.log('Filter of a list split in pages');
+    sql("UPDATE users SET liststyle = 5 WHERE login = 'admin'");
+    try {
+      await page.send('Network.clearBrowserCookies');  // preferences are read at login
+      await page.goto('login');
+      await page.submit(`(f => { f.loginName.value = 'admin'; f.loginPass.value = 'admin'; f.submit(); })
+                         (document.querySelector("form[action$='login/dologin']"))`);
+      await page.goto('authors/show/1/year/all');
+      const years = await page.eval(`Array.from(document.querySelectorAll('.publication_summary')).map(r => parseInt(r.dataset.year, 10) || 0)`);
+      const since = new Date().getFullYear() - 2;
+      await page.goto('authors/show/1');
+      check(years.length > 5 && await page.eval(`document.querySelectorAll('.publication_summary').length`) === 5
+        && await page.eval(`!!document.querySelector('.aligncenter a[href$="/all"]')`), 'the author page is split in pages, with one for all');
+      await page.submit(`(() => { const f = document.getElementById('listfilter'); f.elements.last.value = '3';
+        f.elements.last.dispatchEvent(new Event('change', {bubbles: true})); })()`);
+      const paged = await page.eval(chart);
+      check(await page.eval(`location.pathname.endsWith('/authors/show/1/year/all') && location.hash === '#last=3'`),
+        'a filter goes to the page with the whole list');
+      check(paged[1] === years.filter(y => y >= since).length && paged[0] === paged[1],
+        'which filters every publication of the list, and the charts follow');
+      await page.eval(`history.back()`);
+      await page.waitFor(`location.pathname.endsWith('/authors/show/1') && document.readyState === 'complete'`, 'the page before');
+      await new Promise((r) => setTimeout(r, 500));
+      check(await page.eval(`location.pathname.endsWith('/authors/show/1') && document.getElementById('listfilter').elements.last.value === ''`),
+        'going back returns to the page, without the filter');
+    } finally {
+      sql("UPDATE users SET liststyle = 50 WHERE login = 'admin'");
+    }
   } finally {
     page.ws.close();
     await chrome.stop();

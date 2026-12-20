@@ -2,7 +2,9 @@
 /* Filter bar of a publication list: words, type, the last years or a range of years, with PDF or DOI, the
    order (when the page can sort, $sortPrefix) and compact rows. webcontent/javascript/listfilter.js filters the
    rows of the page, which carry their year, type, ranking and whether they have an attachment or a DOI, and
-   updates the charts above the list. Parameters: $publications, $order, $sortPrefix. */
+   updates the charts above the list. On a list split in pages ($allUrl, its page with every row), a filter
+   goes to that page, so that it covers the whole list. Parameters: $publications, $order, $sortPrefix,
+   $allUrl, $showAll (this is that page). */
 $this->load->helper('export');
 $years = array();
 $types = array();
@@ -24,6 +26,12 @@ $typeNames = mapir_export_typenames();
 $orders = array('year' => __('Year'), 'type' => __('Type/Journal'), 'title' => __('Title'), 'author' => __('First author'), 'recent' => __('Recently added'));
 ?>
 <form class='listfilter' id='listfilter' role='search' onsubmit='return false;'
+<?php if (!empty($allUrl)): ?>
+  data-all='<?php echo e($allUrl); ?>'
+<?php endif; ?>
+<?php if (!empty($showAll)): ?>
+  data-page='all'
+<?php endif; ?>
   data-text='<?php echo e(json_encode(array('count' => __('%d publications'), 'some' => __('%d of %d publications'),
     'page' => __('on this page')))); ?>'>
   <input type='search' name='q' placeholder='<?php echo e(__('Filter by title, author, journal...')); ?>' aria-label='<?php echo e(__('Filter by title, author, journal...')); ?>' />

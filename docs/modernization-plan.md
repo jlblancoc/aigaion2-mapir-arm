@@ -444,8 +444,15 @@ redirect. The surviving record uses the spelling the person prefers.
   with DOI, the order, and compact rows. It filters the rows of the page in
   the browser and keeps the filter in the address (`#q=...&type=...`).
   Pagination (a user preference) only shows the current page since the PHP
-  8 port; the filter then covers that page. Topics are not a filter: each
-  has its own page.
+  8 port; a filter there moves to the page `all` of the list (an "All"
+  link next to the pages), so that it and the charts cover every
+  publication. Topics are not a filter: each has its own page.
+- [x] DONE: JCR rankings of 500 more articles (Dec 2026), from the JCR
+  exports of each publication year (1997-2025; the latest one for newer
+  articles), best category per journal and year, saved through the edit
+  form. The articles left are older than 1997, from journals without a JIF
+  rank that year, or two whose userfields hold a piece of their abstract
+  (an old BibTeX import).
 - [x] DONE (tested): author page:
   - Profile header (initials, institute, email, web, publication count and
     years, actions as buttons), plus cards with the publications per year

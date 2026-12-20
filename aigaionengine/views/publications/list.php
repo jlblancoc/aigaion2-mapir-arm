@@ -35,6 +35,9 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
   
   //this block of code is used to generate the multi-page-links. See the publications/showlist controller for how to use this - and make sure you set all parameters used there!
   $multipagelinks='';
+  // The page 'all' shows the whole list: the filter bar goes there, to filter every page ($allUrl)
+  $showAll = isset($currentpage) && ($currentpage === 'all');
+  $allUrl = '';
   if (isset($multipage) && ($multipage == True))
   {
     $page = 0;
@@ -53,14 +56,18 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
           } else {
               $linktext .= (($page+1)*$liststyle);
           }
-          if ($page!=$currentpage) {
+          if ($showAll || ($page != intval($currentpage))) {
               $multipagelinks.= anchor($multipageprefix.$page,$linktext);
           } else {
               $multipagelinks.= '<b>'.$linktext.'</b>';
           }
           $page++;
         }
+        $multipagelinks.= ' | '.($showAll ? '<b>'.__('All').'</b>' : anchor($multipageprefix.'all', __('All')));
         $multipagelinks.= " |</div>\n<br/>\n";
+        if (!$showAll) {
+          $allUrl = site_url($multipageprefix.'all');
+        }
       }
     }
   }
@@ -99,7 +106,7 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
   $this->load->view('publications/listexport', array('publications' => $publications,
     'title' => isset($header) ? trim(html_entity_decode(strip_tags($header), ENT_QUOTES, 'UTF-8')) : ''));
   $this->load->view('publications/listfilter', array('publications' => $publications, 'order' => $order,
-    'sortPrefix' => isset($sortPrefix) ? $sortPrefix : ''));
+    'sortPrefix' => isset($sortPrefix) ? $sortPrefix : '', 'allUrl' => $allUrl, 'showAll' => $showAll));
   echo $multipagelinks;
   
   $b_even = true;
@@ -107,7 +114,7 @@ include_once('aigaionengine/helpers/my_userfields.php');  // JLBC
   $subsubheader = '';
   // With multi-page output, show only the current page; the counts above still cover the whole list
   $pubno = 0;
-  $paged = isset($multipage) && ($multipage == True) && ($liststyle > 0);
+  $paged = isset($multipage) && ($multipage == True) && ($liststyle > 0) && !$showAll;
   foreach ($publications as $publication)
   {
     $pubno++;

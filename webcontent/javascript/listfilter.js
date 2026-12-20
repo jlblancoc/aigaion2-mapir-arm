@@ -1,7 +1,8 @@
 // Filter bar of the publication lists (views/publications/listfilter.php). It hides the rows of the page
 // that do not match, and the section headers left empty, and redraws the charts of the page (publications per
 // year and type, quartiles) for the rows shown. The filter is kept in the address (#q=...&type=...), so that it
-// survives going back and can be shared; compact rows are remembered by the browser.
+// survives going back and can be shared; compact rows are remembered by the browser. A list split in pages
+// holds only the rows of its page: there, a filter goes to the page with the whole list (data-all).
 (function () {
   'use strict';
 
@@ -21,7 +22,8 @@
     var text = JSON.parse(form.dataset.text);
     var count = form.querySelector('.listfilter_count');
     var clear = form.elements.clear;
-    var paged = !!list.querySelector('.aligncenter a');
+    var allUrl = form.dataset.all || '';
+    var paged = allUrl !== '';
     var fields = ['q', 'type', 'last', 'from', 'to', 'att', 'doi'];
     var thisYear = new Date().getFullYear();
 
@@ -30,7 +32,27 @@
       return f.type === 'checkbox' ? (f.checked ? '1' : '') : f.value.trim();
     }
 
+    function state() {
+      var s = new URLSearchParams();
+      fields.forEach(function (name) {
+        if (value(name) !== '') {
+          s.set(name, value(name));
+        }
+      });
+      return s.toString();
+    }
+
     function apply() {
+      var hash = state();
+      if (paged && hash !== '') {
+        if (document.activeElement === form.elements.q) {
+          try {
+            sessionStorage.setItem('aigaion.filterFocus', '1');
+          } catch (e) { /* storage may be disabled */ }
+        }
+        location.href = allUrl + '#' + hash;
+        return;
+      }
       var words = fold(value('q')).split(/\s+/).filter(Boolean);
       var type = value('type');
       var last = parseInt(value('last'), 10) || 0;
@@ -71,17 +93,10 @@
       if (!paged) {
         charts(shownRows);
       }
-      var active = fields.some(function (name) { return value(name) !== ''; });
+      var active = hash !== '';
       count.textContent = (active ? text.some.replace('%d', shown).replace('%d', rows.length)
         : text.count.replace('%d', rows.length)) + (paged ? ' ' + text.page : '');
       clear.hidden = !active;
-      var state = new URLSearchParams();
-      fields.forEach(function (name) {
-        if (value(name) !== '') {
-          state.set(name, value(name));
-        }
-      });
-      var hash = state.toString();
       if (location.hash.slice(1) !== hash) {
         history.replaceState(null, '', hash ? '#' + hash : location.pathname + location.search);
       }
@@ -176,20 +191,32 @@
       } catch (e) { /* storage may be disabled */ }
     }
 
-    // Restore the filter from the address
-    if (location.hash.length > 1 && location.hash.indexOf('=') > 0) {
-      var state = new URLSearchParams(location.hash.slice(1));
+    // The filter comes from the address, and not from the values the browser restores when going back
+    function restore() {
+      var saved = new URLSearchParams(location.hash.indexOf('=') > 0 ? location.hash.slice(1) : '');
       fields.forEach(function (name) {
         var f = form.elements[name];
-        if (state.has(name)) {
-          if (f.type === 'checkbox') {
-            f.checked = true;
-          } else {
-            f.value = state.get(name);
-          }
+        if (f.type === 'checkbox') {
+          f.checked = saved.has(name);
+        } else {
+          f.value = saved.has(name) ? saved.get(name) : '';
         }
       });
     }
+    restore();
+    window.addEventListener('pageshow', function (ev) {
+      if (ev.persisted) {
+        restore();
+        apply();
+      }
+    });
+    try {
+      if (sessionStorage.getItem('aigaion.filterFocus')) {
+        sessionStorage.removeItem('aigaion.filterFocus');
+        form.elements.q.focus();
+        form.elements.q.setSelectionRange(form.elements.q.value.length, form.elements.q.value.length);
+      }
+    } catch (e) { /* storage may be disabled */ }
     try {
       form.elements.compact.checked = localStorage.getItem('aigaion.compactList') === '1';
     } catch (e) { /* storage may be disabled */ }
@@ -197,11 +224,12 @@
     var timer = null;
     form.elements.q.addEventListener('input', function () {
       clearTimeout(timer);
-      timer = setTimeout(apply, 120);
+      timer = setTimeout(apply, paged ? 700 : 120);
     });
     form.addEventListener('change', function (ev) {
       if (ev.target.name === 'order') {
-        location.href = ev.target.dataset.prefix + '/' + ev.target.value + location.hash;
+        location.href = ev.target.dataset.prefix + '/' + ev.target.value + (form.dataset.page ? '/' + form.dataset.page : '')
+          + location.hash;
       } else if (ev.target.name === 'compact') {
         compact();
       } else if (ev.target.name !== 'q') {

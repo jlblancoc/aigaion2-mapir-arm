@@ -94,6 +94,8 @@ parameters as URL segments after `index.php/export/`:
   `webcontent/javascript/embedbuilder.js`). Every list gets a filter bar
   (`listfilter.php`), which works on the `data-*` attributes of the rows
   (year, type, quartile...) and redraws those charts for the rows shown.
+  A list split in pages (the user's `liststyle`) renders only its page: a
+  filter there moves to its page `all` (the page segment of the URL).
   Pages that load Prototype 1.5 get its `Array.prototype.reduce` and `map`:
   avoid `reduce` in shared scripts.
 

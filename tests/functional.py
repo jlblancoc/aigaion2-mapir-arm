@@ -1020,6 +1020,11 @@ def test_pagination():
         check(all(len(p) <= 5 for p in pages), 'each page shows at most 5 publications')
         check(sum(len(p) for p in pages) == len(expected) and set().union(*pages) == expected,
               'the pages show every publication of the topic once')
+        body = admin.request('publications/showlist/year/all')
+        check(set(re.findall(r'publications/show/(\d+)', body)) == expected, 'the page "all" shows the whole list')
+        first = admin.request('publications/showlist/year/0')
+        check("data-all='" + ROOT + "publications/showlist/year/all'" in first,
+              'the filter bar of a page goes to the whole list')
     finally:
         sql("UPDATE users SET liststyle = 50 WHERE login = 'admin'")
 
