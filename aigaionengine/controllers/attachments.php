@@ -210,7 +210,7 @@ class Attachments extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Attachment');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 

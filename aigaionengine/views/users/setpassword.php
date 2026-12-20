@@ -58,11 +58,11 @@ if ($user->type!='external' && $user->type!='anon')
                               'AUTOCOMPLETE'=>'off'))."
                 <script language='JavaScript' type='text/javascript'>
                 // this *brutally* clears a password field in firefox
-                // compliments of verysimple.com, adapted to use the prototype framework
+                // compliments of verysimple.com
                 // http://www.verysimple.com/blog/2007/03/07/forcing-firefox-to-obey-autocompleteoff-for-password-fields/
-                window.setTimeout('$(\"password_old\").value = \"\";', 100);
-                window.setTimeout('$(\"password\").value = \"\";', 100);
-                window.setTimeout('$(\"password_check\").value = \"\";', 100);
+                window.setTimeout(function () { document.getElementById('password_old').value = ''; }, 100);
+                window.setTimeout(function () { document.getElementById('password').value = ''; }, 100);
+                window.setTimeout(function () { document.getElementById('password_check').value = ''; }, 100);
                 </script>                          
             </td>
             </tr>";

@@ -41,7 +41,7 @@ class Users extends Controller {
 	    //get output
         $headerdata = array();
         $headerdata['title'] = __('User');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
         
@@ -138,7 +138,7 @@ class Users extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('User');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -184,7 +184,7 @@ class Users extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('User');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','rightsprofiles.js');
+        $headerdata['javascripts'] = array('tree.js', 'rightsprofiles.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -240,7 +240,7 @@ class Users extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('User');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','rightsprofiles.js');
+        $headerdata['javascripts'] = array('tree.js', 'rightsprofiles.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -311,7 +311,7 @@ class Users extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Set password');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -374,7 +374,7 @@ class Users extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('User');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -454,7 +454,7 @@ class Users extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('User');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -533,7 +533,7 @@ class Users extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Topic subscription');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 

@@ -468,9 +468,11 @@ redirect. The surviving record uses the spelling the person prefers.
   - An embed-link builder (layout, sort, type, years, style, links, live
     preview, copy buttons for the URL and an iframe) replacing the static
     links box, on author and topic pages.
-- [ ] Replace Prototype/script.aculo.us widgets one at a time (pickers, topic
-  tree, AJAX links), and remove both libraries once nothing uses them. Notes:
-  a textarea with Markdown preview instead of TinyMCE 3.
+- [x] DONE (tested): replace Prototype/script.aculo.us widgets one at a time
+  (pickers, topic tree, AJAX links), and remove both libraries once nothing
+  uses them. Plain JavaScript throughout: `fetch` through `updater.js`, the
+  keyword suggestions of the import review from `fieldsuggest.js`.
+- [ ] Notes: a textarea with Markdown preview instead of TinyMCE 3.
 - [ ] Vendor the widget libraries as plain files with pinned versions and
   their licenses under `webcontent/vendor/`: Tom Select (search-as-you-type
   pickers) and SortableJS (author order). Both are MIT-licensed and have no

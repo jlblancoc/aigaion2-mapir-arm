@@ -39,7 +39,7 @@ $formAttributes = array('ID' => 'author_'.$author->author_id.'_edit');
         <tr>
         <td valign='top'><?php echo $display; ?>:</td>
         <td valign='top'><?php echo form_input(array('name' => $field, 'id' => $field, 'size' => '30', 'alt' => $field), $author->$field);?></td>
-        <td valign='top'><?php echo $this->ajax->button_to_function('<<', "$('".$field."').value=$('sim".$field."').value;");?></td>
+        <td valign='top'><?php echo $this->ajax->button_to_function('<<', "document.getElementById('".$field."').value=document.getElementById('sim".$field."').value;");?></td>
         <td valign='top'><?php echo $display; ?>:</td>
         <td valign='top'><?php echo form_input(array('name' => 'sim'.$field, 'id' => 'sim'.$field, 'size' => '30', 'alt' => $field), $simauthor->$field);?></td>
         </tr>
@@ -66,7 +66,7 @@ $formAttributes = array('ID' => 'author_'.$author->author_id.'_edit');
           <tr>
             <td valign='top'><?php echo $field_name; ?>:</td>
             <td valign='top'><?php echo form_input(array('name' => 'CUSTOM_FIELD_'.$field_id, 'id' => 'CUSTOM_FIELD_'.$field_id, 'size' => '30', 'alt' => $field_name), $value);?></td>
-            <td valign='top'><?php echo $this->ajax->button_to_function('<<', "$('".'CUSTOM_FIELD_'.$field_id."').value=$('sim".'CUSTOM_FIELD_'.$field_id."').value;");?></td>
+            <td valign='top'><?php echo $this->ajax->button_to_function('<<', "document.getElementById('".'CUSTOM_FIELD_'.$field_id."').value=document.getElementById('sim".'CUSTOM_FIELD_'.$field_id."').value;");?></td>
             <td valign='top'><?php echo $field_name; ?>:</td>
             <td valign='top'><?php echo form_input(array('name' => 'sim'.'CUSTOM_FIELD_'.$field_id, 'id' => 'sim'.'CUSTOM_FIELD_'.$field_id, 'size' => '30', 'alt' => $field_name), $simValue);?></td>
           </tr>

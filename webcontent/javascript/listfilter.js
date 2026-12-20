@@ -169,7 +169,6 @@
         ranking.querySelector('.card_hint').textContent = ranking.dataset.hint.replace('%d', articles);
         var groups = ranking.querySelectorAll('.rank_group');
         ['q', 't'].forEach(function (letter, g) {
-          // A plain sum: Prototype 1.5, loaded by some pages, replaces Array.prototype.reduce
           var known = 0;
           counts[letter].forEach(function (n) { known += n; });
           var values = counts[letter].concat([articles - known]);

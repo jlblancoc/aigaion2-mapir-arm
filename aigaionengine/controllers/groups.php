@@ -88,7 +88,7 @@ class Groups extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Group');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -142,7 +142,7 @@ class Groups extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Group');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -204,7 +204,7 @@ class Groups extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Group');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -274,7 +274,7 @@ class Groups extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Group');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -348,7 +348,7 @@ class Groups extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Topic subscription for groups');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 

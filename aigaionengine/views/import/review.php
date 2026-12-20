@@ -92,9 +92,8 @@ for ($i = 0; $i < $importCount; $i++)
         <td valign='top'><?php echo __('Keywords')?>:</td>
         <td valign='top'>
           <?php
-          echo form_input(array('name' => 'keywords_'.$i, 'id' => 'keywords_'.$i, 'size' => '45', 'alt' => 'keywords', 'autocomplete' => 'off'), $keywords);
-          echo "<div name='keyword_autocomplete_".$i."' id='keyword_autocomplete_".$i."' class='autocomplete'></div>\n";
-          echo $this->ajax->auto_complete_field('keywords_'.$i, $options = array('url' => base_url().'index.php/keywords/li_keywords/keywords_'.$i, 'update' => 'keyword_autocomplete_'.$i, 'tokens'=> ',', 'frequency' => '0.01'))."\n";
+          // The stored keywords are suggested while typing (webcontent/javascript/fieldsuggest.js)
+          echo form_input(array('name' => 'keywords_'.$i, 'id' => 'keywords_'.$i, 'size' => '45', 'alt' => 'keywords', 'autocomplete' => 'off', 'data-suggest' => 'keywords'), $keywords);
           ?>
         </td>
       </tr>
@@ -139,3 +138,6 @@ echo form_submit('publication_submit', __('Import'))."\n";
 echo form_close()."\n";
 ?>
 </div>
+<script type="text/javascript" src="<?php echo webcontent_url('javascript/fieldsuggest.js'); ?>" defer
+  data-url='<?php echo e(site_url('publications/fieldvalues')); ?>'
+  data-text='<?php echo e(json_encode(array('usually' => __('Usually written:'), 'one' => __('1 publication'), 'times' => __('%d publications')))); ?>'></script>

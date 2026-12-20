@@ -41,7 +41,7 @@ class Rightsprofiles extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Rightsprofile');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -87,7 +87,7 @@ class Rightsprofiles extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Rightsprofile');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -142,7 +142,7 @@ class Rightsprofiles extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Rightsprofile');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -203,7 +203,7 @@ class Rightsprofiles extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Rightsprofile');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -274,7 +274,7 @@ class Rightsprofiles extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Rightsprofile');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     

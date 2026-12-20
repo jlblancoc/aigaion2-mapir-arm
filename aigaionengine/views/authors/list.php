@@ -8,8 +8,14 @@ if (isset($searchbox)&&$searchbox) {
     echo "    ".form_input(array('name' => 'author_search', 'id' => 'author_search', 'size' => '50', 'autocomplete' => 'off'));
     echo "    ".form_submit('submit', __('Show'))."\n";
     // The typed text is posted instead of being put in the URL, where CodeIgniter rejects commas and quotes
-    echo "    <script type='text/javascript'>new Form.Element.Observer('author_search', 0.2, function (element, value) { "
-        ."new Ajax.Updater('autocomplete_results', ".json_encode(site_url('authors/searchlist')).", {asynchronous:true, evalScripts:true, parameters:{author_search_live:value}}); });</script>\n";
+    echo "    <script type='text/javascript'>(function () {\n"
+        ."      var box = document.getElementById('author_search');\n"
+        ."      var timer = null;\n"
+        ."      box.addEventListener('input', function () {\n"
+        ."        clearTimeout(timer);\n"
+        ."        timer = setTimeout(function () { updateFrom('autocomplete_results', ".json_encode(site_url('authors/searchlist')).", {author_search_live: box.value}); }, 200);\n"
+        ."      });\n"
+        ."    })();</script>\n";
     echo "    ".form_close()."\n";
 }
 ?>

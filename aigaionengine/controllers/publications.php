@@ -63,7 +63,7 @@ class Publications extends Controller {
     
     //set header data
     $header ['title']       = $publication->title;
-    $header ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+    $header ['javascripts'] = array('tree.js', 'externallinks.js');
     $content['publication'] = $publication;
     $content['categorize']  = $categorize=='categorize';
     
@@ -116,7 +116,7 @@ class Publications extends Controller {
     
     //set header data
     $header ['title']       = $publication->title;
-    $header ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+    $header ['javascripts'] = array('tree.js', 'externallinks.js');
     $content['publication'] = $publication;
     
     //get output
@@ -154,7 +154,7 @@ class Publications extends Controller {
         //get output
         $headerdata                 = array();
         $headerdata['title']        = __('Publication list');
-        $headerdata ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');//, 'publicationlists.js');
+        $headerdata ['javascripts'] = array('tree.js', 'externallinks.js');//, 'publicationlists.js');
         $headerdata['sortPrefix']        = 'publications/showlist/';
         
         $userlogin = getUserLogin();
@@ -222,7 +222,7 @@ class Publications extends Controller {
         //get output
         $headerdata                 = array();
         $headerdata['title']        = __('Publication list');
-        $headerdata ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');//, 'publicationlists.js');
+        $headerdata ['javascripts'] = array('tree.js', 'externallinks.js');//, 'publicationlists.js');
         $headerdata['sortPrefix']        = 'publications/unassigned/';
         
         $userlogin = getUserLogin();
@@ -301,7 +301,7 @@ class Publications extends Controller {
 
       //set header data
       $header ['title']       = __('Upload cover image');
-      $header ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+      $header ['javascripts'] = array('tree.js', 'externallinks.js');
       $content['publication'] = $publication;
       
       //get output
@@ -359,7 +359,7 @@ class Publications extends Controller {
 
       //set header data
       $header ['title']       = __('Delete cover image');
-      $header ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+      $header ['javascripts'] = array('tree.js', 'externallinks.js');
       $content['publication'] = $publication;
       
       //get output
@@ -469,7 +469,7 @@ class Publications extends Controller {
       list($publication->editors, $hints2) = $this->_writerHints($publication->editors, 'editors', false);
       $extra['writerhints'] = array_merge($hints, $hints2);
     }
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js' , 'publications.js','externallinks.js');
+    $header ['javascripts'] = array('publications.js', 'externallinks.js');
     $content['edit_type']   = $edit_type;
     $content['publication'] = $publication;
     $content['startfrom']   = isset($extra['startfrom']) ? $extra['startfrom'] : '';
@@ -734,7 +734,7 @@ class Publications extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Delete publication');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+            $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -968,7 +968,7 @@ class Publications extends Controller {
     }
 
     $header ['title']       = __("Review publication");
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['publication'] = $publication;
     $content['review']      = $review_data;
     
@@ -1188,7 +1188,7 @@ class Publications extends Controller {
 		if(!(($email_pdf !='' || $email_bibtex !='' || $email_ris!='' || $email_formatted!='') && $email_address != ''))
 		{
 			$header ['title']       = __("Select export format");
-			$header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js','externallinks.js');
+			$header ['javascripts'] = array('externallinks.js');
 
 
 			$content['attachmentsize']  = $this->email_export->attachmentSize($publications);
@@ -1220,7 +1220,7 @@ class Publications extends Controller {
 
 			$headerdata = array();
 			$headerdata['title'] = __('Export publication');
-			$headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+			$headerdata['javascripts'] = array('tree.js');
 			$headerdata['exportCommand']    = 'publications/exportEmail';
 			$headerdata['exportName']    = __('Export publication');
 

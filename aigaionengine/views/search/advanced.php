@@ -110,7 +110,7 @@ echo "
                                              true))."');")."
                                              
         newCondition = newCondition.replace('dropdownname','topicSelection'+n);
-        Element.replace('moreconditions',newCondition+'<br/><div id=\"moreconditions\" name=\"moreconditions\"><input type=\"hidden\" name=\"numberoftopicconditions\" value=\"'+n+'\"/>".$this->ajax->button_to_function(__('More...'), "more();" )."</div>');
+        document.getElementById('moreconditions').outerHTML = newCondition+'<br/><div id=\"moreconditions\" name=\"moreconditions\"><input type=\"hidden\" name=\"numberoftopicconditions\" value=\"'+n+'\"/>".$this->ajax->button_to_function(__('More...'), "more();" )."</div>';
     }
     </script>
     \n"

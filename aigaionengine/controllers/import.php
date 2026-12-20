@@ -408,7 +408,7 @@ class Import extends Controller {
     }
 
     $header ['title']       = __("Review publication");
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['publications'] = $publications;
     $content['reviews']      = $review_data;
     $content['markasread']   = $markasread;

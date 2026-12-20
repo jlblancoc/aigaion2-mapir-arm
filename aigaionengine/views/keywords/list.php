@@ -7,7 +7,15 @@ if (isset($searchbox)&&$searchbox) {
     echo "    ".form_open('keywords/searchlist')."\n";
     echo "    ".form_input(array('name' => 'keyword_search', 'id' => 'keyword_search', 'size' => '50', 'autocomplete' => 'off'));
     echo "    ".form_submit('submit', __('Show'))."\n";
-    echo "    <script type='text/javascript'>".$this->ajax->observe_field('keyword_search', $options = array('url' => base_url().'index.php/keywords/searchlist/\' + value +\'', 'update' => 'autocomplete_results', 'function' => '', 'frequency' => '0.2', 'on' => 'focus'))."</script>\n";
+    // The typed text is posted instead of being put in the URL, where CodeIgniter rejects commas and quotes
+    echo "    <script type='text/javascript'>(function () {\n"
+        ."      var box = document.getElementById('keyword_search');\n"
+        ."      var timer = null;\n"
+        ."      box.addEventListener('input', function () {\n"
+        ."        clearTimeout(timer);\n"
+        ."        timer = setTimeout(function () { updateFrom('autocomplete_results', ".json_encode(site_url('keywords/searchlist')).", {keyword_search_live: box.value}); }, 200);\n"
+        ."      });\n"
+        ."    })();</script>\n";
     echo "    ".form_close()."\n";
 }
 ?>

@@ -45,7 +45,7 @@ class Authors extends Controller {
     
     //set header data
     $header ['title']       = $author->getName();
-    $header ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+    $header ['javascripts'] = array('tree.js', 'externallinks.js');
     $header ['sortPrefix']       = 'authors/show/'.$author->author_id.'/';
     $header ['exportCommand']    = 'export/author/'.$author->author_id.'/';
     $header ['exportName']    = __('Export author');
@@ -138,7 +138,7 @@ class Authors extends Controller {
     
     //set header data
     //$header ['title']       = $author->getName();
-    //$header ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+    //$header ['javascripts'] = array('tree.js');
     
     //set data
     $authorContent['author']            = $author;
@@ -225,7 +225,7 @@ class Authors extends Controller {
 
 		    //set header data
 		    //$header ['title']       = $author->getName();
-		    //$header ['javascripts'] = array('tree.js','scriptaculous.js','builder.js','prototype.js');
+		    //$header ['javascripts'] = array('tree.js');
 
 		    //set data
 		    $authorContent['author']            = $author;
@@ -313,7 +313,7 @@ class Authors extends Controller {
     }
 
     $header ['title']       = sprintf(__("%s author"), $edit_type);
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['edit_type']   = $edit_type;
     $content['author']      = $author;
     
@@ -359,7 +359,7 @@ class Authors extends Controller {
 
     
     $header ['title']       = __("Authors").": ".__('Merge');
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['author']      = $author;
     $content['simauthor']      = $simauthor;
     $content['return']      = ($this->uri->segment(5) == 'duplicates') ? 'duplicates' : '';
@@ -636,7 +636,7 @@ class Authors extends Controller {
     }
 
     $header ['title']       = __("Review author");
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['edit_type']   = $this->input->post('edit_type');
     $content['author']      = $author;
     $content['review']      = $review_message;
@@ -691,7 +691,7 @@ class Authors extends Controller {
     
     //set header data
     $header ['title']         = __('Authors');
-    $header ['javascripts']   = array('prototype.js');
+    $header ['javascripts']   = array();
     $content['header']        = sprintf(__("Authors for topic %s"),anchor('topics/single/'.$topic->topic_id,$topic->name));
     $content['authorlist']    = $authorList;
     
@@ -716,7 +716,7 @@ class Authors extends Controller {
     
     //set header data
     $header ['title']         = __('Authors');
-    $header ['javascripts']   = array('prototype.js');
+    $header ['javascripts']   = array();
     $content['header']        = __("All authors in the database");
     $content['authorlist']    = $authorList;
     $content['searchbox']     = True;
@@ -890,7 +890,7 @@ class Authors extends Controller {
 			if(!(($email_pdf !='' || $email_bibtex !='' || $email_ris!='' || $email_formatted!='') && $email_address != ''))
 			{
 				$header ['title']       = __("Select export format");
-				$header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js','externallinks.js');
+				$header ['javascripts'] = array('externallinks.js');
 
 				$content['attachmentsize']  = $this->email_export->attachmentSize($publications);
 				$content['controller']	='authors/exportEmail/'.$author_id;
@@ -920,7 +920,7 @@ class Authors extends Controller {
 
 				$headerdata = array();
 				$headerdata['title'] = __('Author export');
-				$headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+				$headerdata['javascripts'] = array('tree.js');
 				$headerdata['exportCommand']    = 'author/exportEmail';
 				$headerdata['exportName']    = __('Export author');
 

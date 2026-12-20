@@ -17,7 +17,7 @@ class Repostform extends Controller {
 
         //set header data
         $header ['title']       = __('Repost form');
-        $header ['javascripts']       = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $header ['javascripts']       = array('tree.js');
         
         //get output
         $output  = $this->load->view('header',        $header,  true);

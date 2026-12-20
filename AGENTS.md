@@ -29,7 +29,10 @@ rankings.
 - `export_css/`: style sheets selectable through the `css` URL segment, an
   optional `<name>.head` HTML snippet injected after `<body>` by the
   standalone views, and the icons (pdf, doi, bibtex...) those views use.
-- `webcontent/`: themes and JavaScript (Prototype/script.aculo.us era).
+- `webcontent/`: themes and JavaScript, plain (no framework).
+  `javascript/updater.js`, loaded by every page of the app, holds
+  `updateFrom()` (posts and puts the answer in an element), which the links
+  of `libraries/Ajax.php` (`$this->ajax`) call.
 - `attachments/`: uploaded files. `nbproject/`: NetBeans metadata, ignore it.
 - `README.md` and `HowTo_Use_It.md` are end-user docs, in Spanish.
 
@@ -96,8 +99,6 @@ parameters as URL segments after `index.php/export/`:
   (year, type, quartile...) and redraws those charts for the rows shown.
   A list split in pages (the user's `liststyle`) renders only its page: a
   filter there moves to its page `all` (the page segment of the URL).
-  Pages that load Prototype 1.5 get its `Array.prototype.reduce` and `map`:
-  avoid `reduce` in shared scripts.
 
 Research groups (`controllers/researchgroups.php`,
 `libraries/researchgroup_db.php`, tables `researchgroup` and

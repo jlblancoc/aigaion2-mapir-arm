@@ -62,7 +62,7 @@ class Accesslevels extends Controller {
 
     $headerdata = array();
     $headerdata['title'] = __('Edit access levels');
-    $headerdata['javascripts'] = array('accesslevels.js','prototype.js','scriptaculous.js','builder.js');
+    $headerdata['javascripts'] = array('accesslevels.js');
 
     $output = $this->load->view('header', $headerdata, true);
 
@@ -258,7 +258,7 @@ class Accesslevels extends Controller {
 
     $headerdata = array();
     $headerdata['title'] = __('Edit access levels');
-    $headerdata['javascripts'] = array('accesslevels.js','prototype.js','scriptaculous.js','builder.js');
+    $headerdata['javascripts'] = array('accesslevels.js');
 
     $output = $this->load->view('header', $headerdata, true);
 

@@ -1,7 +1,7 @@
 // Suggestions for the fields of the publication form (journal, booktitle, publisher... and keywords) from the
 // values already stored (publications/fieldvalues), most used first. When a value is written like a stored
-// one but not quite ("The Journal of X (JX)" / "Journal of X"), the most used spelling is offered.
-// Plain loops instead of array methods: the form also loads Prototype 1.5, which replaces some of them.
+// one but not quite ("The Journal of X (JX)" / "Journal of X"), the most used spelling is offered. Other inputs
+// say which field they take values from with data-suggest (the keywords of the import review).
 (function () {
   'use strict';
 
@@ -204,6 +204,10 @@
       if (input && input.tagName === 'INPUT') {
         attach(input, FIELDS[i], text);
       }
+    }
+    var marked = document.querySelectorAll('input[data-suggest]');
+    for (var j = 0; j < marked.length; j++) {
+      attach(marked[j], marked[j].dataset.suggest, text);
     }
   }
 

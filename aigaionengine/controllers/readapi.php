@@ -239,16 +239,13 @@ class Readapi extends Controller {
     </head><body><div id='embeddingcontent' name='embeddingcontent'>";
     $output .= $content;
     $output .= "</div>
-<script type='text/javascript' src='".AIGAION_WEBCONTENT_URL."javascript/prototype.js'></script>
-<script type='text/javascript' src='".AIGAION_WEBCONTENT_URL."javascript/scriptaculous.js'></script>
-<script type='text/javascript' src='".AIGAION_WEBCONTENT_URL."javascript/builder.js'></script>
 <script type='text/javascript' src='".AIGAION_WEBCONTENT_URL."javascript/externallinks.js'></script>
 <script type='text/javascript' src='".AIGAION_WEBCONTENT_URL."javascript/YAHOO.js'></script>
 <script type='text/javascript' src='".AIGAION_WEBCONTENT_URL."javascript/connection.js'></script>
 <script language='javascript'>
   //this needs to be changed to your own domain:
   document.domain='".$shareddomain."';
-  window.parent.doEmbedding($('embeddingcontent').innerHTML,'".$target."');
+  window.parent.doEmbedding(document.getElementById('embeddingcontent').innerHTML,'".$target."');
 </script></body></html>
 ";
       exit ($output);

@@ -1,44 +1,28 @@
-function deselectAllRights() {
-    var rights = $$('.rightbox');
-    for(var c = 0; c < rights.length; c++)
-    {
-        $(rights[c]).checked=false;
+// The checkboxes of the rights of a user, group or rights profile: all, none, those of a profile, or as stored.
+function checkRights(elements, checked) {
+    for (var c = 0; c < elements.length; c++) {
+        elements[c].checked = checked;
     }
+}
+function deselectAllRights() {
+    checkRights(document.getElementsByClassName('rightbox'), false);
 }
 function selectAllRights() {
-    var rights = $$('.rightbox');
-    for(var c = 0; c < rights.length; c++)
-    {
-        $(rights[c]).checked=true;
-    }
+    checkRights(document.getElementsByClassName('rightbox'), true);
 }
 function deselectProfile() {
-    var dropdown = $('uncheckrightsprofile');
-    if (dropdown.value=='')return;
-    var rights = $$('.'+dropdown.value);
-    for(var c = 0; c < rights.length; c++)
-    {
-        $(rights[c]).checked=false;
+    var dropdown = document.getElementById('uncheckrightsprofile');
+    if (dropdown.value != '') {
+        checkRights(document.getElementsByClassName(dropdown.value), false);
     }
 }
 function selectProfile() {
-    var dropdown = $('checkrightsprofile');
-    if (dropdown.value=='')return;
-    var rights = $$('.'+dropdown.value);
-    for(var c = 0; c < rights.length; c++)
-    {
-        $(rights[c]).checked=true;
+    var dropdown = document.getElementById('checkrightsprofile');
+    if (dropdown.value != '') {
+        checkRights(document.getElementsByClassName(dropdown.value), true);
     }
 }
 function restoreRights() {
-    var rights = $$('.rightbox_on');
-    for(var c = 0; c < rights.length; c++)
-    {
-        $(rights[c]).checked=true;
-    }
-    var rights = $$('.rightbox_off');
-    for(var c = 0; c < rights.length; c++)
-    {
-        $(rights[c]).checked=false;
-    }
+    checkRights(document.getElementsByClassName('rightbox_on'), true);
+    checkRights(document.getElementsByClassName('rightbox_off'), false);
 }

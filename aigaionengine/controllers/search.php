@@ -35,7 +35,7 @@ class Search extends Controller {
         //get output: search result page
         $headerdata = array();
         $headerdata['title'] = __('Search results');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -74,7 +74,7 @@ class Search extends Controller {
         //get output: advanced earch interface
         $headerdata = array();
         $headerdata['title'] = __('Advanced search');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -165,7 +165,7 @@ class Search extends Controller {
         //get output: search result page
         $headerdata = array();
         $headerdata['title'] = __('Advanced search results');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 

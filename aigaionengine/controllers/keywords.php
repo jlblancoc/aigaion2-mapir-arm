@@ -38,7 +38,7 @@ class Keywords extends Controller {
     
     //set header data
     $header ['title']         = __('Keywords');
-    $header ['javascripts']   = array('prototype.js');
+    $header ['javascripts']   = array();
     //$content['header']        = sprintf(__("Keywords for topic %s"),anchor('topics/single/'.$topic->topic_id,$topic->name));
     $content['header']        = "All keywords in the database";
     $content['keywordList']   = $keywordList;
@@ -67,25 +67,14 @@ class Keywords extends Controller {
     }
     else
     {
-      $keyword                = $this->uri->segment(3);
+      $keyword                = $this->input->post('keyword_search_live');
+      if ($keyword === false)
+      {
+        $keyword              = $this->uri->segment(3);  // older pages put the text in the URL
+      }
       
       $content['keywordList'] = $this->keyword_db->getKeywordsLike($keyword);
       $content['useHeaders']  = true;
-      
-      echo $this->load->view('keywords/list_items', $content, true);
-    }
-  }
-  
-  function li_keywords($fieldname = "")
-  {
-    if ($fieldname == "")
-      $fieldname = 'keywords';
-    
-    $keyword = $this->input->post($fieldname);
-    if ($keyword != "")
-    {
-      $content['keywordList'] = $this->keyword_db->getKeywordsLike($keyword);
-      $content['useHeaders']  = false;
       
       echo $this->load->view('keywords/list_items', $content, true);
     }
@@ -141,7 +130,7 @@ class Keywords extends Controller {
     
     //set header data
     $header ['title']       = __('Keyword').': "'.$keyword->keyword.'"';
-    $header ['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+    $header ['javascripts'] = array('tree.js');
     $header ['sortPrefix']       = 'keywords/single/'.$keyword->keyword_id.'/';
     $header ['exportCommand']    = '';//'export/keyword/'.$keyword_id.'/';
     $header ['exportName']    = __('Export for keyword');
@@ -217,7 +206,7 @@ class Keywords extends Controller {
     }
 
     $header ['title']       = sprintf(__("%s keyword"), $edit_type);
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['edit_type']   = $edit_type;
     $content['keyword']      = $keyword;
     
@@ -251,7 +240,7 @@ class Keywords extends Controller {
     }
 
     $header ['title']       = __("Keywords").": ".__('Merge');
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['keyword']      = $keyword;
     $content['simkeyword']      = $simkeyword;
     
@@ -324,7 +313,7 @@ class Keywords extends Controller {
     }
 
     $header ['title']       = __("Review keyword");
-    $header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js');
+    $header ['javascripts'] = array();
     $content['edit_type']   = $this->input->post('edit_type');
     $content['keyword']      = $keyword;
     $content['review']      = $review_message;

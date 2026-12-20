@@ -56,7 +56,7 @@ class Language extends Controller {
       //get output
       $headerdata = array();
       $headerdata['title'] = __('Select language');
-      $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+      $headerdata['javascripts'] = array('tree.js');
       
       $output = $this->load->view('header', $headerdata, true);
 

@@ -48,7 +48,7 @@ class Bookmarklist extends Controller {
 
         $headerdata = array();
         $headerdata['title'] = __('Bookmark list');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         $headerdata['sortPrefix'] = '/bookmarklist/viewlist/';
         $headerdata['exportCommand']    = 'export/bookmarklist/';
         $headerdata['exportName']    = __('Export bookmarklist');
@@ -530,7 +530,7 @@ class Bookmarklist extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Delete all from bookmarklist');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -605,7 +605,7 @@ class Bookmarklist extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = sprintf(__('Set access level to %s for all from bookmarklist'),$accesslevel);
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -682,7 +682,7 @@ class Bookmarklist extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = sprintf(__('Set access level to %s for all attachments of publications on bookmarklist'),$accesslevel);
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -757,7 +757,7 @@ class Bookmarklist extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = sprintf(__('Set %s access level to %s for all from bookmarklist'),__('edit'),$editaccesslevel);
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -834,7 +834,7 @@ class Bookmarklist extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = sprintf(__('Set %s access level to %s for all attachments of publications on bookmarklist'),__('edit'), $editaccesslevel);
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+            $headerdata['javascripts'] = array('tree.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -928,7 +928,7 @@ class Bookmarklist extends Controller {
 						if(!(($email_pdf !='' || $email_bibtex !='' || $email_ris!='' || $email_formatted!='') && $email_address != ''))
 						{
 							$header ['title']       = __("Select export format");
-							$header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js','externallinks.js');
+							$header ['javascripts'] = array('externallinks.js');
 
 							$content['attachmentsize']  = $this->email_export->attachmentSize($publications);
 							$content['controller']	='bookmarklist/exportEmail';
@@ -958,7 +958,7 @@ class Bookmarklist extends Controller {
 
 							$headerdata = array();
 							$headerdata['title'] = __('Bookmark list');
-							$headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+							$headerdata['javascripts'] = array('tree.js');
 							$headerdata['sortPrefix'] = '/bookmarklist/viewlist/';
 							$headerdata['exportCommand']    = 'export/bookmarklist/';
 							$headerdata['exportName']    = __('Export bookmarklist');

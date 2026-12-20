@@ -36,7 +36,7 @@ class Site extends Controller {
     //get output
     $headerdata = array();
     $headerdata['title'] = __('Site configuration');
-    $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+    $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
     
     $output = $this->load->view('header', $headerdata, true);
 
@@ -83,7 +83,7 @@ class Site extends Controller {
     //get output
     $headerdata = array();
     $headerdata['title'] = __('Site configuration');
-    $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+    $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
     
     $output = $this->load->view('header', $headerdata, true);
 
@@ -236,7 +236,7 @@ class Site extends Controller {
         //get output: always return to configuration page
         $headerdata = array();
         $headerdata['title'] = __('Site configuration');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+        $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -343,7 +343,7 @@ class Site extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Site maintenance');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+        $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
         
         $output = $this->load->view('header', $headerdata, true);
         
@@ -472,7 +472,7 @@ class Site extends Controller {
     }
     $headerdata = array();
     $headerdata['title'] = __('Restore database');
-    $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+    $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
     
     $output = $this->load->view('header', $headerdata, true);
     

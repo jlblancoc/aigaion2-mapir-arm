@@ -1,78 +1,48 @@
-function collapse(topic_id,collapseCallback) {
-    //collapse
-    Element.hide('min_topic_'+topic_id);
-    Element.show('plus_topic_'+topic_id);
-    Element.hide('topic_children_'+topic_id);
-    //call callback if not empty
+// Collapsing and expanding the topic trees, and the subscriptions of users and publications to topics.
+// updateFrom() is in updater.js.
+function showElement(id, show) {
+    var element = document.getElementById(id);
+    if (element) {
+        element.style.display = show ? '' : 'none';
+    }
+}
+
+function collapse(topic_id, collapseCallback) {
+    showElement('min_topic_' + topic_id, false);
+    showElement('plus_topic_' + topic_id, true);
+    showElement('topic_children_' + topic_id, false);
     if (collapseCallback != "") {
-        new Ajax.Updater('',collapseCallback,{evalScripts:true});
+        updateFrom('', collapseCallback);
     }
 }
-function expand(topic_id,expandCallback) {
-    //collapse
-    Element.show('min_topic_'+topic_id);
-    Element.hide('plus_topic_'+topic_id);
-    Element.show('topic_children_'+topic_id);
-    //call callback if not empty
+
+function expand(topic_id, expandCallback) {
+    showElement('min_topic_' + topic_id, true);
+    showElement('plus_topic_' + topic_id, false);
+    showElement('topic_children_' + topic_id, true);
     if (expandCallback != "") {
-        new Ajax.Updater('',expandCallback,{evalScripts:true});
+        updateFrom('', expandCallback);
     }
 }
+
 /* subscriptionCallback is an url that must be suffixed with '/(un)subscribe/topic_id/user_id' */
-function toggleSubscription(user_id,topic_id,subscriptionCallback) {
-    var el = $('subscription_'+topic_id);
-    //toggle class and call async (un)subscription controller
-    if(Element.hasClassName(el,'subscribedtopic')) {
-        //was subscribed 
-        new Ajax.Updater('',subscriptionCallback+'/unsubscribe/'+topic_id+'/'+user_id,{evalScripts:true});
-        Element.removeClassName(el,'subscribedtopic');
-        Element.addClassName(el,'unsubscribedtopic');
-        MarkUnSub(topic_id);
-    } else {
-        //was unsubscribed 
-        new Ajax.Updater('',subscriptionCallback+'/subscribe/'+topic_id+'/'+user_id,{evalScripts:true});
-        Element.removeClassName(el,'unsubscribedtopic');
-        Element.addClassName(el,'subscribedtopic');
-        MarkSub(topic_id);
-    }
-}
-
-
-function MarkSub(id)
-{
-    var subs = $$('#topic_children_'+id+' .unsubscribedtopic');
-    for(var c = 0; c < subs.length; c++)
-    {
-        Element.removeClassName($(subs[c]),'unsubscribedtopic');
-        Element.addClassName($(subs[c]),'subscribedtopic');
-    }
-}
-
-function MarkUnSub(id)
-{
-    var subs = $$('#topic_children_'+id+' .subscribedtopic');
-    for(var c = 0; c < subs.length; c++)
-    {
-        Element.removeClassName($(subs[c]),'subscribedtopic');
-        Element.addClassName($(subs[c]),'unsubscribedtopic');
-    }
+function toggleSubscription(user_id, topic_id, subscriptionCallback) {
+    toggleTopicSubscription(topic_id, subscriptionCallback + '/%s/' + topic_id + '/' + user_id);
 }
 
 /* subscriptionCallback is an url that must be suffixed with '/(un)subscribe/topic_id/pub_id' */
-function togglePublicationSubscription(pub_id,topic_id,subscriptionCallback) {
-    var el = $('subscription_'+topic_id);
-    //toggle class and call async (un)subscription controller
-    if(Element.hasClassName(el,'subscribedtopic')) {
-        //was subscribed 
-        new Ajax.Updater('',subscriptionCallback+'/unsubscribe/'+topic_id+'/'+pub_id,{evalScripts:true});
-        Element.removeClassName(el,'subscribedtopic');
-        Element.addClassName(el,'unsubscribedtopic');
-        MarkUnSub(topic_id);
-    } else {
-        //was unsubscribed 
-        new Ajax.Updater('',subscriptionCallback+'/subscribe/'+topic_id+'/'+pub_id,{evalScripts:true});
-        Element.removeClassName(el,'unsubscribedtopic');
-        Element.addClassName(el,'subscribedtopic');
-        MarkSub(topic_id);
+function togglePublicationSubscription(pub_id, topic_id, subscriptionCallback) {
+    toggleTopicSubscription(topic_id, subscriptionCallback + '/%s/' + topic_id + '/' + pub_id);
+}
+
+// Subscribes or unsubscribes, and marks the topic and its subtopics as the server does
+function toggleTopicSubscription(topic_id, url) {
+    var subscribed = document.getElementById('subscription_' + topic_id).classList.contains('subscribedtopic');
+    updateFrom('', url.replace('%s', subscribed ? 'unsubscribe' : 'subscribe'));
+    var marks = document.querySelectorAll('#subscription_' + topic_id + ', #topic_children_' + topic_id
+        + (subscribed ? ' .subscribedtopic' : ' .unsubscribedtopic'));
+    for (var i = 0; i < marks.length; i++) {
+        marks[i].classList.toggle('subscribedtopic', !subscribed);
+        marks[i].classList.toggle('unsubscribedtopic', subscribed);
     }
 }

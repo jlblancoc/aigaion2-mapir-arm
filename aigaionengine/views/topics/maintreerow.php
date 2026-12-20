@@ -18,9 +18,9 @@ Parameters:
     }
     #make hide scripts to show and hide proper parts depending on some collapse state
     $hide1="";
-    $hide2="Element.hide('plus_topic_".$topic->topic_id."');";
+    $hide2="document.getElementById('plus_topic_".$topic->topic_id."').style.display='none';";
     if (array_key_exists('flagCollapsed',$topic->configuration) && ($topic->flags['userIsCollapsed']==True)) {
-        $hide1="Element.hide('min_topic_".$topic->topic_id."');";
+        $hide1="document.getElementById('min_topic_".$topic->topic_id."').style.display='none';";
         $hide2="";
     }
     #

@@ -1,10 +1,10 @@
 function submitPublicationForm(formname)
 {
-  $('pubform_authors').value=getAuthors();
-  $('pubform_editors').value=getEditors();
-  $('userfields').value = getAllUserFields();
+  document.getElementById('pubform_authors').value=getAuthors();
+  document.getElementById('pubform_editors').value=getEditors();
+  document.getElementById('userfields').value = getAllUserFields();
   
-  $(formname).submit();
+  document.getElementById(formname).submit();
 }
 
 function submitPublicationConfirmForm(text)
@@ -16,15 +16,15 @@ function submitPublicationConfirmForm(text)
 function getAuthors() 
 {
   var strValues = "";
-  var boxLength = $('selectedauthors').length;
+  var boxLength = document.getElementById('selectedauthors').length;
   var count = 0;
   if (boxLength != 0) {
     for (i = 0; i < boxLength; i++) {
       if (count == 0) {
-        strValues = $('selectedauthors').options[i].value;
+        strValues = document.getElementById('selectedauthors').options[i].value;
       }
       else {
-        strValues = strValues + "," + $('selectedauthors').options[i].value;
+        strValues = strValues + "," + document.getElementById('selectedauthors').options[i].value;
       }
       count++;
      }
@@ -34,15 +34,15 @@ function getAuthors()
 
 function getEditors() {
   var strValues = "";
-  var boxLength = $('selectededitors').length;
+  var boxLength = document.getElementById('selectededitors').length;
   var count = 0;
   if (boxLength != 0) {
     for (i = 0; i < boxLength; i++) {
       if (count == 0) {
-        strValues = $('selectededitors').options[i].value;
+        strValues = document.getElementById('selectededitors').options[i].value;
       }
       else {
-        strValues = strValues + "," + $('selectededitors').options[i].value;
+        strValues = strValues + "," + document.getElementById('selectededitors').options[i].value;
       }
       count++;
      }

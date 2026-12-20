@@ -38,7 +38,7 @@ class Researchgroups extends Controller {
     }
     $this->load->helper('publication');
     $header = array('title' => $group->name,
-                    'javascripts' => array('tree.js', 'prototype.js', 'scriptaculous.js', 'builder.js', 'externallinks.js'),
+                    'javascripts' => array('tree.js', 'externallinks.js'),
                     'sortPrefix' => 'researchgroups/show/'.$group->group_id.'/');
     $publications = $this->researchgroup_db->getPublications($group->group_id, $order);
     $members = $this->researchgroup_db->getMembers($group->group_id);

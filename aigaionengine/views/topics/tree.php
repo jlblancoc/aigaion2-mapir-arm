@@ -75,10 +75,10 @@
                 //has children: open node and add all children + end marker in front of todo list; print this node
                 
                 //here we would store the collapse command in the todolist as well: hide this element if we had decided that this node is collapsed 
-                //(calling Element.hide() directly from a piece of javascript)
+                //(hiding it directly from a piece of javascript)
                 $collapse='';
                 if ($collapseAll||array_key_exists('flagCollapsed',$next->configuration)&&$next->flags['userIsCollapsed']) {
-                    $collapse = "<script type='text/javascript'>Element.hide('topic_children_".$next->topic_id."')</script>";
+                    $collapse = "<script type='text/javascript'>document.getElementById('topic_children_".$next->topic_id."').style.display='none';</script>";
                 }
                 $todo = array_merge($children,array('end',$collapse),array(),$todo); //merge and reindex
             } else {

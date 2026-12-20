@@ -162,8 +162,8 @@ function MatchScore (typed, first, last)
 // Lists the authors that fit the search text, best first, then those with more publications
 function AuthorSearch ()
 {
-	var typed = FoldWords($('authorinputtext').value);
-	var select = $('authorinputselect');
+	var typed = FoldWords(document.getElementById('authorinputtext').value);
+	var select = document.getElementById('authorinputselect');
 	select.length = 0;
 	var matches = [];
 	for (var a = 0; a < AUTHORIDS.length; a++) {
@@ -179,8 +179,8 @@ function AuthorSearch ()
 	for (var m = 0; m < matches.length; m++) {
 		var id = AUTHORIDS [matches[m].index];
 		var text = AUTHORS [id] + (AUTHORINFO [id] ? ' [' + AUTHORINFO [id] + ']' : '');
-		var option = Element.extend(new Option (text, matches[m].index, false, false));
-		option.addClassName((String(AUTHORPRIMARY [id]) == '0') ? 'primaryauthor' : 'synonymauthor');
+		var option = new Option (text, matches[m].index, false, false);
+		option.className = (String(AUTHORPRIMARY [id]) == '0') ? 'primaryauthor' : 'synonymauthor';
 		if (AUTHORCOAUTHORS [id]) {
 			option.title = AUTHORCOAUTHORS [id];
 		}
@@ -188,14 +188,14 @@ function AuthorSearch ()
 	}
 }
 
-function AddAuthor()	{  AddWriter ($('selectedauthors'));  }
-function AddEditor()	{  AddWriter ($('selectededitors'));  }
+function AddAuthor()	{  AddWriter (document.getElementById('selectedauthors'));  }
+function AddEditor()	{  AddWriter (document.getElementById('selectededitors'));  }
 function AddWriter (obj)
 {
-	if ($('authorinputselect').selectedIndex < 0) {
+	if (document.getElementById('authorinputselect').selectedIndex < 0) {
 		return;  // Nothing chosen in the search results
 	}
-	authorID = AUTHORIDS [$('authorinputselect').options [$('authorinputselect').selectedIndex].value];
+	authorID = AUTHORIDS [document.getElementById('authorinputselect').options [document.getElementById('authorinputselect').selectedIndex].value];
 
 	var isNew = true;
 	for (var i = 0;  i < obj.length;  i++)  {
@@ -212,8 +212,8 @@ function AddWriter (obj)
 	}
 }
 
-function RemoveAuthor()	{  RemoveWriter ($('selectedauthors')); }
-function RemoveEditor()	{  RemoveWriter ($('selectededitors')); }
+function RemoveAuthor()	{  RemoveWriter (document.getElementById('selectedauthors')); }
+function RemoveEditor()	{  RemoveWriter (document.getElementById('selectededitors')); }
 function RemoveWriter (obj)
 {
 	i = obj.selectedIndex;
@@ -231,8 +231,8 @@ function RemoveWriter (obj)
 
 // Moves the selected author one place up or down. Whole options are moved, as new names (not stored yet)
 // have no entry in AUTHORS.
-function AuthorUp()	{  WriterUp ($('selectedauthors')); }
-function EditorUp()	{  WriterUp ($('selectededitors')); }
+function AuthorUp()	{  WriterUp (document.getElementById('selectedauthors')); }
+function EditorUp()	{  WriterUp (document.getElementById('selectededitors')); }
 function WriterUp (obj)
 {
 	var i = obj.selectedIndex;
@@ -241,8 +241,8 @@ function WriterUp (obj)
 	}
 }
 
-function AuthorDown()	{  WriterDown ($('selectedauthors')); }
-function EditorDown()	{  WriterDown ($('selectededitors')); }
+function AuthorDown()	{  WriterDown (document.getElementById('selectedauthors')); }
+function EditorDown()	{  WriterDown (document.getElementById('selectededitors')); }
 function WriterDown (obj)
 {
 	var i = obj.selectedIndex;
@@ -254,7 +254,7 @@ function WriterDown (obj)
 // The choice of a known author, or of a new name, for a name of a prefilled form (views/publications/writerhints.php)
 function ChooseWriter (listId, key, value, text)
 {
-	var list = $(listId);
+	var list = document.getElementById(listId);
 	for (var i = 0;  i < list.length;  i++)  {
 		if (list.options [i].getAttribute('data-key') == key)  {
 			list.options [i].value = value;
@@ -266,14 +266,28 @@ function ChooseWriter (listId, key, value, text)
 // "Create as new name": asks the server how it reads the typed name, and which known authors it may be
 function AddNewAuthor()
 {
-   var newname = $('authorinputtext').value.strip();
+   var newname = document.getElementById('authorinputtext').value.trim();
    if (newname == '') {
     alert('Cannot add empty author name');
     return;
    }
-   new Ajax.Request(QUICKCREATE_URL, {method: 'post', postBody: 'check=1&authorname=' + encodeURIComponent(newname),
-     onSuccess: function (request) { ShowNewAuthorPanel(request.responseText); },
-     onFailure: function (request) { alert(PICKER_TEXT.failed + ': ' + request.responseText); }});
+   PostQuickCreate('check=1&authorname=' + encodeURIComponent(newname), ShowNewAuthorPanel);
+}
+
+// Posts to the address that checks and creates authors; ok() gets the answer
+function PostQuickCreate(body, ok)
+{
+    fetch(QUICKCREATE_URL, {method: 'POST', credentials: 'same-origin',
+                            headers: {'Content-Type': 'application/x-www-form-urlencoded'}, body: body})
+        .then(function (response) {
+            return response.text().then(function (text) {
+                if (response.ok) {
+                    ok(text);
+                } else {
+                    alert(PICKER_TEXT.failed + ': ' + text);
+                }
+            });
+        });
 }
 
 // Shows the parts of the new name, to correct them, and the authors that may be the same person
@@ -293,20 +307,20 @@ function ShowNewAuthorPanel(responseText)
         SelectAuthor(answer.exact, answer.name, '', answer.name);
         return;
     }
-    $('newauthorfirst').value = answer.firstname;
-    $('newauthorlast').value = answer.lastname;
-    $('newauthorjr').value = answer.jr;
-    var list = $('newauthorsimilar');
-    list.update('');
+    document.getElementById('newauthorfirst').value = answer.firstname;
+    document.getElementById('newauthorlast').value = answer.lastname;
+    document.getElementById('newauthorjr').value = answer.jr;
+    var list = document.getElementById('newauthorsimilar');
+    list.textContent = '';
     if (answer.similar.length > 0) {
         list.appendChild(document.createTextNode(PICKER_TEXT.similar));
         for (var i = 0; i < answer.similar.length; i++) {
             list.appendChild(SimilarAuthorLine(answer.similar[i]));
         }
     }
-    $('newauthorcreate').update(answer.similar.length > 0 ? PICKER_TEXT.create_anyway : PICKER_TEXT.create);
-    $('newauthorpanel').show();
-    $('newauthorlast').focus();
+    document.getElementById('newauthorcreate').textContent = answer.similar.length > 0 ? PICKER_TEXT.create_anyway : PICKER_TEXT.create;
+    document.getElementById('newauthorpanel').style.display = '';
+    document.getElementById('newauthorlast').focus();
 }
 
 // A line of the panel for a known author that may be the same person, with a link to use it
@@ -318,7 +332,7 @@ function SimilarAuthorLine(similar)
     link.href = '#';
     link.appendChild(document.createTextNode(PICKER_TEXT.use));
     link.onclick = function () {
-        $('newauthorpanel').hide();
+        document.getElementById('newauthorpanel').style.display = 'none';
         SelectAuthor(similar.id, similar.name, '', similar.name);
         return false;
     };
@@ -330,25 +344,23 @@ function SimilarAuthorLine(similar)
 // Creates the author with the name parts of the panel
 function CreateNewAuthor()
 {
-    var first = $('newauthorfirst').value.strip();
-    var last = $('newauthorlast').value.strip();
-    var jr = $('newauthorjr').value.strip();
+    var first = document.getElementById('newauthorfirst').value.trim();
+    var last = document.getElementById('newauthorlast').value.trim();
+    var jr = document.getElementById('newauthorjr').value.trim();
     if (last == '') {
-        $('newauthorlast').focus();
+        document.getElementById('newauthorlast').focus();
         return;
     }
     var body = 'firstname=' + encodeURIComponent(first) + '&lastname=' + encodeURIComponent(last) + '&jr=' + encodeURIComponent(jr);
-    new Ajax.Request(QUICKCREATE_URL, {method: 'post', postBody: body,
-        onSuccess: function (request) {
-            var newid = parseInt(request.responseText, 10);
+    PostQuickCreate(body, function (responseText) {
+            var newid = parseInt(responseText, 10);
             if (isNaN(newid)) {
                 alert(PICKER_TEXT.failed);
                 return;
             }
-            $('newauthorpanel').hide();
+            document.getElementById('newauthorpanel').style.display = 'none';
             SelectAuthor(newid, last + (jr != '' ? ', ' + jr : '') + (first != '' ? ', ' + first : ''), first, last);
-        },
-        onFailure: function (request) { alert(PICKER_TEXT.failed + ': ' + request.responseText); }});
+    });
 }
 
 // Selects an author in the search results, ready to be added. An author the page does not know yet
@@ -366,6 +378,6 @@ function SelectAuthor(newid, name, first, last)
         AUTHORFIRST[newid] = FoldWords(first);
         AUTHORLAST[newid] = FoldWords(last);
     }
-    var select = $('authorinputselect');
+    var select = document.getElementById('authorinputselect');
     select.options [select.length] = new Option (AUTHORS[newid], index, false, true);
 }

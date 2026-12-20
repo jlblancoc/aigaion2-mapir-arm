@@ -18,7 +18,7 @@ class Help extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Help');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+        $headerdata['javascripts'] = array('tree.js');
         
         $output = $this->load->view('header', $headerdata, true);
 

@@ -281,6 +281,11 @@ def test_import_with_review(admin):
     admin.request('import/commit', Form(page, 'import/commit').fields)
     check(sql("SELECT LENGTH(title), LENGTH(cleantitle) FROM publication WHERE bibtex_id = 'functestlongtitle'") == [['359', '255']],
           'a title longer than its sorting column is imported whole')
+    page = admin.request('import/submit', [('formname', 'import'), ('submit_type', 'submit'), ('format', 'BibTeX'),
+                                           ('import_data', '@article{functestkeywords, author = {Brown, Robert}, title = {K},'
+                                            ' journal = {Test Journal}, year = {2025}, keywords = {zzfunctionalkeywords}}')])
+    check('similar' in page.lower() and 'data-suggest="keywords"' in page and 'javascript/fieldsuggest.js' in page,
+          'a keyword like a stored one is reviewed, with the stored ones suggested while typing')
 
 
 def test_import_review_names(admin):

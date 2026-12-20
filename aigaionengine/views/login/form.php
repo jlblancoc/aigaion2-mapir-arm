@@ -1,5 +1,5 @@
 <?php if (!defined('BASEPATH')) exit('No direct script access allowed'); ?>
-<body onload="$('loginName').focus();">
+<body onload="document.getElementById('loginName').focus();">
   <div id="login_holder">
 <?php  
     $userlogin=getUserLogin();

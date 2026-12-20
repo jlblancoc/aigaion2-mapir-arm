@@ -24,7 +24,7 @@ class Topics extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Browse topic tree');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+        $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
         
         $output = $this->load->view('header', $headerdata, true);
         
@@ -71,7 +71,7 @@ class Topics extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Browse topic tree').' ('.__('include all topics').')';
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+        $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
         
         $output = $this->load->view('header', $headerdata, true);
         
@@ -164,7 +164,7 @@ class Topics extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Delete topic');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+            $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -199,7 +199,7 @@ class Topics extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Add topic');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+        $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
         
         $output  = $this->load->view('header', $headerdata, true);
         $output .= $this->load->view('topics/edit' , array('parent'=>$parent),  true);
@@ -246,7 +246,7 @@ class Topics extends Controller {
         //get output
         $headerdata = array();
         $headerdata['title'] = __('Edit topic');
-        $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+        $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
         
         $output = $this->load->view('header', $headerdata, true);
 
@@ -345,7 +345,7 @@ class Topics extends Controller {
         //get output
         $headerdata                 = array();
         $headerdata['title']        = __('Topic').': '.$topic->name;
-        $headerdata['javascripts']  = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');//, 'publicationlists.js');
+        $headerdata['javascripts'] = array('tree.js', 'externallinks.js');//, 'publicationlists.js');
         $headerdata['sortPrefix']        = 'topics/single/'.$topic->topic_id.'/';
         $headerdata['exportCommand']        = 'export/topic/'.$topic->topic_id.'/';
         $headerdata['exportName']    = __('Export topic');
@@ -535,7 +535,7 @@ class Topics extends Controller {
             //get output
             $headerdata = array();
             $headerdata['title'] = __('Topic');
-            $headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js','externallinks.js');
+            $headerdata['javascripts'] = array('tree.js', 'externallinks.js');
             
             $output = $this->load->view('header', $headerdata, true);
     
@@ -672,7 +672,7 @@ class Topics extends Controller {
 				if(!(($email_pdf !='' || $email_bibtex !='' || $email_ris!='' || $email_formatted!='') && $email_address != ''))
 				{
 					$header ['title']       = __("Select export format");
-					$header ['javascripts'] = array('prototype.js', 'effects.js', 'dragdrop.js', 'controls.js','externallinks.js');
+					$header ['javascripts'] = array('externallinks.js');
 
 					$content['attachmentsize']  = $this->email_export->attachmentSize($publications);
 					$content['controller']	='topics/exportEmail/'.$topic_id;
@@ -702,7 +702,7 @@ class Topics extends Controller {
 
 					$headerdata = array();
 					$headerdata['title'] = __('Topic export');
-					$headerdata['javascripts'] = array('tree.js','prototype.js','scriptaculous.js','builder.js');
+					$headerdata['javascripts'] = array('tree.js');
 					$headerdata['exportCommand']    = 'topics/exportEmail/';
 					$headerdata['exportName']    = __('Export topic');
 

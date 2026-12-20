@@ -1,6 +1,6 @@
 // The publication form (views/publications/edit.php): shows the fields of the chosen type without reloading,
 // marks the required ones, and checks the title, year, pages and DOI while typing. Every field stays in the
-// form, as before, so changing the type loses nothing. Plain loops: the form also loads Prototype 1.5.
+// form, as before, so changing the type loses nothing.
 (function () {
   'use strict';
 

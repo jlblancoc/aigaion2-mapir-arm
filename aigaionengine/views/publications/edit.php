@@ -19,11 +19,11 @@ include_once('aigaionengine/helpers/my_userfields.php');
     function monthFieldSwitch(simpleMonth) {
         if (simpleMonth)
         {
-          Element.replace('monthbox','<div id="monthbox" name="monthbox"><?php echo str_replace("\"","\\\"",str_replace("\n","",form_dropdown('month', getMonthsInternalNoQuotes(), formatMonthBibtexForEdit($publication->month))."&nbsp;".$this->ajax->button_to_function(__("Special"),"monthFieldSwitch(false);")));?></div>');
+          document.getElementById('monthbox').outerHTML = '<div id="monthbox" name="monthbox"><?php echo str_replace("\"","\\\"",str_replace("\n","",form_dropdown('month', getMonthsInternalNoQuotes(), formatMonthBibtexForEdit($publication->month))."&nbsp;".$this->ajax->button_to_function(__("Special"),"monthFieldSwitch(false);")));?></div>';
         }
         else 
         {
-          Element.replace('monthbox','<?php echo "<div id=\"monthbox\" name=\"monthbox\">".__('In the input field below, you can enter a month using bibtex codes containing things such as the default month abbreviations. Do not forget to use outer braces or quotes for literal strings.')." <br/> ".__('Examples').": <ul><li>aug</li><li>nov#{~1st}</li><li>{".__('Between January and May')."}</li></ul> <br/><span title=\"".__('optional field')."\">".str_replace("\"","\\\"",str_replace("\n","",form_input(array('name' => 'month','id' => 'month','size' => '90','alt' => __('optional'),'autocomplete' => 'off','class' => 'optional'),formatMonthBibtexForEdit($publication->month))."&nbsp;".$this->ajax->button_to_function(__("Simple"),"monthFieldSwitch(true);")))."</span></div>"; ?>');
+          document.getElementById('monthbox').outerHTML = '<?php echo "<div id=\"monthbox\" name=\"monthbox\">".__('In the input field below, you can enter a month using bibtex codes containing things such as the default month abbreviations. Do not forget to use outer braces or quotes for literal strings.')." <br/> ".__('Examples').": <ul><li>aug</li><li>nov#{~1st}</li><li>{".__('Between January and May')."}</li></ul> <br/><span title=\"".__('optional field')."\">".str_replace("\"","\\\"",str_replace("\n","",form_input(array('name' => 'month','id' => 'month','size' => '90','alt' => __('optional'),'autocomplete' => 'off','class' => 'optional'),formatMonthBibtexForEdit($publication->month))."&nbsp;".$this->ajax->button_to_function(__("Simple"),"monthFieldSwitch(true);")))."</span></div>"; ?>';
         }
     }
 </script>
@@ -265,7 +265,7 @@ include_once('aigaionengine/helpers/my_userfields.php');
 							<input type='hidden' id='newauthorjr'/>
 							<div id='newauthorsimilar'></div>
 							[<a href='#' id='newauthorcreate' onclick='CreateNewAuthor(); return false;'><?php echo __('create');?></a>]
-							[<a href='#' onclick="$('newauthorpanel').hide(); return false;"><?php echo __('cancel');?></a>]
+							[<a href='#' onclick="document.getElementById('newauthorpanel').style.display = 'none'; return false;"><?php echo __('cancel');?></a>]
 						</div></td></tr>
 						<tr><td><?php echo __('Search');?>: <input title=<?php echo "'".__('Type any part of the name: surnames, first names or initials, with or without accents')."'";?> type='text' onkeyup='AuthorSearch();' name='authorinputtext' id='authorinputtext' size='31'></td></tr>
 						<tr><td><select style='width:22em;' size='12' name='authorinputselect' id='authorinputselect'></select></td></tr>

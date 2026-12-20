@@ -460,6 +460,102 @@ async function main() {
       f.dispatchEvent(new Event('input')); })()`);
     check(await page.eval(`document.querySelector('.rank_badge').textContent`) === 'Q1 \u00b7 T1', 'updated while typing');
 
+    console.log('Links and widgets of the pages, in plain JavaScript');
+    const pause = () => new Promise((r) => setTimeout(r, 500));
+    await page.goto('publications/show/1');
+    check(await page.eval(`!Array.from(document.scripts).some(s => /prototype|scriptaculous|effects|dragdrop|controls|builder\.js/.test(s.src))
+      && typeof Prototype === 'undefined' && typeof updateFrom === 'function'`), 'pages load no Prototype, but the updater');
+    const BOOKMARK = `document.querySelector('#bookmark_pub_1 img').src`;
+    for (const want of ['/bookmarked.gif', '/nonbookmarked.gif']) {
+      const was = await page.eval(BOOKMARK);
+      await page.eval(`document.querySelector('#bookmark_pub_1 a').click()`);
+      await page.waitFor(`${BOOKMARK} !== ${JSON.stringify(was)}`, 'the bookmark icon');
+      await page.goto('publications/show/1');
+      check((await page.eval(BOOKMARK)).endsWith(want), want === '/bookmarked.gif'
+        ? 'the bookmark icon bookmarks the publication, and it is stored' : 'and clicking it again removes it');
+    }
+    // The read level goes round public, intern, private; the edit level is raised with it, so it is put back after
+    const RIGHTS = `document.getElementById('publication_rights_1').innerHTML`;
+    const ICONS = `Array.from(document.querySelectorAll('#publication_rights_1 img')).map(i => i.src)`;
+    const rights = await page.eval(ICONS);
+    const clickLevel = async (which) => {
+      const now = await page.eval(RIGHTS);
+      await page.eval(`document.querySelectorAll('#publication_rights_1 a')[${which}].click()`);
+      return page.waitFor(`${RIGHTS} !== ${JSON.stringify(now)}`, 'the access level icon');
+    };
+    const changed = await clickLevel(0);
+    for (const which of [0, 1]) {
+      for (let i = 0; i < 3 && (await page.eval(ICONS))[which] !== rights[which]; i++) {
+        await clickLevel(which);
+      }
+    }
+    check(changed && JSON.stringify(await page.eval(ICONS)) === JSON.stringify(rights), 'the access level icons change the levels');
+
+    // Subscribed to a topic, it is in the tree of "My Topics", which keeps it collapsed or not
+    const subscribe = async (want) => {
+      await page.goto('users/topicreview/1');
+      await page.eval(`document.querySelector('#subscription_2 a').click()`);
+      const marked = await page.eval(`document.getElementById('subscription_2').className === ${JSON.stringify(want)}`);
+      await pause();
+      await page.goto('users/topicreview/1');
+      check(marked && await page.eval(`document.getElementById('subscription_2').className === ${JSON.stringify(want)}`),
+        want === 'subscribedtopic' ? 'a topic subscription is marked at once, and stored' : 'and unsubscribing too');
+    };
+    await subscribe('subscribedtopic');
+    const CHILDREN = `document.getElementById('topic_children_2').style.display`;
+    await page.goto('topics');
+    await page.eval(`document.getElementById('min_topic_2').click()`);
+    check(await page.eval(`${CHILDREN} === 'none' && document.getElementById('plus_topic_2').style.display === ''`),
+      'a topic of the tree collapses');
+    await pause();
+    await page.goto('topics');
+    check(await page.eval(`${CHILDREN} === 'none'`), 'and stays collapsed on the next visit');
+    await page.eval(`document.getElementById('plus_topic_2').click()`);
+    await pause();
+    await page.goto('topics');
+    check(await page.eval(`${CHILDREN} === ''`), 'expanding it is kept too');
+    await subscribe('unsubscribedtopic');
+
+    await page.goto('users/edit/1');
+    const BOXES = `Array.from(document.querySelectorAll('.rightbox')).map(b => b.checked)`;
+    const stored = await page.eval(BOXES);
+    await page.eval(`document.querySelector("input[onclick='deselectAllRights();']").click()`);
+    const cleared = await page.eval(BOXES);
+    await page.eval(`document.querySelector("input[onclick='selectAllRights();']").click()`);
+    const every = await page.eval(BOXES);
+    await page.eval(`document.querySelector("input[onclick='restoreRights();']").click()`);
+    check(stored.length > 5 && cleared.every((b) => !b) && every.every((b) => b) && JSON.stringify(await page.eval(BOXES)) === JSON.stringify(stored),
+      'the rights can be checked all, none, or as stored');
+
+    await page.goto('publications/edit/1');
+    await page.eval(`document.querySelector('#monthbox input[type=button]').click()`);
+    const special = await page.eval(`!!document.querySelector('#monthbox input[type=text][name=month]')`);
+    await page.eval(`document.querySelector('#monthbox input[type=button]').click()`);
+    check(special && await page.eval(`!!document.querySelector('#monthbox select[name=month]')`),
+      'the month switches between the list and BibTeX');
+
+    await page.goto('search/advanced');
+    await page.eval(`document.querySelector('#moreconditions input[type=button]').click()`);
+    check(await page.eval(`!!document.querySelector('[name=topicSelection1]') && !!document.querySelector('[name=topicSelection2]')
+      && document.querySelector('[name=numberoftopicconditions]').value === '2'`), 'the advanced search adds topic conditions');
+    await page.submit(`(f => { f.searchstring.value = 'mapping'; f.submit(); })(document.querySelector("form[action$='search/quicksearch']"))`);
+    await page.eval(`document.querySelector("a[onclick*='result_titles']").click()`);
+    check(await page.eval(`document.getElementById('result_titles').style.display === ''`), 'the tabs of the search results show their results');
+
+    await page.goto('authors');
+    await page.type('author_search', 'herr');
+    await page.waitFor(`/Herrera/.test(document.getElementById('autocomplete_results').textContent)
+      && !/Ruiz/.test(document.getElementById('autocomplete_results').textContent)`, 'the live author search');
+    check(true, 'the author list follows what is typed');
+    await page.goto('keywords');
+    const keyword = await page.eval(`document.querySelector('#autocomplete_results a').textContent.trim()`);
+    await page.type('keyword_search', 'qqzzxx');
+    await page.waitFor(`document.querySelectorAll('#autocomplete_results a').length === 0`, 'the live keyword search');
+    await page.type('keyword_search', keyword);
+    await page.waitFor(`document.getElementById('autocomplete_results').textContent.includes(${JSON.stringify(keyword)})`,
+      'the live keyword search');
+    check(true, 'the keyword list follows what is typed');
+
     console.log('Filter of a list split in pages');
     sql("UPDATE users SET liststyle = 5 WHERE login = 'admin'");
     try {
