@@ -27,6 +27,7 @@ check_same('', openalex_pub_type($works['W1006']), 'a peer review is not a publi
 check_same('10.9999/oa.2025.1', openalex_doi($works['W1001']), 'the DOI without its address, in lowercase');
 check_same('Robots pick fruit.', openalex_abstract($works['W1001']['abstract_inverted_index']), 'the abstract from its word index');
 check_same('a b', openalex_text("<i>a</i>\n {b}\\"), 'markup and braces are removed');
+check_same('Alonso-García', openalex_text("Alonso\u{2010}García"), 'Unicode hyphens become the usual one');
 
 check_same("@article{ruiz2025robots,\n  title = {Robots for orchard harvesting},\n"
     ."  author = {Ruiz Moreno, Ana María and Zoe Newperson},\n  year = {2025},\n"

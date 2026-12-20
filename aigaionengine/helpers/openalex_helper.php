@@ -89,6 +89,8 @@ function openalex_orcid($orcid)
 function openalex_text($value)
 {
     $value = html_entity_decode(strip_tags((string) $value), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    // The Unicode hyphens of some sources: the usual one, so that searches and names match
+    $value = str_replace(array("\u{2010}", "\u{2011}"), '-', $value);
     return trim(preg_replace('/\s+/u', ' ', str_replace(array('{', '}', '\\'), array('', '', ''), $value)));
 }
 
