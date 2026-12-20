@@ -579,6 +579,11 @@ def test_import_openalex(admin):
     check(re.search(r"<tr class='work status_stored'[^>]*>\s*<td><input type='checkbox' name='work\[\]' value='W1001'", page) is not None,
           'imported works are stored afterwards')
     check('work[]' not in Client().request('import/works', [('source', 'A5000000001')]), 'visitors cannot use it')
+    before = value('SELECT COUNT(*) FROM publication')
+    page = admin.request('import/commit', [('formname', 'import'), ('import_count', '1'), ('do_import_0', 'CHECKED'),
+                                           ('pub_type_0', 'Article'), ('title_0', 'Cut short')] + [('x%d' % i, '1') for i in range(1100)])
+    check('Too many publications at once' in page and value('SELECT COUNT(*) FROM publication') == before,
+          'a review cut short by the limit of form fields imports nothing')
 
 
 def test_projects(admin):

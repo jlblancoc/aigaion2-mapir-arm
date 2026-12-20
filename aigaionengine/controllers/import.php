@@ -291,6 +291,14 @@ class Import extends Controller {
       appendErrorMessage(__('Choose at least one publication to import.').'<br/>');
       redirect('import/works');
     }
+    // The review form has some fifty fields per publication, more with many authors, and PHP drops those
+    // beyond max_input_vars: only as many as fit are reviewed, and the others stay new in the list
+    $fit = max(1, intdiv(intval(ini_get('max_input_vars')) ?: 1000, 80));
+    if (count($ids) > $fit) {
+      appendMessage(sprintf(__('%d publications were chosen: the first %d are reviewed now, and the others stay new in the list for another round.'),
+        count($ids), $fit).'<br/>');
+      $ids = array_slice($ids, 0, $fit);
+    }
     $works = array();
     foreach (array_chunk($ids, 50) as $chunk) {
       $found = openalex_works('ids.openalex:'.implode('|', $chunk));
@@ -331,6 +339,12 @@ class Import extends Controller {
     {
       appendErrorMessage(__('Import').': '.__('insufficient rights').'.<br/>');
       redirect('');
+    }
+    // A post cut short by max_input_vars would store entries without some of their fields
+    $limit = intval(ini_get('max_input_vars'));
+    if ($limit > 0 && count($_POST, COUNT_RECURSIVE) >= $limit) {
+      appendErrorMessage(sprintf(__('Too many publications at once for this server (at most %d form fields): import them in smaller groups.'), $limit).'<br/>');
+      redirect('import');
     }
     $this->load->library('import_lib');
 
