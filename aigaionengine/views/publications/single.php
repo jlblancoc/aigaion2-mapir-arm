@@ -17,6 +17,7 @@ $this->load->helper('translation');
         ) {
 		echo "[".anchor('publications/delete/'.$publication->pub_id, __('delete'), array('title' => __('Delete this publication')))."]&nbsp;";
 		echo "[".anchor('publications/edit/'.$publication->pub_id, __('edit'), array('title' => __('Edit this publication')))."]";
+		echo "&nbsp;[".anchor('publications/mergewith/'.$publication->pub_id, __('merge'), array('title' => __('Merge with a duplicate of this publication')))."]";
 	}
 
 //        if ($userlogin->hasRights('bookmarklist')) {

@@ -2095,3 +2095,62 @@ a.home_tile:hover, a.home_tile:focus {
 .home_latest .muted {
   display         : block;
 }
+.duplicate-pair {
+  border          : 1px solid var(--border);
+  border-radius   : 6px;
+  padding         : 0.5em 0.8em;
+  margin          : 0.8em 0;
+  background      : var(--panel-bg);
+}
+.duplicate-pubs td {
+  vertical-align  : top;
+  padding         : 0.25em 0.8em 0.25em 0;
+}
+.duplicate-id, .duplicate-type {
+  white-space     : nowrap;
+  color           : var(--muted);
+}
+.duplicate-title {
+  font-weight     : 600;
+}
+.duplicate-venue, .duplicate-reason {
+  color           : var(--muted);
+}
+.duplicate-reason {
+  margin          : 0.3em 0 0.5em 0;
+}
+.duplicate-actions {
+  display         : flex;
+  flex-wrap       : wrap;
+  gap             : 0.5em;
+  align-items     : center;
+}
+.duplicate-actions a.button, .duplicate-actions form {
+  margin          : 0;
+}
+table.merge-fields {
+  border-collapse : collapse;
+  width           : 100%;
+  margin          : 0.6em 0;
+}
+table.merge-fields th, table.merge-fields td {
+  border-top      : 1px solid var(--border);
+  padding         : 0.4em 0.6em;
+  text-align      : left;
+  vertical-align  : top;
+}
+table.merge-fields td {
+  width           : 45%;
+}
+table.merge-fields label {
+  display         : block;
+  cursor          : pointer;
+}
+table.merge-fields label:has(input:checked) {
+  background      : var(--accent-light);
+}
+.merge-long {
+  display         : block;
+  max-height      : 8em;
+  overflow        : auto;
+}

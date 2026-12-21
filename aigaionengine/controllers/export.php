@@ -33,7 +33,7 @@ class Export extends Controller {
 	{
 		$this->load->helper('thumbnail');
 		include_once(APPPATH.'helpers/my_userfields.php');
-		$publication = $this->publication_db->getByID(intval($this->uri->segment(3, 0)));
+		$publication = $this->publication_db->getCurrentByID(intval($this->uri->segment(3, 0)));
 		$chosen = null;
 		if ($publication != null) {
 			$userfields = my_parse_pub_userfields($publication);
@@ -435,7 +435,7 @@ class Export extends Controller {
                 $exportdata['format'] = 'html';
                 $exportdata['sort'] = 'nothing';
                 $exportdata['style'] = 'IEEETRANS';
-	    $publication = $this->publication_db->getByID($pub_id);
+	    $publication = $this->publication_db->getCurrentByID($pub_id);
 	    if ($publication==null) {
 	        appendErrorMessage('Export requested for non existing publication<br/>');
 	        redirect ('');
@@ -780,7 +780,7 @@ class Export extends Controller {
                 break;
                 
         }
-	    $publication = $this->publication_db->getByID($pub_id);
+	    $publication = $this->publication_db->getCurrentByID($pub_id);
 	    if ($publication==null) {
 	        appendErrorMessage('Export requested for non existing publication<br/>');
 	        redirect ('');

@@ -29,6 +29,22 @@ class Publication_db {
     else
     return null;
   }
+
+  /** The publication with this id or, if it was merged into another one, the publication it was merged into.
+      For pages that show a publication, so that old links keep working; changes use getByID(). */
+  function getCurrentByID($pub_id)
+  {
+    $publication = $this->getByID($pub_id);
+    if ($publication == null && ctype_digit((string) $pub_id)) {
+      $CI = &get_instance();
+      $CI->load->library('publicationmerge_db');
+      $Q = $CI->db->query("SELECT new_id FROM ".$CI->publicationmerge_db->redirectTable()." WHERE old_id = ".intval($pub_id));
+      if ($Q->num_rows() == 1) {
+        $publication = $this->getByID($Q->row()->new_id);
+      }
+    }
+    return $publication;
+  }
   
   /** Return the Publication object with the given bibtex_id, or null if insufficient rights */
   function getByBibtexID($bibtex_id)

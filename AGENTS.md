@@ -246,9 +246,15 @@ every `ORDER BY` column must be selected, and regular expressions are ICU
   unit tests along with them. Possible duplicate publications (same DOI,
   or `title_match_similar()` in the same year) come from
   `publication_db->findDuplicates()`, checked on prefill and on save.
+  `publications/duplicates` (menu "Duplicate Publications") also pairs
+  similar titles of any year and preprints with a later version
+  (`helpers/publication_match_helper.php`), and merges them field by field
+  (`libraries/publicationmerge_db.php`; any two from `publications/mergewith`).
 - Merging authors deletes the merged id and records it in `authorredirect`.
   Pages that show an author load it with `author_db->getCurrentByID()`, so
-  old links keep working; code that changes data uses `getByID()`.
+  old links keep working; code that changes data uses `getByID()`. Merged
+  publications work the same way (`publicationredirect`,
+  `publication_db->getCurrentByID()`).
 - Author synonyms (`synonym_of`) are stored, but no publication list includes
   a synonym's publications yet.
 

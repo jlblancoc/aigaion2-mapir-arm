@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Aigaion\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 18:52+0100\n"
+"POT-Creation-Date: 2026-12-21 10:50+0100\n"
 "PO-Revision-Date: 2026-12-20 19:00+0100\n"
 "Last-Translator: \n"
 "Language-Team: Spanish\n"
@@ -27,7 +27,7 @@ msgstr "Editar niveles de acceso"
 #: aigaionengine/controllers/accesslevels.php:253
 #: aigaionengine/views/notes/edit.php:96
 #: aigaionengine/views/notes/summary.php:73
-#: aigaionengine/views/publications/single.php:342
+#: aigaionengine/views/publications/single.php:343
 #, php-format
 msgid "%s read / edit rights"
 msgstr "Permisos de lectura / edición de %s"
@@ -61,7 +61,7 @@ msgstr "Descargar adjunto"
 #: aigaionengine/controllers/bookmarklist.php:471
 #: aigaionengine/controllers/groups.php:37
 #: aigaionengine/controllers/groups.php:128
-#: aigaionengine/controllers/keywords.php:128
+#: aigaionengine/controllers/keywords.php:117
 #: aigaionengine/controllers/notes.php:45
 #: aigaionengine/controllers/notes.php:93
 #: aigaionengine/controllers/notes.php:138
@@ -73,15 +73,17 @@ msgstr "Descargar adjunto"
 #: aigaionengine/controllers/publications.php:381
 #: aigaionengine/controllers/publications.php:430
 #: aigaionengine/controllers/publications.php:709
-#: aigaionengine/controllers/publications.php:847
-#: aigaionengine/controllers/publications.php:1010
-#: aigaionengine/controllers/publications.php:1018
-#: aigaionengine/controllers/publications.php:1054
-#: aigaionengine/controllers/publications.php:1061
-#: aigaionengine/controllers/publications.php:1090
-#: aigaionengine/controllers/publications.php:1122
-#: aigaionengine/controllers/publications.php:1175
-#: aigaionengine/controllers/publications.php:1180
+#: aigaionengine/controllers/publications.php:913
+#: aigaionengine/controllers/publications.php:991
+#: aigaionengine/controllers/publications.php:1008
+#: aigaionengine/controllers/publications.php:1171
+#: aigaionengine/controllers/publications.php:1179
+#: aigaionengine/controllers/publications.php:1215
+#: aigaionengine/controllers/publications.php:1222
+#: aigaionengine/controllers/publications.php:1251
+#: aigaionengine/controllers/publications.php:1283
+#: aigaionengine/controllers/publications.php:1336
+#: aigaionengine/controllers/publications.php:1341
 #: aigaionengine/controllers/researchgroups.php:32
 #: aigaionengine/controllers/researchgroups.php:67
 #: aigaionengine/controllers/rightsprofiles.php:35
@@ -104,6 +106,7 @@ msgstr "Descargar adjunto"
 #: aigaionengine/controllers/users.php:612
 #: aigaionengine/controllers/users.php:648
 #: aigaionengine/controllers/users.php:672
+#: aigaionengine/libraries/publicationmerge_db.php:152
 msgid "non-existing id passed"
 msgstr "se recibió un id inexistente"
 
@@ -151,12 +154,12 @@ msgstr "Eliminar adjunto"
 #: aigaionengine/controllers/import.php:282
 #: aigaionengine/controllers/import.php:340
 #: aigaionengine/controllers/import.php:406
-#: aigaionengine/controllers/keywords.php:215
-#: aigaionengine/controllers/keywords.php:249
-#: aigaionengine/controllers/keywords.php:273
-#: aigaionengine/controllers/keywords.php:322
-#: aigaionengine/controllers/keywords.php:357
-#: aigaionengine/controllers/keywords.php:410
+#: aigaionengine/controllers/keywords.php:204
+#: aigaionengine/controllers/keywords.php:238
+#: aigaionengine/controllers/keywords.php:262
+#: aigaionengine/controllers/keywords.php:311
+#: aigaionengine/controllers/keywords.php:346
+#: aigaionengine/controllers/keywords.php:399
 #: aigaionengine/controllers/notes.php:58
 #: aigaionengine/controllers/notes.php:105
 #: aigaionengine/controllers/notes.php:150
@@ -169,11 +172,15 @@ msgstr "Eliminar adjunto"
 #: aigaionengine/controllers/publications.php:664
 #: aigaionengine/controllers/publications.php:722
 #: aigaionengine/controllers/publications.php:814
-#: aigaionengine/controllers/publications.php:853
-#: aigaionengine/controllers/publications.php:966
-#: aigaionengine/controllers/publications.php:1095
+#: aigaionengine/controllers/publications.php:845
+#: aigaionengine/controllers/publications.php:880
+#: aigaionengine/controllers/publications.php:919
+#: aigaionengine/controllers/publications.php:985
+#: aigaionengine/controllers/publications.php:1014
 #: aigaionengine/controllers/publications.php:1127
-#: aigaionengine/controllers/publications.php:1157
+#: aigaionengine/controllers/publications.php:1256
+#: aigaionengine/controllers/publications.php:1288
+#: aigaionengine/controllers/publications.php:1318
 #: aigaionengine/controllers/researchgroups.php:76
 #: aigaionengine/controllers/researchgroups.php:92
 #: aigaionengine/controllers/rightsprofiles.php:80
@@ -228,6 +235,7 @@ msgstr "Eliminar adjunto"
 #: aigaionengine/libraries/note_db.php:110
 #: aigaionengine/libraries/note_db.php:145
 #: aigaionengine/libraries/note_db.php:178
+#: aigaionengine/libraries/publicationmerge_db.php:145
 #: aigaionengine/libraries/rightsprofile_db.php:142
 #: aigaionengine/libraries/topic_db.php:341
 #: aigaionengine/libraries/topic_db.php:355
@@ -364,8 +372,8 @@ msgstr "No se pueden fusionar los autores"
 
 #: aigaionengine/controllers/authors.php:337
 #: aigaionengine/controllers/authors.php:383
-#: aigaionengine/controllers/keywords.php:241
-#: aigaionengine/controllers/keywords.php:350
+#: aigaionengine/controllers/keywords.php:230
+#: aigaionengine/controllers/keywords.php:339
 #: aigaionengine/libraries/author_db.php:975
 msgid "missing parameters"
 msgstr "faltan parámetros"
@@ -383,17 +391,21 @@ msgstr "No se pueden fusionar autores usando un sinónimo como autor de destino"
 #: aigaionengine/controllers/authors.php:361
 #: aigaionengine/controllers/authors.php:413
 #: aigaionengine/controllers/authors.php:693
-#: aigaionengine/controllers/authors.php:718 aigaionengine/views/header.php:59
+#: aigaionengine/controllers/authors.php:718 aigaionengine/views/header.php:60
 #: aigaionengine/views/publications/edit.php:195
-#: aigaionengine/views/publications/single.php:265
+#: aigaionengine/views/publications/merge.php:8
+#: aigaionengine/views/publications/single.php:266
 #: aigaionengine/views/site/home.php:13
 msgid "Authors"
 msgstr "Autores"
 
 #: aigaionengine/controllers/authors.php:361
-#: aigaionengine/controllers/keywords.php:253
+#: aigaionengine/controllers/keywords.php:242
+#: aigaionengine/controllers/publications.php:897
+#: aigaionengine/controllers/publications.php:948
 #: aigaionengine/views/authors/merge.php:87
 #: aigaionengine/views/keywords/merge.php:40
+#: aigaionengine/views/publications/merge.php:73
 msgid "Merge"
 msgstr "Fusionar"
 
@@ -405,6 +417,7 @@ msgid "Possible duplicate authors"
 msgstr "Posibles autores duplicados"
 
 #: aigaionengine/controllers/authors.php:413
+#: aigaionengine/controllers/publications.php:851
 msgid "Possible duplicates"
 msgstr "Posibles duplicados"
 
@@ -427,7 +440,7 @@ msgid "Author"
 msgstr "Autor"
 
 #: aigaionengine/controllers/authors.php:491
-#: aigaionengine/controllers/keywords.php:421
+#: aigaionengine/controllers/keywords.php:410
 #: aigaionengine/views/attachments/summary.php:47
 #: aigaionengine/views/authors/single.php:85
 #: aigaionengine/views/groups/summary.php:16
@@ -455,7 +468,7 @@ msgid "The author has no Google Scholar profile."
 msgstr "El autor no tiene perfil de Google Scholar."
 
 #: aigaionengine/controllers/authors.php:589
-#: aigaionengine/controllers/publications.php:865
+#: aigaionengine/controllers/publications.php:1026
 #: aigaionengine/controllers/researchgroups.php:116
 #: aigaionengine/helpers/authorphoto_helper.php:79
 #: aigaionengine/helpers/thumbnail_helper.php:130
@@ -515,7 +528,7 @@ msgstr "Todos los autores de la base de datos"
 
 #: aigaionengine/controllers/authors.php:862
 #: aigaionengine/controllers/bookmarklist.php:900
-#: aigaionengine/controllers/publications.php:1157
+#: aigaionengine/controllers/publications.php:1318
 #: aigaionengine/controllers/topics.php:643
 msgid "Export through email"
 msgstr "Exportar por correo electrónico"
@@ -526,7 +539,7 @@ msgstr "No se ha seleccionado ningún autor para exportar"
 
 #: aigaionengine/controllers/authors.php:892
 #: aigaionengine/controllers/bookmarklist.php:930
-#: aigaionengine/controllers/publications.php:1190
+#: aigaionengine/controllers/publications.php:1351
 #: aigaionengine/controllers/topics.php:674
 msgid "Select export format"
 msgstr "Elija el formato de exportación"
@@ -537,13 +550,13 @@ msgstr "Exportación de autor"
 
 #: aigaionengine/controllers/authors.php:927
 #: aigaionengine/controllers/bookmarklist.php:966
-#: aigaionengine/controllers/publications.php:1227
+#: aigaionengine/controllers/publications.php:1388
 #: aigaionengine/controllers/topics.php:709
 msgid "Export by email"
 msgstr "Exportar por correo electrónico"
 
 #: aigaionengine/controllers/authors.php:936
-#: aigaionengine/controllers/publications.php:1236
+#: aigaionengine/controllers/publications.php:1397
 #: aigaionengine/controllers/topics.php:718
 #: aigaionengine/views/export/chooseformatEmail.php:41
 #: aigaionengine/views/export/chooseformatEmail.php:47
@@ -557,24 +570,24 @@ msgstr "Exportado para el autor"
 
 #: aigaionengine/controllers/authors.php:959
 #: aigaionengine/controllers/bookmarklist.php:999
-#: aigaionengine/controllers/publications.php:1259
+#: aigaionengine/controllers/publications.php:1420
 #: aigaionengine/controllers/topics.php:741
-#: aigaionengine/views/export/chooseformat.php:52
 #: aigaionengine/views/export/chooseformatEmail.php:66
 #: aigaionengine/views/export/chooseformatEmail.php:71
+#: aigaionengine/views/export/chooseformat.php:52
 msgid "Formatted"
 msgstr "Con formato"
 
 #: aigaionengine/controllers/authors.php:1017
 #: aigaionengine/controllers/bookmarklist.php:1057
-#: aigaionengine/controllers/publications.php:1317
+#: aigaionengine/controllers/publications.php:1478
 #: aigaionengine/controllers/topics.php:799
 msgid "Mail sent successfully"
 msgstr "Correo enviado correctamente"
 
 #: aigaionengine/controllers/authors.php:1021
 #: aigaionengine/controllers/bookmarklist.php:1061
-#: aigaionengine/controllers/publications.php:1321
+#: aigaionengine/controllers/publications.php:1482
 #: aigaionengine/controllers/topics.php:803
 msgid "Something went wrong when exporting the publications. Did you input a correct email address?"
 msgstr "Algo falló al exportar las publicaciones. ¿Escribió una dirección de correo correcta?"
@@ -604,7 +617,7 @@ msgid "Bookmarklist of %s"
 msgstr "Lista de marcadores de %s"
 
 #: aigaionengine/controllers/bookmarklist.php:59
-#: aigaionengine/controllers/keywords.php:153
+#: aigaionengine/controllers/keywords.php:142
 #: aigaionengine/controllers/publications.php:164
 #: aigaionengine/controllers/publications.php:232
 #: aigaionengine/controllers/topics.php:357
@@ -613,7 +626,7 @@ msgid "sorted by journal and type"
 msgstr "ordenadas por revista y tipo"
 
 #: aigaionengine/controllers/bookmarklist.php:62
-#: aigaionengine/controllers/keywords.php:156
+#: aigaionengine/controllers/keywords.php:145
 #: aigaionengine/controllers/publications.php:167
 #: aigaionengine/controllers/publications.php:235
 #: aigaionengine/controllers/topics.php:360
@@ -622,7 +635,7 @@ msgid "sorted by recency"
 msgstr "ordenadas por fecha"
 
 #: aigaionengine/controllers/bookmarklist.php:65
-#: aigaionengine/controllers/keywords.php:159
+#: aigaionengine/controllers/keywords.php:148
 #: aigaionengine/controllers/publications.php:170
 #: aigaionengine/controllers/publications.php:238
 #: aigaionengine/controllers/topics.php:363
@@ -631,7 +644,7 @@ msgid "sorted by title"
 msgstr "ordenadas por título"
 
 #: aigaionengine/controllers/bookmarklist.php:68
-#: aigaionengine/controllers/keywords.php:162
+#: aigaionengine/controllers/keywords.php:151
 #: aigaionengine/controllers/topics.php:366
 #: aigaionengine/controllers/topics.php:474
 msgid "sorted by first author"
@@ -643,7 +656,7 @@ msgstr "Añadir la publicación a la lista de marcadores"
 
 #: aigaionengine/controllers/bookmarklist.php:122
 #: aigaionengine/views/publications/list.php:267
-#: aigaionengine/views/publications/single.php:80
+#: aigaionengine/views/publications/single.php:81
 msgid "Click to UnBookmark publication"
 msgstr "Haga clic para quitar la publicación de la lista de marcadores"
 
@@ -665,7 +678,7 @@ msgstr "Quitando la publicación de la lista de marcadores"
 
 #: aigaionengine/controllers/bookmarklist.php:266
 #: aigaionengine/views/publications/list.php:275
-#: aigaionengine/views/publications/single.php:89
+#: aigaionengine/views/publications/single.php:90
 msgid "Click to Bookmark publication"
 msgstr "Haga clic para añadir la publicación a la lista de marcadores"
 
@@ -917,8 +930,8 @@ msgstr "Para suscribirse a un tema y sus descendientes, o cancelar la suscripci�
 
 #: aigaionengine/controllers/groups.php:402
 #: aigaionengine/controllers/groups.php:422
-#: aigaionengine/controllers/publications.php:1010
-#: aigaionengine/controllers/publications.php:1018
+#: aigaionengine/controllers/publications.php:1171
+#: aigaionengine/controllers/publications.php:1179
 #: aigaionengine/controllers/users.php:588
 #: aigaionengine/controllers/users.php:612
 msgid "Subscribe topic"
@@ -926,14 +939,14 @@ msgstr "Suscribirse al tema"
 
 #: aigaionengine/controllers/groups.php:457
 #: aigaionengine/controllers/groups.php:476
-#: aigaionengine/controllers/publications.php:1054
-#: aigaionengine/controllers/publications.php:1061
+#: aigaionengine/controllers/publications.php:1215
+#: aigaionengine/controllers/publications.php:1222
 #: aigaionengine/controllers/users.php:648
 #: aigaionengine/controllers/users.php:672
 msgid "Unsubscribe topic"
 msgstr "Cancelar la suscripción al tema"
 
-#: aigaionengine/controllers/help.php:20 aigaionengine/views/menu.php:92
+#: aigaionengine/controllers/help.php:20 aigaionengine/views/menu.php:93
 msgid "Help"
 msgstr "Ayuda"
 
@@ -949,7 +962,7 @@ msgstr "Ayuda"
 #: aigaionengine/controllers/import.php:358
 #: aigaionengine/views/import/importform.php:15
 #: aigaionengine/views/import/importform.php:49
-#: aigaionengine/views/import/review.php:138
+#: aigaionengine/views/import/review.php:137
 #: aigaionengine/views/import/works.php:66 aigaionengine/views/menu.php:82
 #: aigaionengine/views/site/home.php:21
 msgid "Import"
@@ -1044,82 +1057,82 @@ msgstr "no se guardó ninguna publicación."
 
 #: aigaionengine/controllers/import.php:406
 #: aigaionengine/controllers/import.php:410
-#: aigaionengine/controllers/publications.php:966
-#: aigaionengine/controllers/publications.php:970
+#: aigaionengine/controllers/publications.php:1127
+#: aigaionengine/controllers/publications.php:1131
 msgid "Review publication"
 msgstr "Revisar publicación"
 
 #: aigaionengine/controllers/keywords.php:40
-#: aigaionengine/controllers/keywords.php:253
+#: aigaionengine/controllers/keywords.php:242
 #: aigaionengine/views/authors/single.php:160
 #: aigaionengine/views/import/review.php:92
 #: aigaionengine/views/publications/edit.php:314
 #: aigaionengine/views/publications/review.php:106
-#: aigaionengine/views/publications/single.php:256
+#: aigaionengine/views/publications/single.php:257
 #: aigaionengine/views/topics/full.php:132
 msgid "Keywords"
 msgstr "Palabras clave"
 
-#: aigaionengine/controllers/keywords.php:128
+#: aigaionengine/controllers/keywords.php:117
 msgid "View publications for keyword"
 msgstr "Ver las publicaciones de la palabra clave"
 
-#: aigaionengine/controllers/keywords.php:143
-#: aigaionengine/controllers/keywords.php:421
+#: aigaionengine/controllers/keywords.php:132
+#: aigaionengine/controllers/keywords.php:410
 #: aigaionengine/views/keywords/edit.php:3
 msgid "Keyword"
 msgstr "Palabra clave"
 
-#: aigaionengine/controllers/keywords.php:147
+#: aigaionengine/controllers/keywords.php:136
 msgid "Export for keyword"
 msgstr "Exportar por palabra clave"
 
-#: aigaionengine/controllers/keywords.php:150
-#: aigaionengine/controllers/keywords.php:153
-#: aigaionengine/controllers/keywords.php:156
-#: aigaionengine/controllers/keywords.php:159
-#: aigaionengine/controllers/keywords.php:162
+#: aigaionengine/controllers/keywords.php:139
+#: aigaionengine/controllers/keywords.php:142
+#: aigaionengine/controllers/keywords.php:145
+#: aigaionengine/controllers/keywords.php:148
+#: aigaionengine/controllers/keywords.php:151
 #, php-format
 msgid "Publications for keyword \"%s\""
 msgstr "Publicaciones con la palabra clave \"%s\""
 
-#: aigaionengine/controllers/keywords.php:183
+#: aigaionengine/controllers/keywords.php:172
 msgid "No publications found using this keyword."
 msgstr "No se encontraron publicaciones con esta palabra clave."
 
-#: aigaionengine/controllers/keywords.php:215
-#: aigaionengine/controllers/keywords.php:273
-#: aigaionengine/controllers/keywords.php:322
+#: aigaionengine/controllers/keywords.php:204
+#: aigaionengine/controllers/keywords.php:262
+#: aigaionengine/controllers/keywords.php:311
 msgid "Edit keyword"
 msgstr "Editar palabra clave"
 
-#: aigaionengine/controllers/keywords.php:219
+#: aigaionengine/controllers/keywords.php:208
 #, php-format
 msgid "%s keyword"
 msgstr "Palabra clave (%s)"
 
-#: aigaionengine/controllers/keywords.php:241
-#: aigaionengine/controllers/keywords.php:249
-#: aigaionengine/controllers/keywords.php:350
-#: aigaionengine/controllers/keywords.php:357
+#: aigaionengine/controllers/keywords.php:230
+#: aigaionengine/controllers/keywords.php:238
+#: aigaionengine/controllers/keywords.php:339
+#: aigaionengine/controllers/keywords.php:346
 msgid "Cannot merge keywords"
 msgstr "No se pueden fusionar las palabras clave"
 
-#: aigaionengine/controllers/keywords.php:304
+#: aigaionengine/controllers/keywords.php:293
 #, php-format
 msgid "Keyword \"%s\" already exists in the database."
 msgstr "La palabra clave \"%s\" ya existe en la base de datos."
 
-#: aigaionengine/controllers/keywords.php:326
+#: aigaionengine/controllers/keywords.php:315
 msgid "Review keyword"
 msgstr "Revisar palabra clave"
 
-#: aigaionengine/controllers/keywords.php:402
-#: aigaionengine/controllers/keywords.php:410
+#: aigaionengine/controllers/keywords.php:391
+#: aigaionengine/controllers/keywords.php:399
 msgid "Delete keyword"
 msgstr "Eliminar palabra clave"
 
-#: aigaionengine/controllers/keywords.php:402
+#: aigaionengine/controllers/keywords.php:391
 msgid "keyword does not exist"
 msgstr "la palabra clave no existe"
 
@@ -1345,41 +1358,73 @@ msgstr "Guardar publicación"
 msgid "The image in img_url could not be copied: %s"
 msgstr "No se pudo copiar la imagen de img_url: %s"
 
-#: aigaionengine/controllers/publications.php:847
-#: aigaionengine/controllers/publications.php:853
-#: aigaionengine/controllers/publications.php:881
-#: aigaionengine/views/publications/single.php:458
+#: aigaionengine/controllers/publications.php:845
+#: aigaionengine/controllers/publications.php:985
+#: aigaionengine/controllers/publications.php:991
+#: aigaionengine/views/publications/duplicates.php:6
+msgid "Possible duplicate publications"
+msgstr "Posibles publicaciones duplicadas"
+
+#: aigaionengine/controllers/publications.php:851
+#: aigaionengine/controllers/publications.php:897
+#: aigaionengine/controllers/publications.php:948
+#: aigaionengine/views/header.php:61
+#: aigaionengine/views/publications/embedbuilder.php:45
+#: aigaionengine/views/site/home.php:12
+msgid "Publications"
+msgstr "Publicaciones"
+
+#: aigaionengine/controllers/publications.php:880
+#: aigaionengine/controllers/publications.php:913
+#: aigaionengine/controllers/publications.php:919
+#: aigaionengine/controllers/publications.php:971
+msgid "Cannot merge publications"
+msgstr "No se pueden fusionar las publicaciones"
+
+#: aigaionengine/controllers/publications.php:888
+msgid "Write the number of the other publication, or the address of its page."
+msgstr "Escribe el número de la otra publicación, o la dirección de su página."
+
+#: aigaionengine/controllers/publications.php:974
+#, php-format
+msgid "Publication %d was merged into publication %d."
+msgstr "La publicación %d se ha fusionado con la publicación %d."
+
+#: aigaionengine/controllers/publications.php:1008
+#: aigaionengine/controllers/publications.php:1014
+#: aigaionengine/controllers/publications.php:1042
+#: aigaionengine/views/publications/single.php:459
 msgid "Thumbnail"
 msgstr "Miniatura"
 
-#: aigaionengine/controllers/publications.php:865
+#: aigaionengine/controllers/publications.php:1026
 msgid "No image was received."
 msgstr "No se recibió ninguna imagen."
 
-#: aigaionengine/controllers/publications.php:876
+#: aigaionengine/controllers/publications.php:1037
 msgid "Unknown action."
 msgstr "Acción desconocida."
 
-#: aigaionengine/controllers/publications.php:879
+#: aigaionengine/controllers/publications.php:1040
 msgid "The thumbnail was updated."
 msgstr "Se actualizó la miniatura."
 
-#: aigaionengine/controllers/publications.php:1090
-#: aigaionengine/controllers/publications.php:1095
-#: aigaionengine/controllers/publications.php:1122
-#: aigaionengine/controllers/publications.php:1127
+#: aigaionengine/controllers/publications.php:1251
+#: aigaionengine/controllers/publications.php:1256
+#: aigaionengine/controllers/publications.php:1283
+#: aigaionengine/controllers/publications.php:1288
 msgid "Mark publication"
 msgstr "Marcar publicación"
 
-#: aigaionengine/controllers/publications.php:1175
-#: aigaionengine/controllers/publications.php:1180
-#: aigaionengine/controllers/publications.php:1222
-#: aigaionengine/controllers/publications.php:1225
+#: aigaionengine/controllers/publications.php:1336
+#: aigaionengine/controllers/publications.php:1341
+#: aigaionengine/controllers/publications.php:1383
+#: aigaionengine/controllers/publications.php:1386
 msgid "Export publication"
 msgstr "Exportar publicación"
 
-#: aigaionengine/controllers/publications.php:1248
-#: aigaionengine/controllers/publications.php:1296
+#: aigaionengine/controllers/publications.php:1409
+#: aigaionengine/controllers/publications.php:1457
 msgid "Exported publication"
 msgstr "Publicación exportada"
 
@@ -1551,8 +1596,8 @@ msgstr "Guardar perfil de permisos"
 msgid "Profile Name"
 msgstr "Nombre del perfil"
 
-#: aigaionengine/controllers/search.php:29 aigaionengine/views/header.php:63
-#: aigaionengine/views/header.php:64 aigaionengine/views/menu.php:32
+#: aigaionengine/controllers/search.php:29 aigaionengine/views/header.php:64
+#: aigaionengine/views/header.php:65 aigaionengine/views/menu.php:32
 #: aigaionengine/views/publications/edit.php:270
 #: aigaionengine/views/search/advanced.php:49
 #: aigaionengine/views/search/advanced.php:123
@@ -1947,8 +1992,8 @@ msgstr "Los siguientes usuarios tienen una contraseña inadecuada"
 #: aigaionengine/helpers/maintenance_helper.php:324
 #: aigaionengine/helpers/maintenance_helper.php:397
 #: aigaionengine/helpers/maintenance_helper.php:416
-#: aigaionengine/helpers/thumbnail_helper.php:475
-#: aigaionengine/helpers/thumbnail_helper.php:488
+#: aigaionengine/helpers/thumbnail_helper.php:519
+#: aigaionengine/helpers/thumbnail_helper.php:532
 msgid "OK"
 msgstr "Correcto"
 
@@ -2506,83 +2551,84 @@ msgstr "Solo se pueden leer direcciones http y https."
 msgid "No open access PDF was found for the DOI."
 msgstr "No se encontró ningún PDF en acceso abierto para el DOI."
 
-#: aigaionengine/helpers/thumbnail_helper.php:290
-msgid "The attachment file is missing."
-msgstr "Falta el archivo del adjunto."
-
-#: aigaionengine/helpers/thumbnail_helper.php:296
+#: aigaionengine/helpers/thumbnail_helper.php:284
 #, php-format
 msgid "The attachment gave HTTP status %d."
 msgstr "El adjunto devolvió el estado HTTP %d."
 
-#: aigaionengine/helpers/thumbnail_helper.php:296
+#: aigaionengine/helpers/thumbnail_helper.php:284
 #, php-format
 msgid "It gave HTTP status %d."
 msgstr "Respondió con el estado HTTP %d."
 
-#: aigaionengine/helpers/thumbnail_helper.php:318
+#: aigaionengine/helpers/thumbnail_helper.php:341
+msgid "The attachment file is missing."
+msgstr "Falta el archivo del adjunto."
+
+#: aigaionengine/helpers/thumbnail_helper.php:362
 msgid "The publication has no PDF attachment."
 msgstr "La publicación no tiene ningún adjunto PDF."
 
-#: aigaionengine/helpers/thumbnail_helper.php:338
-#: aigaionengine/helpers/thumbnail_helper.php:340
+#: aigaionengine/helpers/thumbnail_helper.php:382
+#: aigaionengine/helpers/thumbnail_helper.php:384
 #, php-format
 msgid "The image gave HTTP status %d."
 msgstr "La imagen devolvió el estado HTTP %d."
 
-#: aigaionengine/helpers/thumbnail_helper.php:448
+#: aigaionengine/helpers/thumbnail_helper.php:492
 msgid "The publication could not be read."
 msgstr "No se pudo leer la publicación."
 
-#: aigaionengine/helpers/thumbnail_helper.php:459
+#: aigaionengine/helpers/thumbnail_helper.php:503
 msgid "Thumbnails of the image lists"
 msgstr "Miniaturas de las listas con imágenes"
 
-#: aigaionengine/helpers/thumbnail_helper.php:460
+#: aigaionengine/helpers/thumbnail_helper.php:504
 #, php-format
 msgid "Images of img_url copied: %d. Thumbnails made from PDFs: %d."
 msgstr "Imágenes de img_url copiadas: %d. Miniaturas creadas a partir de PDF: %d."
 
-#: aigaionengine/helpers/thumbnail_helper.php:466
+#: aigaionengine/helpers/thumbnail_helper.php:510
 #, php-format
 msgid "%d publications are still to do."
 msgstr "Quedan %d publicaciones por hacer."
 
-#: aigaionengine/helpers/thumbnail_helper.php:467
+#: aigaionengine/helpers/thumbnail_helper.php:511
+#: aigaionengine/views/publications/mergewith.php:18
 msgid "Continue"
 msgstr "Continuar"
 
-#: aigaionengine/helpers/thumbnail_helper.php:468
+#: aigaionengine/helpers/thumbnail_helper.php:512
 msgid "Stop"
 msgstr "Detener"
 
-#: aigaionengine/helpers/thumbnail_helper.php:469
+#: aigaionengine/helpers/thumbnail_helper.php:513
 msgid "Continue until done"
 msgstr "Continuar hasta terminar"
 
-#: aigaionengine/helpers/thumbnail_helper.php:475
+#: aigaionengine/helpers/thumbnail_helper.php:519
 msgid "Partial"
 msgstr "Parcial"
 
-#: aigaionengine/helpers/thumbnail_helper.php:486
+#: aigaionengine/helpers/thumbnail_helper.php:530
 msgid "img_url addresses not found any more (the lists show the page of the PDF, or the default icon):"
 msgstr "Direcciones img_url que ya no se encuentran (las listas muestran la página del PDF o el icono por defecto):"
 
-#: aigaionengine/helpers/thumbnail_helper.php:487
+#: aigaionengine/helpers/thumbnail_helper.php:531
 #: aigaionengine/views/import/works.php:46
 msgid "none"
 msgstr "ninguna"
 
-#: aigaionengine/helpers/thumbnail_helper.php:488
+#: aigaionengine/helpers/thumbnail_helper.php:532
 msgid "Check"
 msgstr "Revisar"
 
-#: aigaionengine/helpers/thumbnail_helper.php:494
+#: aigaionengine/helpers/thumbnail_helper.php:538
 #, php-format
 msgid "%d publications have an attachment that gave no thumbnail."
 msgstr "%d publicaciones tienen un adjunto del que no se obtuvo miniatura."
 
-#: aigaionengine/helpers/thumbnail_helper.php:495
+#: aigaionengine/helpers/thumbnail_helper.php:539
 msgid "Try them again"
 msgstr "Volver a intentarlo"
 
@@ -2716,7 +2762,7 @@ msgstr "instituto"
 #: aigaionengine/helpers/translation_helper.php:95
 #: aigaionengine/views/accesslevels/editforpublication.php:38
 #: aigaionengine/views/import/works.php:51
-#: aigaionengine/views/publications/single.php:65
+#: aigaionengine/views/publications/single.php:66
 #: aigaionengine/views/site/configforms/content.php:75
 #: aigaionengine/views/site/edit.php:368
 msgid "Publication"
@@ -3019,8 +3065,8 @@ msgid "Bookmarked publications removed from topic"
 msgstr "Publicaciones marcadas quitadas del tema"
 
 #: aigaionengine/libraries/email_export.php:29
-#: aigaionengine/views/export/chooseformat.php:52
 #: aigaionengine/views/export/chooseformatEmail.php:71
+#: aigaionengine/views/export/chooseformat.php:52
 #: aigaionengine/views/menu.php:34
 #: aigaionengine/views/publications/listexport.php:19
 msgid "Export"
@@ -3168,6 +3214,10 @@ msgstr "Código de error"
 #: aigaionengine/libraries/passwordchecker_ldap.php:38
 msgid "Error text"
 msgstr "Texto del error"
+
+#: aigaionengine/libraries/publicationmerge_db.php:259
+msgid "The other publication could not be deleted."
+msgstr "No se pudo borrar la otra publicación."
 
 #: aigaionengine/libraries/rightsprofile_db.php:142
 #: aigaionengine/libraries/rightsprofile_db.php:146
@@ -3455,12 +3505,12 @@ msgid "Individual per-object access levels"
 msgstr "Niveles de acceso individuales por objeto"
 
 #: aigaionengine/views/accesslevels/editforpublication.php:76
-#: aigaionengine/views/publications/single.php:436
+#: aigaionengine/views/publications/single.php:437
 msgid "Attachments"
 msgstr "Adjuntos"
 
 #: aigaionengine/views/accesslevels/editforpublication.php:120
-#: aigaionengine/views/publications/single.php:476
+#: aigaionengine/views/publications/single.php:477
 msgid "Notes"
 msgstr "Notas"
 
@@ -3595,9 +3645,10 @@ msgstr "Subir adjunto"
 #: aigaionengine/views/keywords/merge.php:48
 #: aigaionengine/views/notes/delete.php:17
 #: aigaionengine/views/notes/edit.php:115
-#: aigaionengine/views/publications/delete.php:17
 #: aigaionengine/views/publications/deletecoverimage.php:22
+#: aigaionengine/views/publications/delete.php:17
 #: aigaionengine/views/publications/edit.php:352
+#: aigaionengine/views/publications/merge.php:74
 #: aigaionengine/views/publications/uploadcoverimage.php:30
 #: aigaionengine/views/repostform.php:22
 #: aigaionengine/views/researchgroups/edit.php:56
@@ -3750,10 +3801,10 @@ msgstr "Cambiar"
 
 #: aigaionengine/views/attachments/summary.php:19
 #: aigaionengine/views/attachments/summary.php:28
-#: aigaionengine/views/publications/list.php:287
-#: aigaionengine/views/publications/list.php:296
 #: aigaionengine/views/publications/listClean.php:185
 #: aigaionengine/views/publications/listClean.php:194
+#: aigaionengine/views/publications/list.php:287
+#: aigaionengine/views/publications/list.php:296
 #: aigaionengine/views/readapi/publist.php:171
 #: aigaionengine/views/readapi/publist.php:180
 #, php-format
@@ -3800,16 +3851,19 @@ msgid "Authors whose names may belong to the same person, most likely first. Mer
 msgstr "Autores cuyos nombres pueden ser de la misma persona, los más probables primero. Al fusionarlos, las publicaciones de un autor pasan al otro y el primero se elimina. Los enlaces al autor eliminado siguen llevando al otro."
 
 #: aigaionengine/views/authors/duplicates.php:19
+#: aigaionengine/views/publications/duplicates.php:9
 msgid "No possible duplicates found."
 msgstr "No se encontraron posibles duplicados."
 
 #: aigaionengine/views/authors/duplicates.php:27
+#: aigaionengine/views/import/review.php:143
 #: aigaionengine/views/publications/edit.php:363
 msgid "1 publication"
 msgstr "1 publicación"
 
 #: aigaionengine/views/authors/duplicates.php:27
 #: aigaionengine/views/export/citations.php:67
+#: aigaionengine/views/import/review.php:143
 #: aigaionengine/views/publications/edit.php:363
 #: aigaionengine/views/publications/listfilter.php:35
 #: aigaionengine/views/researchgroups/list.php:31
@@ -3853,6 +3907,7 @@ msgid "Authors entered as synonyms of another author. The embedded publication l
 msgstr "Autores introducidos como sinónimos de otro autor. Las listas de publicaciones insertadas del autor principal no incluyen sus publicaciones: fusiónelos salvo que sean un cambio de nombre real."
 
 #: aigaionengine/views/authors/duplicates.php:64
+#: aigaionengine/views/publications/single.php:20
 msgid "merge"
 msgstr "fusionar"
 
@@ -3957,11 +4012,6 @@ msgstr "Ordenar alfabéticamente por autor"
 msgid "Order on Year"
 msgstr "Ordenar por año"
 
-#: aigaionengine/views/authors/list.php:9
-#: aigaionengine/views/keywords/list.php:9
-msgid "Show"
-msgstr "Mostrar"
-
 #: aigaionengine/views/authors/list_items.php:44
 #: aigaionengine/views/keywords/list_items.php:63
 #: aigaionengine/views/publications/list.php:219
@@ -3969,6 +4019,11 @@ msgstr "Mostrar"
 #, php-format
 msgid "All information on %s"
 msgstr "Toda la información de %s"
+
+#: aigaionengine/views/authors/list.php:9
+#: aigaionengine/views/keywords/list.php:9
+msgid "Show"
+msgstr "Mostrar"
 
 #: aigaionengine/views/authors/merge.php:16
 msgid "Merge authors"
@@ -4207,69 +4262,22 @@ msgstr "¿Seguro que quiere cambiar a \"%s\" el nivel de acceso de edición de t
 msgid "Are you sure that you want to set the read access level for all publications on the bookmarklist to \"%s\"?"
 msgstr "¿Seguro que quiere cambiar a \"%s\" el nivel de acceso de lectura de todas las publicaciones de la lista de marcadores?"
 
-#: aigaionengine/views/export/bibtex.php:17
 #: aigaionengine/views/export/bibtexEmail.php:16
+#: aigaionengine/views/export/bibtex.php:17
 #, php-format
 msgid "Aigaion2 BibTeX export from %s"
 msgstr "Exportación BibTeX de Aigaion2 desde %s"
 
-#: aigaionengine/views/export/bibtex.php:27
 #: aigaionengine/views/export/bibtexEmail.php:26
+#: aigaionengine/views/export/bibtex.php:27
 msgid "crossreferenced publications"
 msgstr "publicaciones con referencia cruzada"
 
-#: aigaionengine/views/export/chooseformat.php:13
 #: aigaionengine/views/export/chooseformatEmail.php:11
+#: aigaionengine/views/export/chooseformat.php:13
 #: aigaionengine/views/menu.php:36 aigaionengine/views/site/home.php:25
 msgid "Export all publications"
 msgstr "Exportar todas las publicaciones"
-
-#: aigaionengine/views/export/chooseformat.php:18
-msgid "Please select the format in which you want to export the publications:"
-msgstr "Elija el formato en el que quiere exportar las publicaciones:"
-
-#: aigaionengine/views/export/chooseformat.php:22
-msgid "Export to BibTeX"
-msgstr "Exportar a BibTeX"
-
-#: aigaionengine/views/export/chooseformat.php:22
-#: aigaionengine/views/publications/single.php:43
-msgid "BibTeX"
-msgstr "BibTeX"
-
-#: aigaionengine/views/export/chooseformat.php:27
-msgid "Export to RIS"
-msgstr "Exportar a RIS"
-
-#: aigaionengine/views/export/chooseformat.php:27
-#: aigaionengine/views/publications/single.php:45
-msgid "RIS"
-msgstr "RIS"
-
-#: aigaionengine/views/export/chooseformat.php:33
-msgid "Export by E-mail"
-msgstr "Exportar por correo electrónico"
-
-#: aigaionengine/views/export/chooseformat.php:33
-#: aigaionengine/views/publications/single.php:40
-msgid "E-mail"
-msgstr "Correo electrónico"
-
-#: aigaionengine/views/export/chooseformat.php:42
-msgid "Format"
-msgstr "Formato"
-
-#: aigaionengine/views/export/chooseformat.php:44
-#: aigaionengine/views/export/citations.php:49
-#: aigaionengine/views/publications/embedbuilder.php:61
-#: aigaionengine/views/publications/listexport.php:26
-msgid "Style"
-msgstr "Estilo"
-
-#: aigaionengine/views/export/chooseformat.php:52
-#: aigaionengine/views/export/chooseformatEmail.php:71
-msgid "Export formatted entries"
-msgstr "Exportar entradas con formato"
 
 #: aigaionengine/views/export/chooseformatEmail.php:16
 msgid "Please select the format(s) in which you want to export the publications and enter the email address(es) you want to send it to:"
@@ -4293,6 +4301,53 @@ msgstr "Tamaño máximo de los adjuntos: %s KB"
 #, php-format
 msgid "Current attachment size: %s KB"
 msgstr "Tamaño actual de los adjuntos: %s KB"
+
+#: aigaionengine/views/export/chooseformatEmail.php:71
+#: aigaionengine/views/export/chooseformat.php:52
+msgid "Export formatted entries"
+msgstr "Exportar entradas con formato"
+
+#: aigaionengine/views/export/chooseformat.php:18
+msgid "Please select the format in which you want to export the publications:"
+msgstr "Elija el formato en el que quiere exportar las publicaciones:"
+
+#: aigaionengine/views/export/chooseformat.php:22
+msgid "Export to BibTeX"
+msgstr "Exportar a BibTeX"
+
+#: aigaionengine/views/export/chooseformat.php:22
+#: aigaionengine/views/publications/single.php:44
+msgid "BibTeX"
+msgstr "BibTeX"
+
+#: aigaionengine/views/export/chooseformat.php:27
+msgid "Export to RIS"
+msgstr "Exportar a RIS"
+
+#: aigaionengine/views/export/chooseformat.php:27
+#: aigaionengine/views/publications/single.php:46
+msgid "RIS"
+msgstr "RIS"
+
+#: aigaionengine/views/export/chooseformat.php:33
+msgid "Export by E-mail"
+msgstr "Exportar por correo electrónico"
+
+#: aigaionengine/views/export/chooseformat.php:33
+#: aigaionengine/views/publications/single.php:41
+msgid "E-mail"
+msgstr "Correo electrónico"
+
+#: aigaionengine/views/export/chooseformat.php:42
+msgid "Format"
+msgstr "Formato"
+
+#: aigaionengine/views/export/chooseformat.php:44
+#: aigaionengine/views/export/citations.php:49
+#: aigaionengine/views/publications/embedbuilder.php:61
+#: aigaionengine/views/publications/listexport.php:26
+msgid "Style"
+msgstr "Estilo"
 
 #: aigaionengine/views/export/citations.php:17
 msgid "Copied: paste it into your document."
@@ -4319,7 +4374,7 @@ msgid "No publications"
 msgstr "Sin publicaciones"
 
 #: aigaionengine/views/export/summary.php:22
-#: aigaionengine/views/publications/single.php:342
+#: aigaionengine/views/publications/single.php:343
 #: aigaionengine/views/topics/full.php:76
 msgid "publication"
 msgstr "publicación"
@@ -4376,36 +4431,30 @@ msgstr "suscripción a temas"
 msgid "Aigaion export list"
 msgstr "Lista exportada de Aigaion"
 
-#: aigaionengine/views/header.php:49 aigaionengine/views/menu.php:11
+#: aigaionengine/views/header.php:50 aigaionengine/views/menu.php:11
 msgid "Menu"
 msgstr "Menú"
 
-#: aigaionengine/views/header.php:60
-#: aigaionengine/views/publications/embedbuilder.php:45
-#: aigaionengine/views/site/home.php:12
-msgid "Publications"
-msgstr "Publicaciones"
-
-#: aigaionengine/views/header.php:60
-#: aigaionengine/views/publications/single.php:511
+#: aigaionengine/views/header.php:61
+#: aigaionengine/views/publications/single.php:512
 #: aigaionengine/views/site/home.php:16
 msgid "Topics"
 msgstr "Temas"
 
-#: aigaionengine/views/header.php:60
+#: aigaionengine/views/header.php:61
 msgid "No quick matches."
 msgstr "No hay resultados rápidos."
 
-#: aigaionengine/views/header.php:61
+#: aigaionengine/views/header.php:62
 #, php-format
 msgid "All results for \"%s\""
 msgstr "Todos los resultados de \"%s\""
 
-#: aigaionengine/views/header.php:63
+#: aigaionengine/views/header.php:64
 msgid "Search publications, authors, topics..."
 msgstr "Buscar publicaciones, autores, temas..."
 
-#: aigaionengine/views/header.php:84
+#: aigaionengine/views/header.php:85
 msgid "Close"
 msgstr "Cerrar"
 
@@ -4443,21 +4492,6 @@ msgstr "Marcar las entradas importadas como leídas."
 msgid "Do not review entries."
 msgstr "No revisar las entradas."
 
-#: aigaionengine/views/import/review.php:14
-msgid "Review publications"
-msgstr "Revisar publicaciones"
-
-#: aigaionengine/views/import/review.php:35
-msgid "Import:"
-msgstr "Importar:"
-
-#: aigaionengine/views/import/review.php:54
-#: aigaionengine/views/publications/edit.php:183
-#: aigaionengine/views/publications/review.php:71
-#: aigaionengine/views/publications/single.php:110
-msgid "Citation"
-msgstr "Identificador de cita"
-
 #: aigaionengine/views/import/review_person.php:37
 #, php-format
 msgid "Author \"%s\", not yet in the database:"
@@ -4472,6 +4506,26 @@ msgstr "Editor \"%s\", aún no está en la base de datos:"
 #: aigaionengine/views/import/review_person.php:48
 msgid "new author"
 msgstr "autor nuevo"
+
+#: aigaionengine/views/import/review.php:14
+msgid "Review publications"
+msgstr "Revisar publicaciones"
+
+#: aigaionengine/views/import/review.php:35
+msgid "Import:"
+msgstr "Importar:"
+
+#: aigaionengine/views/import/review.php:54
+#: aigaionengine/views/publications/edit.php:183
+#: aigaionengine/views/publications/review.php:71
+#: aigaionengine/views/publications/single.php:111
+msgid "Citation"
+msgstr "Identificador de cita"
+
+#: aigaionengine/views/import/review.php:143
+#: aigaionengine/views/publications/edit.php:363
+msgid "Usually written:"
+msgstr "Se suele escribir:"
 
 #: aigaionengine/views/import/works.php:6
 msgid "New"
@@ -4538,6 +4592,7 @@ msgid "Year"
 msgstr "Año"
 
 #: aigaionengine/views/import/works.php:51
+#: aigaionengine/views/publications/merge.php:8
 msgid "Status"
 msgstr "Estado"
 
@@ -4710,23 +4765,27 @@ msgstr "Nuevo tema"
 msgid "Duplicate Authors"
 msgstr "Autores duplicados"
 
-#: aigaionengine/views/menu.php:90
+#: aigaionengine/views/menu.php:84
+msgid "Duplicate Publications"
+msgstr "Publicaciones duplicadas"
+
+#: aigaionengine/views/menu.php:91
 msgid "Site"
 msgstr "Sitio"
 
-#: aigaionengine/views/menu.php:93
+#: aigaionengine/views/menu.php:94
 msgid "About this site"
 msgstr "Acerca de este sitio"
 
-#: aigaionengine/views/menu.php:97
+#: aigaionengine/views/menu.php:98
 msgid "Site Configuration"
 msgstr "Configuración del sitio"
 
-#: aigaionengine/views/menu.php:98
+#: aigaionengine/views/menu.php:99
 msgid "Site Maintenance"
 msgstr "Mantenimiento del sitio"
 
-#: aigaionengine/views/menu.php:102
+#: aigaionengine/views/menu.php:103
 msgid "Manage All Accounts"
 msgstr "Gestionar todas las cuentas"
 
@@ -4751,7 +4810,7 @@ msgid "Text"
 msgstr "Texto"
 
 #: aigaionengine/views/notes/edit.php:96
-#: aigaionengine/views/publications/single.php:341
+#: aigaionengine/views/publications/single.php:342
 msgid "Access rights"
 msgstr "Permisos de acceso"
 
@@ -4760,15 +4819,59 @@ msgstr "Permisos de acceso"
 msgid "Cover image file could not be found: \"%s/%s\""
 msgstr "No se encontró el archivo de la imagen de portada: \"%s/%s\""
 
+#: aigaionengine/views/publications/deletecoverimage.php:11
+#, php-format
+msgid "Are you sure you want to delete the cover image for publication \"%s\""
+msgstr "Confirme que quiere eliminar la imagen de portada de la publicación \"%s\""
+
 #: aigaionengine/views/publications/delete.php:13
 #, php-format
 msgid "Are you sure that you want to delete the publication '%s'?"
 msgstr "¿Seguro que quiere eliminar la publicación '%s'?"
 
-#: aigaionengine/views/publications/deletecoverimage.php:11
+#: aigaionengine/views/publications/duplicatepairs.php:5
+msgid "Same DOI."
+msgstr "Mismo DOI."
+
+#: aigaionengine/views/publications/duplicatepairs.php:6
+msgid "Similar titles."
+msgstr "Títulos parecidos."
+
+#: aigaionengine/views/publications/duplicatepairs.php:7
+msgid "A preprint and another version with authors and most words of the title in common."
+msgstr "Un preprint y otra versión con autores y la mayoría de las palabras del título en común."
+
+#: aigaionengine/views/publications/duplicatepairs.php:24
 #, php-format
-msgid "Are you sure you want to delete the cover image for publication \"%s\""
-msgstr "Confirme que quiere eliminar la imagen de portada de la publicación \"%s\""
+msgid "Years %s and %s."
+msgstr "Años %s y %s."
+
+#: aigaionengine/views/publications/duplicatepairs.php:27
+msgid "Different types."
+msgstr "Tipos distintos."
+
+#: aigaionengine/views/publications/duplicatepairs.php:52
+#: aigaionengine/views/publications/duplicatepairs.php:53
+#, php-format
+msgid "Merge, keeping #%d"
+msgstr "Fusionar, conservando la #%d"
+
+#: aigaionengine/views/publications/duplicatepairs.php:56
+msgid "Not the same publication"
+msgstr "No son la misma publicación"
+
+#: aigaionengine/views/publications/duplicates.php:7
+msgid "Publications that may be the same one: the same DOI, similar titles in any year, or a preprint and another version with authors and most words of the title in common. Merging keeps one of them, with the value chosen for each field that differs, moves the topics, keywords, attachments and notes of the other one to it, and deletes the other one. Links to the deleted one lead to the kept one."
+msgstr "Publicaciones que pueden ser la misma: el mismo DOI, títulos parecidos de cualquier año, o un preprint y otra versión con autores y la mayoría de las palabras del título en común. Al fusionarlas se conserva una de ellas, con el valor elegido para cada campo distinto, se le pasan los temas, palabras clave, adjuntos y notas de la otra, y se borra la otra. Los enlaces a la borrada llevan a la que se conserva."
+
+#: aigaionengine/views/publications/duplicates.php:11
+msgid "1 pair, most likely first."
+msgstr "1 pareja, las más probables primero."
+
+#: aigaionengine/views/publications/duplicates.php:11
+#, php-format
+msgid "%d pairs, most likely first."
+msgstr "%d parejas, las más probables primero."
 
 #: aigaionengine/views/publications/edit.php:22
 msgid "Special"
@@ -4823,7 +4926,7 @@ msgid "The metadata is fetched from Crossref, DataCite or arXiv. Nothing is save
 msgstr "Los metadatos se obtienen de Crossref, DataCite o arXiv. No se guarda nada hasta que pulse Añadir, abajo."
 
 #: aigaionengine/views/publications/edit.php:88
-#: aigaionengine/views/publications/single.php:136
+#: aigaionengine/views/publications/single.php:137
 msgid "Key"
 msgstr "Clave"
 
@@ -4852,12 +4955,12 @@ msgid "Image and journal ranking"
 msgstr "Imagen y ranking de la revista"
 
 #: aigaionengine/views/publications/edit.php:165
-#: aigaionengine/views/publications/single.php:106
+#: aigaionengine/views/publications/single.php:107
 msgid "Type of publication"
 msgstr "Tipo de publicación"
 
 #: aigaionengine/views/publications/edit.php:169
-#: aigaionengine/views/publications/single.php:118
+#: aigaionengine/views/publications/single.php:119
 msgid "Publication status"
 msgstr "Estado de la publicación"
 
@@ -4892,7 +4995,8 @@ msgid "down"
 msgstr "bajar"
 
 #: aigaionengine/views/publications/edit.php:225
-#: aigaionengine/views/publications/single.php:281
+#: aigaionengine/views/publications/merge.php:8
+#: aigaionengine/views/publications/single.php:282
 msgid "Editors"
 msgstr "Editores"
 
@@ -4943,10 +5047,6 @@ msgstr "Las páginas se escriben así: 12--34."
 #: aigaionengine/views/publications/edit.php:360
 msgid "A DOI looks like 10.1234/abcd."
 msgstr "Un DOI tiene esta forma: 10.1234/abcd."
-
-#: aigaionengine/views/publications/edit.php:363
-msgid "Usually written:"
-msgstr "Se suele escribir:"
 
 #: aigaionengine/views/publications/edit.php:366
 msgid "No journal ranking yet."
@@ -5090,44 +5190,25 @@ msgstr "Código HTML"
 msgid "Preview"
 msgstr "Vista previa"
 
-#: aigaionengine/views/publications/list.php:66
-#: aigaionengine/views/search/advanced.php:91
-#: aigaionengine/views/site/configforms/userdefaults.php:63
-#: aigaionengine/views/site/edit.php:554 aigaionengine/views/users/edit.php:291
-msgid "All"
-msgstr "Todas"
-
-#: aigaionengine/views/publications/list.php:163
 #: aigaionengine/views/publications/listClean.php:65
+#: aigaionengine/views/publications/list.php:163
 #: aigaionengine/views/readapi/publist.php:69
 #, php-format
 msgid "Publications of type %s"
 msgstr "Publicaciones de tipo %s"
 
+#: aigaionengine/views/publications/listClean.php:86
+msgid "Master theses"
+msgstr "Trabajos fin de máster"
+
+#: aigaionengine/views/publications/listClean.php:120
 #: aigaionengine/views/publications/list.php:205
 #: aigaionengine/views/publications/list.php:227
-#: aigaionengine/views/publications/listClean.php:120
-#: aigaionengine/views/publications/single.php:166
+#: aigaionengine/views/publications/single.php:167
 #: aigaionengine/views/readapi/publist.php:110
 #: aigaionengine/views/readapi/publist.php:132
 msgid "View publication details"
 msgstr "Ver los detalles de la publicación"
-
-#: aigaionengine/views/publications/list.php:213
-#: aigaionengine/views/publications/single.php:175
-#: aigaionengine/views/publications/single.php:192
-#: aigaionengine/views/rss/public.php:29
-msgid "and"
-msgstr "y"
-
-#: aigaionengine/views/publications/list.php:303
-#: aigaionengine/views/readapi/publist.php:187
-msgid "Click to follow Digital Object Identifier link to online publication"
-msgstr "Haga clic para seguir el enlace DOI a la publicación en línea"
-
-#: aigaionengine/views/publications/listClean.php:86
-msgid "Master theses"
-msgstr "Trabajos fin de máster"
 
 #: aigaionengine/views/publications/listexport.php:23
 msgid "The publications shown, after the filter, in their order."
@@ -5159,6 +5240,7 @@ msgid "Filter by title, author, journal..."
 msgstr "Filtrar por título, autor, revista..."
 
 #: aigaionengine/views/publications/listfilter.php:38
+#: aigaionengine/views/publications/merge.php:7
 #: aigaionengine/views/site/configforms/content.php:25
 #: aigaionengine/views/site/edit.php:318
 msgid "Type"
@@ -5192,6 +5274,127 @@ msgstr "Compacta"
 #: aigaionengine/views/publications/listfilter.php:75
 msgid "Clear"
 msgstr "Limpiar"
+
+#: aigaionengine/views/publications/list.php:66
+#: aigaionengine/views/search/advanced.php:91
+#: aigaionengine/views/site/configforms/userdefaults.php:63
+#: aigaionengine/views/site/edit.php:554 aigaionengine/views/users/edit.php:291
+msgid "All"
+msgstr "Todas"
+
+#: aigaionengine/views/publications/list.php:213
+#: aigaionengine/views/publications/single.php:176
+#: aigaionengine/views/publications/single.php:193
+#: aigaionengine/views/rss/public.php:29
+msgid "and"
+msgstr "y"
+
+#: aigaionengine/views/publications/list.php:303
+#: aigaionengine/views/readapi/publist.php:187
+msgid "Click to follow Digital Object Identifier link to online publication"
+msgstr "Haga clic para seguir el enlace DOI a la publicación en línea"
+
+#: aigaionengine/views/publications/merge.php:7
+msgid "BibTeX id"
+msgstr "Id de BibTeX"
+
+#: aigaionengine/views/publications/merge.php:7
+msgid "Report type"
+msgstr "Tipo de informe"
+
+#: aigaionengine/views/publications/merge.php:25
+msgid "(empty)"
+msgstr "(vacío)"
+
+#: aigaionengine/views/publications/merge.php:34
+msgid "Merge publications"
+msgstr "Fusionar publicaciones"
+
+#: aigaionengine/views/publications/merge.php:35
+#, php-format
+msgid "Publication #%d is kept and #%d is deleted. Choose the value of each field that differs. Links to #%d will lead to #%d."
+msgstr "Se conserva la publicación #%d y se borra la #%d. Elige el valor de cada campo que difiere. Los enlaces a la #%d llevarán a la #%d."
+
+#: aigaionengine/views/publications/merge.php:37
+#, php-format
+msgid "Keep #%d instead"
+msgstr "Conservar la #%d en su lugar"
+
+#: aigaionengine/views/publications/merge.php:42
+#, php-format
+msgid "#%d, kept"
+msgstr "#%d, se conserva"
+
+#: aigaionengine/views/publications/merge.php:43
+#, php-format
+msgid "#%d, deleted"
+msgstr "#%d, se borra"
+
+#: aigaionengine/views/publications/merge.php:57
+msgid "All their fields are the same."
+msgstr "Todos sus campos son iguales."
+
+#: aigaionengine/views/publications/merge.php:61
+msgid "1 topic"
+msgstr "1 tema"
+
+#: aigaionengine/views/publications/merge.php:61
+#, php-format
+msgid "%d topics"
+msgstr "%d temas"
+
+#: aigaionengine/views/publications/merge.php:62
+msgid "1 keyword"
+msgstr "1 palabra clave"
+
+#: aigaionengine/views/publications/merge.php:62
+#, php-format
+msgid "%d keywords"
+msgstr "%d palabras clave"
+
+#: aigaionengine/views/publications/merge.php:63
+msgid "1 attachment"
+msgstr "1 adjunto"
+
+#: aigaionengine/views/publications/merge.php:63
+#, php-format
+msgid "%d attachments"
+msgstr "%d adjuntos"
+
+#: aigaionengine/views/publications/merge.php:64
+msgid "1 note"
+msgstr "1 nota"
+
+#: aigaionengine/views/publications/merge.php:64
+#, php-format
+msgid "%d notes"
+msgstr "%d notas"
+
+#: aigaionengine/views/publications/merge.php:69
+msgid "its bookmarks"
+msgstr "sus marcadores"
+
+#: aigaionengine/views/publications/merge.php:71
+#, php-format
+msgid "Also moved from #%d to #%d, without repeating any: %s."
+msgstr "También pasan de la #%d a la #%d, sin repetir ninguno: %s."
+
+#: aigaionengine/views/publications/mergewith.php:6
+#, php-format
+msgid "Merge #%d with another publication"
+msgstr "Fusionar la #%d con otra publicación"
+
+#: aigaionengine/views/publications/mergewith.php:9
+msgid "Likely duplicates of this publication:"
+msgstr "Posibles duplicados de esta publicación:"
+
+#: aigaionengine/views/publications/mergewith.php:12
+msgid "No likely duplicates of this publication were found."
+msgstr "No se han encontrado posibles duplicados de esta publicación."
+
+#: aigaionengine/views/publications/mergewith.php:16
+msgid "Another publication (its number, or the address of its page):"
+msgstr "Otra publicación (su número, o la dirección de su página):"
 
 #: aigaionengine/views/publications/rankingstats.php:10
 #: aigaionengine/views/publications/rankingstats.php:12
@@ -5249,120 +5452,124 @@ msgstr "Eliminar esta publicación"
 msgid "Edit this publication"
 msgstr "Editar esta publicación"
 
-#: aigaionengine/views/publications/single.php:40
+#: aigaionengine/views/publications/single.php:20
+msgid "Merge with a duplicate of this publication"
+msgstr "Fusionar con un duplicado de esta publicación"
+
+#: aigaionengine/views/publications/single.php:41
 msgid "Export by e-mail"
 msgstr "Exportar por correo electrónico"
 
-#: aigaionengine/views/publications/single.php:63
+#: aigaionengine/views/publications/single.php:64
 #, php-format
 msgid "Request for publication: \"%s\""
 msgstr "Solicitud de la publicación: \"%s\""
 
-#: aigaionengine/views/publications/single.php:66
+#: aigaionengine/views/publications/single.php:67
 msgid "I understand that the document referenced above is subject to copyright."
 msgstr "Entiendo que el documento indicado está sujeto a derechos de autor."
 
-#: aigaionengine/views/publications/single.php:67
+#: aigaionengine/views/publications/single.php:68
 msgid "I hereby request a copy strictly for my personal use."
 msgstr "Solicito una copia exclusivamente para uso personal."
 
-#: aigaionengine/views/publications/single.php:68
+#: aigaionengine/views/publications/single.php:69
 msgid "Name and contact details"
 msgstr "Nombre y datos de contacto"
 
-#: aigaionengine/views/publications/single.php:69
+#: aigaionengine/views/publications/single.php:70
 msgid "Request publication by e-mail"
 msgstr "Solicitar la publicación por correo electrónico"
 
-#: aigaionengine/views/publications/single.php:69
-#: aigaionengine/views/publications/single.php:72
+#: aigaionengine/views/publications/single.php:70
+#: aigaionengine/views/publications/single.php:73
 msgid "Request"
 msgstr "Solicitar"
 
-#: aigaionengine/views/publications/single.php:72
+#: aigaionengine/views/publications/single.php:73
 msgid "No e-mail address available for neither of the authors"
 msgstr "No hay dirección de correo de ninguno de los autores"
 
-#: aigaionengine/views/publications/single.php:136
+#: aigaionengine/views/publications/single.php:137
 msgid "This is the BibTeX `key` field, used to define sorting keys"
 msgstr "Este es el campo `key` de BibTeX, que sirve para definir claves de ordenación"
 
-#: aigaionengine/views/publications/single.php:181
-#: aigaionengine/views/publications/single.php:198
-#: aigaionengine/views/publications/single.php:270
-#: aigaionengine/views/publications/single.php:286
+#: aigaionengine/views/publications/single.php:182
+#: aigaionengine/views/publications/single.php:199
+#: aigaionengine/views/publications/single.php:271
+#: aigaionengine/views/publications/single.php:287
 msgid "All information on"
 msgstr "Toda la información de"
 
-#: aigaionengine/views/publications/single.php:202
+#: aigaionengine/views/publications/single.php:203
 msgid "(eds)"
 msgstr "(eds.)"
 
-#: aigaionengine/views/publications/single.php:204
+#: aigaionengine/views/publications/single.php:205
 msgid "(ed)"
 msgstr "(ed.)"
 
-#: aigaionengine/views/publications/single.php:299
+#: aigaionengine/views/publications/single.php:300
 msgid "Crossref by"
 msgstr "Referenciada por"
 
-#: aigaionengine/views/publications/single.php:316
+#: aigaionengine/views/publications/single.php:317
 msgid "Added by"
 msgstr "Añadida por"
 
-#: aigaionengine/views/publications/single.php:343
+#: aigaionengine/views/publications/single.php:344
 msgid "Edit all rights"
 msgstr "Editar todos los permisos"
 
-#: aigaionengine/views/publications/single.php:343
+#: aigaionengine/views/publications/single.php:344
 msgid "Click to modify access levels"
 msgstr "Haga clic para cambiar los niveles de acceso"
 
-#: aigaionengine/views/publications/single.php:352
+#: aigaionengine/views/publications/single.php:353
 msgid "Total mark"
 msgstr "Valoración total"
 
-#: aigaionengine/views/publications/single.php:364
+#: aigaionengine/views/publications/single.php:365
 msgid "Your mark"
 msgstr "Tu valoración"
 
-#: aigaionengine/views/publications/single.php:371
+#: aigaionengine/views/publications/single.php:372
 msgid "Read/Add mark"
 msgstr "Leída / añadir valoración"
 
-#: aigaionengine/views/publications/single.php:373
+#: aigaionengine/views/publications/single.php:374
 msgid "Update mark"
 msgstr "Actualizar valoración"
 
-#: aigaionengine/views/publications/single.php:386
+#: aigaionengine/views/publications/single.php:387
 msgid "Unread"
 msgstr "No leída"
 
-#: aigaionengine/views/publications/single.php:413
+#: aigaionengine/views/publications/single.php:414
 msgid "delete cover image"
 msgstr "eliminar imagen de portada"
 
-#: aigaionengine/views/publications/single.php:417
+#: aigaionengine/views/publications/single.php:418
 msgid "upload cover image"
 msgstr "subir imagen de portada"
 
-#: aigaionengine/views/publications/single.php:433
+#: aigaionengine/views/publications/single.php:434
 msgid "add attachment"
 msgstr "añadir adjunto"
 
-#: aigaionengine/views/publications/single.php:473
+#: aigaionengine/views/publications/single.php:474
 msgid "add note"
 msgstr "añadir nota"
 
-#: aigaionengine/views/publications/single.php:504
+#: aigaionengine/views/publications/single.php:505
 msgid "finish categorization"
 msgstr "terminar la clasificación"
 
-#: aigaionengine/views/publications/single.php:506
+#: aigaionengine/views/publications/single.php:507
 msgid "categorize publication"
 msgstr "clasificar publicación"
 
-#: aigaionengine/views/publications/single.php:523
+#: aigaionengine/views/publications/single.php:524
 msgid "Click on a topic name to change its subscription status."
 msgstr "Haga clic en el nombre de un tema para cambiar su suscripción."
 

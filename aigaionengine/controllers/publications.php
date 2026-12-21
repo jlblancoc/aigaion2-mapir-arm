@@ -43,7 +43,7 @@ class Publications extends Controller {
 
     
     //load publication
-    $publication = $this->publication_db->getByID($pub_id);
+    $publication = $this->publication_db->getCurrentByID($pub_id);
     if ($publication == null)
     {
       //attempt to retrieve by bibtex_id
@@ -835,6 +835,167 @@ class Publications extends Controller {
     }
   }
   
+  /** publications/duplicates: publications that are likely the same, to merge them or mark them as different
+      publications. */
+  function duplicates()
+  {
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+      appendErrorMessage(__('Possible duplicate publications').": ".__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $this->load->library('publicationmerge_db');
+    $content['pairs'] = $this->publicationmerge_db->getPossibleDuplicates();
+    $content['publications'] = $this->_publicationsOf($content['pairs']);
+    $header ['title'] = __('Publications').": ".__('Possible duplicates');
+    $output  = $this->load->view('header',                  $header,  true);
+    $output .= $this->load->view('publications/duplicates', $content, true);
+    $output .= $this->load->view('footer',                  '',       true);
+    $this->output->set_output($output);
+  }
+
+  /** The publications of some pairs, as pub_id => Publication. */
+  function _publicationsOf($pairs)
+  {
+    $publications = array();
+    foreach ($pairs as $pair) {
+      foreach (array($pair['keep'], $pair['other']) as $id) {
+        if (!isset($publications[$id])) {
+          $publications[$id] = $this->publication_db->getByID($id);
+        }
+      }
+    }
+    return $publications;
+  }
+
+  /** publications/mergewith/<pub_id>: the likely duplicates of a publication, and a field for the id or the
+      link of any other one (post 'other'), to merge them. */
+  function mergewith()
+  {
+    $publication = $this->publication_db->getByID($this->uri->segment(3));
+    $userlogin = getUserLogin();
+    if ($publication == null || !$userlogin->hasRights('publication_edit') || !$this->accesslevels_lib->canEditObject($publication))
+    {
+      appendErrorMessage(__('Cannot merge publications').": ".__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $other = trim((string) $this->input->post('other'));
+    if ($other != '') {
+      if (preg_match('#^([0-9]+)$#', $other, $m) || preg_match('#/(?:publications/show|export/byid)/([0-9]+)#', $other, $m)) {
+        redirect('publications/merge/'.$publication->pub_id.'/'.$m[1]);
+      }
+      appendErrorMessage(__('Write the number of the other publication, or the address of its page.').'<br/>');
+    }
+    $this->load->library('publicationmerge_db');
+    $pairs = array();
+    foreach ($this->publicationmerge_db->getPossibleDuplicates() as $pair) {
+      if ($pair['keep'] == $publication->pub_id || $pair['other'] == $publication->pub_id) {
+        $pairs[] = $pair;
+      }
+    }
+    $header ['title']        = __('Publications').": ".__('Merge');
+    $content['publication']  = $publication;
+    $content['pairs']        = $pairs;
+    $content['publications'] = $this->_publicationsOf($pairs);
+    $output  = $this->load->view('header',                 $header,  true);
+    $output .= $this->load->view('publications/mergewith', $content, true);
+    $output .= $this->load->view('footer',                 '',       true);
+    $this->output->set_output($output);
+  }
+
+  /** The two publications to merge, if the user may merge them; otherwise null, with an error message. */
+  function _mergePair($keep_id, $other_id)
+  {
+    $keep = $this->publication_db->getByID($keep_id);
+    $other = $this->publication_db->getByID($other_id);
+    if ($keep == null || $other == null || $keep->pub_id == $other->pub_id) {
+      appendErrorMessage(__('Cannot merge publications').": ".__('non-existing id passed').".<br/>");
+      return null;
+    }
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit') || !$this->accesslevels_lib->canEditObject($keep)
+        || !$this->accesslevels_lib->canEditObject($other)) {
+      appendErrorMessage(__('Cannot merge publications').": ".__('insufficient rights').".<br/>");
+      return null;
+    }
+    $this->load->library('publicationmerge_db');
+    return array($keep, $other);
+  }
+
+  /** publications/merge/<keep>/<other>[/duplicates]: the form to merge publication <other> into <keep>,
+      choosing the value of each field that differs. */
+  function merge()
+  {
+    $pair = $this->_mergePair($this->uri->segment(3), $this->uri->segment(4));
+    if ($pair == null) {
+      redirect('publications/duplicates');
+    }
+    list($keep, $other) = $pair;
+    $content['keep']        = $keep;
+    $content['other']       = $other;
+    $content['differences'] = $this->publicationmerge_db->differences($this->publicationmerge_db->row($keep->pub_id),
+                                                                       $this->publicationmerge_db->row($other->pub_id));
+    $content['counts']      = array();
+    foreach (array('topicpublicationlink', 'publicationkeywordlink', 'attachments', 'notes') as $table) {
+      $where = array('pub_id' => $other->pub_id);
+      if ($table == 'topicpublicationlink') {
+        $where['topic_id >'] = 1;  // the root, which every publication is in
+      }
+      $content['counts'][$table] = $this->db->get_where($table, $where)->num_rows();
+    }
+    $content['return']      = ($this->uri->segment(5) == 'duplicates') ? 'duplicates' : '';
+    $header ['title']       = __('Publications').": ".__('Merge');
+    $output  = $this->load->view('header',             $header,  true);
+    $output .= $this->load->view('publications/merge', $content, true);
+    $output .= $this->load->view('footer',             '',       true);
+    $this->output->set_output($output);
+  }
+
+  /** publications/mergecommit (post keep_id, other_id, choice_<name> = keep or other for each difference,
+      return): merges the publications. */
+  function mergecommit()
+  {
+    $pair = $this->_mergePair($this->input->post('keep_id'), $this->input->post('other_id'));
+    if ($pair == null) {
+      redirect('publications/duplicates');
+    }
+    list($keep, $other) = $pair;
+    $choices = array();
+    foreach ($this->publicationmerge_db->differences($this->publicationmerge_db->row($keep->pub_id),
+                                                     $this->publicationmerge_db->row($other->pub_id)) as $row) {
+      $choices[$row['name']] = ($this->input->post('choice_'.$row['name']) == 'other') ? 'other' : 'keep';
+    }
+    $result = $this->publicationmerge_db->merge($keep, $other, $choices);
+    if ($result !== true) {
+      appendErrorMessage(__('Cannot merge publications').": ".e($result).'<br/>');
+      redirect('publications/merge/'.$keep->pub_id.'/'.$other->pub_id);
+    }
+    appendMessage(sprintf(__('Publication %d was merged into publication %d.'), $other->pub_id, $keep->pub_id).'<br/>');
+    redirect(($this->input->post('return') == 'duplicates') ? 'publications/duplicates' : 'publications/show/'.$keep->pub_id);
+  }
+
+  /** publications/distinct (post pub_a, pub_b): marks two publications as different ones, so that they are not
+      proposed as duplicates again. */
+  function distinct()
+  {
+    $userlogin = getUserLogin();
+    if (!$userlogin->hasRights('publication_edit'))
+    {
+      appendErrorMessage(__('Possible duplicate publications').": ".__('insufficient rights').'.<br/>');
+      redirect('');
+    }
+    $a = $this->publication_db->getByID($this->input->post('pub_a'));
+    $b = $this->publication_db->getByID($this->input->post('pub_b'));
+    if ($a == null || $b == null) {
+      appendErrorMessage(__('Possible duplicate publications').": ".__('non-existing id passed').".<br/>");
+    } else {
+      $this->load->library('publicationmerge_db');
+      $this->publicationmerge_db->markDistinct($a->pub_id, $b->pub_id);
+    }
+    redirect('publications/duplicates');
+  }
+
   /** publications/thumbnail (POST pub_id, action): makes the thumbnail of a publication for the image lists
       from the first page of its PDF ('pdf'), from an uploaded image ('upload', file 'image'), or removes the
       uploaded or made one ('remove'). See helpers/thumbnail_helper.php. */

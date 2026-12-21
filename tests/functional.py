@@ -828,6 +828,86 @@ def test_duplicates(admin):
           and 'authors/mergecommit' not in admin.request('authors/merge/1/1'), 'an author cannot be merged with itself')
 
 
+def test_merge_publications(admin):
+    print('Merging duplicate publications')
+    fixtures = 'http://localhost/aigaion2/tests/fixtures/'  # as the web server sees them
+    guest = Client()
+    guest.request('topics')
+
+    def add(fields):
+        form = publication_form(admin)
+        for name, v in fields:
+            form.set(name, v)
+        page = admin.request('publications/commit', form.fields)
+        if 'may already be in the database' in page:
+            admin.request('publications/commit', Form(page, 'publications/commit').fields)
+        return value("SELECT pub_id FROM publication WHERE bibtex_id = '%s'" % dict(fields)['bibtex_id'])
+
+    # A preprint whose title changed when it was accepted, with its topics, keywords, note, attachment and bookmark
+    kept = add([('pub_type', 'Article'), ('title', 'Hierarchical visual SLAM for tomato localization in greenhouses'),
+                ('year', '2025'), ('journal', 'Test Journal'), ('doi', '10.9999/functest.merge'),
+                ('bibtex_id', 'functestmerge2025'), ('pubform_authors', '1,2')])
+    pre = add([('pub_type', 'Unpublished'),
+               ('title', 'Tomato localization in greenhouses with hierarchical visual SLAM and active view planning'),
+               ('year', '2024'), ('note', 'arXiv preprint 2401.99999'), ('abstract', 'The abstract of the preprint.'),
+               ('url', 'https://arxiv.org/abs/2401.99999'), ('bibtex_id', 'functestmerge2024'), ('pubform_authors', '1')])
+    topic = value('SELECT MIN(topic_id) FROM topics WHERE topic_id > 1')
+    keyword = value('SELECT MIN(keyword_id) FROM keywords')
+    sql('INSERT IGNORE INTO topicpublicationlink (topic_id, pub_id) VALUES (%s, %s)' % (topic, pre))
+    sql('INSERT INTO publicationkeywordlink (pub_id, keyword_id) VALUES (%s, %s)' % (pre, keyword))
+    sql("INSERT INTO notes (pub_id, user_id, rights, text, read_access_level, edit_access_level, group_id,"
+        " derived_read_access_level, derived_edit_access_level)"
+        " VALUES (%s, 1, 'public', 'A note of the preprint', 'intern', 'intern', 0, 'intern', 'intern')" % pre)
+    sql('INSERT INTO userbookmarklists (user_id, pub_id) VALUES (1, %s)' % pre)
+    admin.request('attachments/commit', [('formname', 'attachment'), ('action', 'add'), ('pub_id', pre), ('isremote', '1'),
+                                         ('ismain', ''), ('user_id', '1'), ('location', fixtures + 'thumbnail.pdf'),
+                                         ('name', 'preprint.pdf'), ('note', '')])
+
+    check('publications/distinct' not in guest.request('publications/duplicates'), 'the guest cannot see the duplicates')
+    check('publications/duplicates' in admin.request('topics'), 'editors have a menu link')
+    page = admin.request('publications/duplicates')
+    check('publications/merge/%s/%s/duplicates' % (kept, pre) in page,
+          'a preprint and its published version are proposed, keeping the published one')
+    dup = value("SELECT pub_id FROM publication WHERE bibtex_id = 'functestdup2024'")
+    check(re.search(r'publications/merge/(1/%s|%s/1)/duplicates' % (dup, dup), page) is not None, 'and similar titles')
+    admin.request('publications/distinct', [('pub_a', dup), ('pub_b', '1')])
+    check(re.search(r'publications/merge/(1/%s|%s/1)/' % (dup, dup), admin.request('publications/duplicates')) is None,
+          '"not the same publication" stops proposing a pair')
+
+    form = Form(admin.request('publications/merge/%s/%s/duplicates' % (kept, pre)), 'publications/mergecommit')
+    check(form.get('choice_abstract') == 'other' and form.get('choice_url') == 'other' and form.get('choice_note') == 'keep'
+          and form.get('choice_pub_type') == 'keep' and form.get('choice_year') == 'keep' and form.get('choice_authors') == 'keep',
+          'the form proposes what the kept one lacks, but not the note of the preprint')
+    page = admin.request('publications/mergecommit', form.fields)
+    check('Possible duplicate publications</div>' in page and 'was merged into' in page, 'merging from the page returns to it')
+    check(value('SELECT COUNT(*) FROM publication WHERE pub_id = %s' % pre) == '0', 'the merged publication is deleted')
+    check(sql('SELECT abstract, url, note, pub_type, year, doi FROM publication WHERE pub_id = %s' % kept)
+          == [['The abstract of the preprint.', 'https://arxiv.org/abs/2401.99999', '', 'Article', '2025', '10.9999/functest.merge']],
+          'the kept one takes the values chosen')
+    moved = ['SELECT COUNT(*) FROM topicpublicationlink WHERE pub_id = %s AND topic_id = %s' % (kept, topic),
+             'SELECT COUNT(*) FROM publicationkeywordlink WHERE pub_id = %s AND keyword_id = %s' % (kept, keyword),
+             'SELECT COUNT(*) FROM notes WHERE pub_id = %s' % kept, 'SELECT COUNT(*) FROM attachments WHERE pub_id = %s' % kept,
+             'SELECT COUNT(*) FROM userbookmarklists WHERE pub_id = %s' % kept]
+    check([value(q) for q in moved] == ['1'] * 5, 'its topics, keywords, notes, attachments and bookmarks move')
+    check(sql("SELECT author_id FROM publicationauthorlink WHERE pub_id IN (%s, %s) ORDER BY pub_id, `rank`" % (kept, pre))
+          == [['1'], ['2']], 'the authors are those chosen')
+    check(value('SELECT new_id FROM publicationredirect WHERE old_id = %s' % pre) == kept, 'the old id is recorded')
+    check('Hierarchical visual SLAM for tomato' in admin.request('publications/show/%s' % pre),
+          'the page of the merged publication shows the kept one')
+    page = admin.request('export/byid/%s/1/aigaion_pubs_for_joomlawrapper_images.css/mapir_formatted_image_list' % pre)
+    check('Hierarchical visual SLAM for tomato' in page and 'export/thumbnail/%s/' % kept in page,
+          'so does its embedded entry, with the image made from the attachment of the merged one')
+    check('publications/merge/%s/%s' % (kept, pre) not in admin.request('publications/duplicates'), 'the pair is gone')
+
+    check('publications/mergewith/%s' % kept in admin.request('publications/show/%s' % kept), 'each publication links to a merge')
+    page = admin.request('publications/mergewith/%s' % kept, [('other', ROOT + 'publications/show/1')])
+    check(Form(page, 'publications/mergecommit').get('other_id') == '1', 'with any other one, by the address of its page')
+    check('publications/mergecommit' not in admin.request('publications/merge/%s/%s' % (kept, kept)),
+          'a publication cannot be merged with itself')
+    guest.request('publications/mergecommit', [('keep_id', kept), ('other_id', '1')])
+    check(value('SELECT COUNT(*) FROM publication WHERE pub_id = 1') == '1', 'the guest cannot merge')
+
+
 def logged_in_as(client):
     """The login name shown in the user menu of the header, or None for the anonymous guest."""
     m = re.search(r'<summary class="button user_button"[^>]*>([^<]*)</summary>', client.request('topics'))
@@ -1174,6 +1254,7 @@ def main():
     test_admin_link()
     test_languages(admin)
     test_duplicates(admin)
+    test_merge_publications(admin)
     print('functional: %d failures' % len(failures))
     return 1 if failures else 0
 

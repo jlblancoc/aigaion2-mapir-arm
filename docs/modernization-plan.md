@@ -355,6 +355,18 @@ redirect. The surviving record uses the spelling the person prefers.
   other numbers tell parts apart). The review step lists them, with "Save
   anyway". Edits are checked only when the title, year or DOI change. The
   bulk import still compares exact titles.
+- [x] DONE (tested): page "Possible duplicate publications"
+  (`publications/duplicates`, menu "Duplicate Publications", for users with
+  `publication_edit`).
+  - Pairs: the same DOI, similar titles in any year (imports may date a
+    paper by its copy in a repository), and a preprint with a later version
+    that shares authors and most of the rare words of its title. Titles
+    shorter than three words are not compared.
+  - Merging picks the value of each differing field (by default the kept
+    one's, filling what it lacks), moves topics, keywords, attachments,
+    notes, bookmarks and images, and records the old id, which keeps
+    leading to the kept publication. "Not the same publication" stops
+    proposing a pair. Any two can be merged from a publication's page.
 - [x] DONE (tested): suggestions from the stored values for journal,
   booktitle, publisher, series, school, institution, location, address,
   organization, howpublished and keywords (`publications/fieldvalues`,
