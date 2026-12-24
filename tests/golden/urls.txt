@@ -10,6 +10,7 @@ byauthor-only-articles  index.php/export/byauthor/1/1/aigaion_pubs_for_joomlawra
 byauthor-recent-50y     index.php/export/byauthor/11/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/50
 byauthor-tabbed         index.php/export/byauthor_tabbed/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50
 byauthor-tabbed-text    index.php/export/byauthor_tabbed/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/50
+byauthor-tabbed-year    index.php/export/byauthor_tabbed/1/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/50/year
 bytopic-image-type      index.php/export/bytopic/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/type/none
 bytopic-image-year      index.php/export/bytopic/2/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_image_list/year/none
 bytopic-text-type       index.php/export/bytopic/4/1/aigaion_pubs_for_joomlawrapper_images.css/none/mapir_formatted_list/type/none

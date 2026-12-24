@@ -37,7 +37,7 @@ Las páginas de un autor, un topic y un grupo de investigación (menú "Research
 Las URLs directas son `index.php/export/<método>/...`:
 
 * `byauthor`, `bytopic`, `bygroup`: `<id>/<withlinks>/<css>/<tipo o none>/<formattype>/<orderby>/<maxyearsfromnow o none>`
-* `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` (pestañas "por tipo" y "por año"): `<id>/<withlinks>/<css>/<tipo o none>/<formattype>/<maxyearsfromnow>`
+* `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` (pestañas "por tipo" y "por año"): `<id>/<withlinks>/<css>/<tipo o none>/<formattype>/<maxyearsfromnow>[/year]`. Se abren en la pestaña "por tipo", o en "por año" si se añade `/year` al final (en el generador del enlace, la opción "Order").
 * `summary` (solo el resumen de arriba de la lista: número de publicaciones, gráfico por años y tipos, cuartiles y terciles): `<author, topic o group>/<id>/<all, years o ranking>/<maxyearsfromnow o none>/<color de las barras como RRGGBB, o default>`. Por ejemplo `index.php/export/summary/group/1/all/10/default`. En el generador del enlace es la opción "What".
 
 Las publicaciones de un grupo son las de sus miembros, contando solo los años en que lo fueron cuando el grupo los indica.

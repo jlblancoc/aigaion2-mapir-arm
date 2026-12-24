@@ -45,12 +45,13 @@ parameters as URL segments after `index.php/export/`:
 |---|---|
 | `bytopic`, `byauthor`, `bygroup` | `<id>/<withlinks>/<css>/<filtertype>/<view>/<orderby>/<maxyearsfromnow>` |
 | `byid` | `<pub_id>/<withlinks>/<css>/<view>` |
-| `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` | `<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>` |
+| `byauthor_tabbed`, `bytopic_tabbed`, `bygroup_tabbed` | `<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>[/<firsttab>]` |
 | `summary` | `<author\|topic\|group>/<id>/<all\|years\|ranking>/<maxyearsfromnow>/<RRGGBB\|default>` |
 | `selected` | `<bibtex\|ris\|formatted\|citations>`, POST `pub_ids`, `list_title`, `style`, `format` |
 
 - `filtertype` and `maxyearsfromnow` use the literal `none` for "no filter";
-  `orderby` is `type` or `year`.
+  `orderby` is `type` or `year`, and so is `firsttab`, the tab the tabbed views
+  open on (`type` when left out; the embed builder takes it from its order).
 - `selected` exports the rows a list shows (after its filter, in its order),
   from the Export menu of every list (`views/publications/listexport.php`,
   `webcontent/javascript/listexport.js`). `citations` (`views/export/citations.php`)

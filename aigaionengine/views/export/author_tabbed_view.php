@@ -10,10 +10,11 @@
  * - $pubs_by_type: array of publications sorted by type
  * - $pubs_by_year: array of publications sorted by year
  * - $format, $style, $withlinks, $hide_bullets, $maxyearsfromnow
+ * - $firsttab: the tab shown first, 'type' or 'year'
  * - $cssfile: Optional CSS file for additional styling
  *
  * URL Format:
- * https://ingmec.ual.es/aigaion/index.php/export/byauthor_tabbed/{author_id}/{withlinks}/{cssfile}/{filtertype}/{list_type}/{maxyearsfromnow}
+ * https://ingmec.ual.es/aigaion/index.php/export/byauthor_tabbed/{author_id}/{withlinks}/{cssfile}/{filtertype}/{list_type}/{maxyearsfromnow}[/{type|year}]
  */
 
 // Ensure defaults for variables
@@ -21,6 +22,8 @@ if (!isset($withlinks)) $withlinks = '1';
 if (!isset($hide_bullets)) $hide_bullets = true;
 if (!isset($maxyearsfromnow) || $maxyearsfromnow == 'none') $maxyearsfromnow = 100;
 if (!isset($cssfile)) $cssfile = '';
+if (!isset($firsttab) || $firsttab != 'year') $firsttab = 'type';
+$active = array('type' => ($firsttab == 'type') ? ' active' : '', 'year' => ($firsttab == 'year') ? ' active' : '');
 
 $pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a leading '/'
 
@@ -317,14 +320,14 @@ $pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a
     <nav class="aigaion-tab-nav">
         <button 
             id="tab-btn-type" 
-            class="aigaion-tab-btn active" 
+            class="aigaion-tab-btn<?php echo $active['type']; ?>" 
             data-tab="tab-content-type"
             type="button">
             📚 By Type
         </button>
         <button 
             id="tab-btn-year" 
-            class="aigaion-tab-btn" 
+            class="aigaion-tab-btn<?php echo $active['year']; ?>" 
             data-tab="tab-content-year"
             type="button">
             📅 By Year
@@ -332,7 +335,7 @@ $pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a
     </nav>
 
     <!-- Tab Content: Publications by Type -->
-    <div id="tab-content-type" class="aigaion-tab-content active">
+    <div id="tab-content-type" class="aigaion-tab-content<?php echo $active['type']; ?>">
         <h3 class="aigaion-tab-title">Publications Sorted by Type</h3>
         <?php 
             // Prepare data for the embedded list view
@@ -350,7 +353,7 @@ $pathaigaion = rtrim(AIGAION_ROOT_URL, '/');  // Paths below are appended with a
     </div>
     
     <!-- Tab Content: Publications by Year -->
-    <div id="tab-content-year" class="aigaion-tab-content">
+    <div id="tab-content-year" class="aigaion-tab-content<?php echo $active['year']; ?>">
         <h3 class="aigaion-tab-title">Publications Sorted by Year</h3>
         <?php 
             // Prepare data for the embedded list view

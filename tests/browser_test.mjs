@@ -297,6 +297,8 @@ async function main() {
       set('embed_links', false);
       urls.push(document.getElementById('embed_url').value, document.getElementById('embed_html').value,
         document.getElementById('embed_open').getAttribute('href'));
+      set('embed_layout', 'tabbed');
+      urls.push(document.getElementById('embed_url').value);
       return urls;
     })()`);
     const exp = 'http://localhost:8088/aigaion2/index.php/export/';
@@ -308,6 +310,11 @@ async function main() {
       && built[3] === built[1], 'the HTML code and the open link follow');
     const shown = await page.eval(`fetch(${JSON.stringify(built[1])}).then(r => r.text())`);
     check(shown.includes('Large-Scale Mapping') && !shown.includes('Device for Cleaning'), 'the built URL lists the chosen publications');
+    check(built[4] === exp + 'byauthor_tabbed/2/0/aigaion_pubs_for_joomlawrapper_images.css/Article/mapir_formatted_image_list/20/year',
+      'in the tabbed list, the order chooses the tab shown first');
+    const tabs = await page.eval(`fetch(${JSON.stringify(built[4])}).then(r => r.text())`);
+    check(/id="tab-btn-year"\s+class="aigaion-tab-btn active"/.test(tabs) && /id="tab-content-type" class="aigaion-tab-content"/.test(tabs),
+      'and the tabbed list opens on that tab');
 
     console.log('Filter bar of the publication lists');
     await page.goto('publications');

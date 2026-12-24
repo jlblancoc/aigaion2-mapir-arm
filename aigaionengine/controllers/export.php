@@ -484,6 +484,7 @@ class Export extends Controller {
 		6th: type of the publications (a filter)
 	    7th: format type for the inner lists (e.g., 'mapir_formatted_list')
 		8th: max year to list publications from now (recent publications)
+		9th: (optional) the tab shown first: 'type' (default) or 'year'
     Returns:
         A clean text page with exported publications in a tabbed view
     */
@@ -525,13 +526,15 @@ class Export extends Controller {
     }
 
     /** The tabbed view (by type and by year) of a list: $orderedMap($order, $filtertype) gives the
-        publications. Segments from the 4th on: withlinks, css, filtertype, list_type, maxyearsfromnow. */
+        publications. Segments from the 4th on: withlinks, css, filtertype, list_type, maxyearsfromnow,
+        and optionally the tab shown first (type or year). */
     function _tabbed($header, $orderedMap) {
 	    $withlinks = $this->uri->segment(4,'0');
 	    $cssfile = $this->_export_css_name($this->uri->segment(5,''));
 		$filtertype = $this->uri->segment(6,'');
 		$list_type = $this->uri->segment(7,'mapir_formatted_list'); // e.g., mapir_formatted_list
 		$maxyearsfromnow = $this->uri->segment(8,'none');
+		$firsttab = ($this->uri->segment(9,'type') == 'year') ? 'year' : 'type';
 
 		if ($filtertype == 'none'){ $filtertype = ''; }
 
@@ -543,6 +546,7 @@ class Export extends Controller {
         $exportdata['cssfile'] = $cssfile;
         $exportdata['list_type'] = $list_type;
         $exportdata['maxyearsfromnow'] = $maxyearsfromnow;
+        $exportdata['firsttab'] = $firsttab;
         // Flag to indicate list items should not have standard bullets (e.g., for image lists)
         $exportdata['hide_bullets'] = ($list_type == 'mapir_formatted_image_list');
 

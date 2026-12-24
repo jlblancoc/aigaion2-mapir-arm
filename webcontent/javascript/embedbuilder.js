@@ -1,6 +1,7 @@
 // "Embed this list" (views/publications/embedbuilder.php): builds the export URL from the choices, with the
 // HTML of an iframe, copy buttons and a preview. The URL segments are those of the export controller:
-//   byauthor_tabbed|bytopic_tabbed|bygroup_tabbed/<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>
+//   byauthor_tabbed|bytopic_tabbed|bygroup_tabbed/<id>/<withlinks>/<css>/<filtertype>/<list_type>/<maxyearsfromnow>[/year]
+//   (the order chooses the tab shown first; 'type' is the default and is left out of the URL)
 //   byauthor|bytopic|bygroup/<id>/<withlinks>/<css>/<filtertype>/<view>/<orderby>/<maxyearsfromnow>
 //   summary/author|topic|group/<id>/<parts>/<maxyearsfromnow>/<accent>
 (function () {
@@ -36,14 +37,13 @@
       var css = field('embed_css').value;
       var type = field('embed_type').value;
       var years = field('embed_years').value;
-      var tabbed = (layout === 'tabbed');
-      field('embed_order').disabled = tabbed;
-      if (tabbed) {
+      var order = field('embed_order').value;
+      if (layout === 'tabbed') {
         return box.dataset.base + 'by' + box.dataset.kind + '_tabbed/' + box.dataset.id + '/' + links + '/' + css + '/' + type
-          + '/mapir_formatted_image_list/' + (years === 'none' ? '50' : years);
+          + '/mapir_formatted_image_list/' + (years === 'none' ? '50' : years) + (order === 'year' ? '/year' : '');
       }
       return box.dataset.base + 'by' + box.dataset.kind + '/' + box.dataset.id + '/' + links + '/' + css + '/' + type
-        + '/' + layout + '/' + field('embed_order').value + '/' + years;
+        + '/' + layout + '/' + order + '/' + years;
     }
 
     function update() {
